@@ -226,7 +226,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>A 10.0-kg mortar shell is fired vertically upward from the ground, with an initial velocity of 50.0 m/s (see the figure). Determine the maximum height it will travel if atmospheric resistance is measured as \\({F}_{\\text{D}}=(0.0100{v}^{2})\\, \\text{N,}\\) where <i>v</i> is the speed at any instant.</p>"
+       "html": "<p>A 10.0-kg mortar shell is fired vertically upward from the ground, with an initial velocity of 50.0 m/s (see the figure). Determine the maximum height it will travel if atmospheric resistance is measured as \\({F}_{\\text{D}}=(0.0100{v}^{2})\\, \\text{N,}\\) where <i>v</i> is the speed at any instant.</p><figure class='photo'><img src='img/CNX_UPhysics_06_01_Mortar.jpg' alt=\"(a) A photograph of a soldier firing a mortar shell straight up. (b) A free body diagram of the mortar shell shows forces F sub D and w, both pointing vertically down. Force w is larger than force F sub D.\" loading='lazy'><figcaption>(a) The mortar fires a shell straight up; we consider the friction force provided by the air. (b) A free-body diagram is shown which indicates all the forces on the mortar shell. (credit a: modification of work by OS541/DoD; The appearance of U.S. Department of Defense (DoD) visual information does not imply or constitute DoD endorsement.)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -545,6 +545,7 @@
  "figures": [
   "CNX_UPhysics_06_01_Atwood.jpg",
   "CNX_UPhysics_06_01_Baggage.jpg",
+  "CNX_UPhysics_06_01_Mortar.jpg",
   "CNX_UPhysics_06_01_Scale.jpg",
   "CNX_UPhysics_06_01_StopLight.jpg",
   "CNX_UPhysics_06_01_Table.jpg",

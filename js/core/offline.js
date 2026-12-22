@@ -5,7 +5,8 @@
    sw.js (the service worker) keeps a copy of every file the app opens. In the background, a few seconds after the app
    starts with a connection, warmOffline also saves every chapter's book and notes files and their figures, plus
    settings.txt and schedule.txt, so every chapter works offline even before it's opened. It runs at most every 12 hours
-   (fb:warm), and again whenever APP_VERSION changes. The book reader's text (read/) is saved only when opened or saved. */
+   (fb:warm), and again whenever APP_VERSION changes. The book reader's text (read/) is saved only when opened or saved;
+   for chapters that are, refreshBook gets their text again if it changed on the site, and any photos added since. */
 async function warmOffline() {
   if (!window.caches || !window.isSecureContext || navigator.onLine === false) return;
   const last = store("warm") || {};
@@ -44,7 +45,23 @@ async function warmOffline() {
       });
       for (const f of figs) await keep("img/" + f, false).catch(() => {});
     }
+    await refreshBook(c);
     store("warm", { v: APP_VERSION, t: Date.now() });
+  } catch (e) {}
+}
+/* keeps the saved parts of the book up to date; nothing that isn't saved yet is downloaded */
+async function refreshBook(c) {
+  try {
+    const r = await fetch("read/contents.json?check=" + encodeURIComponent(APP_VERSION), { cache: "no-cache" });
+    if (!r.ok) return;
+    await c.put("read/contents.json", r.clone());
+    const con = await r.json();
+    RCON = Promise.resolve(con);
+    for (const ch of con.chapters) {
+      if (!(await c.match(rdir(ch.num) + "text.json"))) continue;
+      await saveNewText(ch).catch(() => {});
+      await addPhotos(ch);
+    }
   } catch (e) {}
 }
 async function offlineStatus() {

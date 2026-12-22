@@ -264,7 +264,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>A racehorse coming out of the gate accelerates from rest to a velocity of 15.0 m/s due west in 1.80 s. What is its average acceleration?</p>"
+       "html": "<p>A racehorse coming out of the gate accelerates from rest to a velocity of 15.0 m/s due west in 1.80 s. What is its average acceleration?</p><figure class='photo'><img src='img/CNX_UPhysics_03_03_RaceHorse.jpg' alt=\"Picture shows two racehorses with riders accelerating out of the gate.\" loading='lazy'><figcaption>Racehorses accelerating out of the gate. (credit: modification of work by Jon Sullivan)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -361,7 +361,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>Dragsters can achieve an average acceleration of 26.0 m/s<sup>2</sup>. Suppose a dragster accelerates from rest at this rate for 5.56 s (the figure). How far does it travel in this time?</p>"
+       "html": "<p>Dragsters can achieve an average acceleration of 26.0 m/s<sup>2</sup>. Suppose a dragster accelerates from rest at this rate for 5.56 s (the figure). How far does it travel in this time?</p><figure class='photo'><img src='img/CNX_UPhysics_03_04_DragRace.jpg' alt=\"Picture shows a race car with smoke coming off of its back tires.\" loading='lazy'><figcaption>U.S. Army Top Fuel pilot Tony “The Sarge” Schumacher begins a race with a controlled burnout. (credit: Lt. Col. William Thurmond. Photo Courtesy of U.S. Army.)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -643,8 +643,10 @@
   "CNX_UPhysics_03_02_PosVelSp.jpg",
   "CNX_UPhysics_03_02_VelGraph.jpg",
   "CNX_UPhysics_03_03_ExGraphs.jpg",
+  "CNX_UPhysics_03_03_RaceHorse.jpg",
   "CNX_UPhysics_03_03_VelAcc.jpg",
   "CNX_UPhysics_03_04_CarHalt.jpg",
+  "CNX_UPhysics_03_04_DragRace.jpg",
   "CNX_UPhysics_03_04_Ex1plane.jpg",
   "CNX_UPhysics_03_04_Ex2Sketch.jpg",
   "CNX_UPhysics_03_04_Ex4Sketch.jpg",

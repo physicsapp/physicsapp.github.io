@@ -107,7 +107,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>Approximately 50,000 years ago, a large (radius of 25 m) iron-nickel meteorite collided with Earth at an estimated speed of \\(1.28\\, \\times \\, {10}^{4}\\, \\text{m/s}\\) in what is now the northern Arizona desert, in the United States. The impact produced a crater that is still visible today (the figure); it is approximately 1200 m (three-quarters of a mile) in diameter, 170 m deep, and has a rim that rises 45 m above the surrounding desert plain. Iron-nickel meteorites typically have a density of \\(\\rho =7970{\\, \\text{kg/m}}^{3}\\). Use impulse considerations to estimate the average force and the maximum force that the meteor applied to Earth during the impact.</p>"
+       "html": "<p>Approximately 50,000 years ago, a large (radius of 25 m) iron-nickel meteorite collided with Earth at an estimated speed of \\(1.28\\, \\times \\, {10}^{4}\\, \\text{m/s}\\) in what is now the northern Arizona desert, in the United States. The impact produced a crater that is still visible today (the figure); it is approximately 1200 m (three-quarters of a mile) in diameter, 170 m deep, and has a rim that rises 45 m above the surrounding desert plain. Iron-nickel meteorites typically have a density of \\(\\rho =7970{\\, \\text{kg/m}}^{3}\\). Use impulse considerations to estimate the average force and the maximum force that the meteor applied to Earth during the impact.</p><figure class='photo'><img src='img/CNX_UPhysics_09_02_Barringer.jpg' alt=\"A photo of the Arizona meteor crater. Buildings near the crater are tiny compared to the crater.\" loading='lazy'><figcaption>The Arizona Meteor Crater in Flagstaff, Arizona (often referred to as the <b>Barringer Crater</b> after the person who first suggested its origin and whose family owns the land). (credit: modification of work by “Shane.torgerson”/Wikimedia Commons)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -310,7 +310,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>On November 12, 2014, the European Space Agency successfully landed a probe named <b><i>Philae</i></b> on Comet 67P/Churyumov/Gerasimenko (the figure). During the landing, however, the probe actually landed three times, because it bounced twice. Let’s calculate how much the comet’s speed changed as a result of the first bounce.</p><p>Let’s define upward to be the +<i>y</i>-direction, perpendicular to the surface of the comet, and \\(y=0\\) to be at the surface of the comet. Here’s what we know:</p><ul><li>The mass of Comet 67P: \\({M}_{c}=1.0\\, \\times \\, {10}^{13}\\, \\text{kg}\\)</li><li>The acceleration due to the comet’s gravity: \\(\\mathbf{\\vec{a}}=-(5.0\\, \\times \\, {10}^{-3}\\, {\\text{m/s}}^{2})\\mathbf{\\hat{j}}\\)</li><li><i>Philae’s</i> mass: \\({M}_{p}=96\\, \\text{kg}\\)</li><li>Initial touchdown speed: \\({\\mathbf{\\vec{v}}}_{\\mathbf{1}}=-(1.0\\, \\text{m/s})\\mathbf{\\hat{j}}\\)</li><li>Initial upward speed due to first bounce: \\({\\mathbf{\\vec{v}}}_{\\mathbf{2}}=(0.38\\, \\text{m/s})\\mathbf{\\hat{j}}\\)</li><li>Landing impact time: \\(\\Delta t=1.3\\, \\text{s}\\)</li></ul>"
+       "html": "<p>On November 12, 2014, the European Space Agency successfully landed a probe named <b><i>Philae</i></b> on Comet 67P/Churyumov/Gerasimenko (the figure). During the landing, however, the probe actually landed three times, because it bounced twice. Let’s calculate how much the comet’s speed changed as a result of the first bounce.</p><figure class='photo'><img src='img/CNX_UPhysics_09_03_Philae.jpg' alt=\"An artist’s rendering of Philae landing on a comet.\" loading='lazy'><figcaption>An artist’s rendering of <i>Philae</i> landing on a comet. (credit: modification of work by “DLR German Aerospace Center”/Flickr)</figcaption></figure><p>Let’s define upward to be the +<i>y</i>-direction, perpendicular to the surface of the comet, and \\(y=0\\) to be at the surface of the comet. Here’s what we know:</p><ul><li>The mass of Comet 67P: \\({M}_{c}=1.0\\, \\times \\, {10}^{13}\\, \\text{kg}\\)</li><li>The acceleration due to the comet’s gravity: \\(\\mathbf{\\vec{a}}=-(5.0\\, \\times \\, {10}^{-3}\\, {\\text{m/s}}^{2})\\mathbf{\\hat{j}}\\)</li><li><i>Philae’s</i> mass: \\({M}_{p}=96\\, \\text{kg}\\)</li><li>Initial touchdown speed: \\({\\mathbf{\\vec{v}}}_{\\mathbf{1}}=-(1.0\\, \\text{m/s})\\mathbf{\\hat{j}}\\)</li><li>Initial upward speed due to first bounce: \\({\\mathbf{\\vec{v}}}_{\\mathbf{2}}=(0.38\\, \\text{m/s})\\mathbf{\\hat{j}}\\)</li><li>Landing impact time: \\(\\Delta t=1.3\\, \\text{s}\\)</li></ul>"
       },
       {
        "label": "Strategy",
@@ -705,12 +705,14 @@
  ],
  "figures": [
   "CNX_UPhysics_09_02_Airbag.jpg",
+  "CNX_UPhysics_09_02_Barringer.jpg",
   "CNX_UPhysics_09_02_Enterprise.jpg",
   "CNX_UPhysics_09_02_ImpGraph.jpg",
   "CNX_UPhysics_09_02_Meteor_img.jpg",
   "CNX_UPhysics_09_02_Venus.jpg",
   "CNX_UPhysics_09_02_iphone.jpg",
   "CNX_UPhysics_09_03_HockeyPuck.jpg",
+  "CNX_UPhysics_09_03_Philae.jpg",
   "CNX_UPhysics_09_03_Superball.jpg",
   "CNX_UPhysics_09_03_ToyCarts.jpg",
   "CNX_UPhysics_09_04_CollPuck.jpg",

@@ -50,7 +50,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>A passenger car with a 2.5-m wheelbase has 52% of its weight on the front wheels on level ground, as illustrated in the figure. Where is the CM of this car located with respect to the rear axle?</p>"
+       "html": "<p>A passenger car with a 2.5-m wheelbase has 52% of its weight on the front wheels on level ground, as illustrated in the figure. Where is the CM of this car located with respect to the rear axle?</p><figure class='photo'><img src='img/CNX_UPhysics_12_01_car.jpg' alt=\"Picture shows a passenger car with a 2.5-m wheelbase that has 52% of its weight on the front wheels and 48% of its weight on the rear wheels on level ground. Distance between the rear axle and the center of mass is x.\" loading='lazy'><figcaption>The weight distribution between the axles of a car. Where is the center of gravity located? (credit \"car\": modification of work by Jane Whitney)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -260,7 +260,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>A sculpture weighing 10,000 N rests on a horizontal surface at the top of a 6.0-m-tall vertical pillar the figure. The pillar’s cross-sectional area is \\(0{\\text{.20 m}}^{2}\\) and it is made of granite with a mass density of \\({2700\\, \\text{kg/m}}^{3}.\\) Find the compressive stress at the cross-section located 3.0 m below the top of the pillar and the value of the compressive strain of the top 3.0-m segment of the pillar.</p>"
+       "html": "<p>A sculpture weighing 10,000 N rests on a horizontal surface at the top of a 6.0-m-tall vertical pillar the figure. The pillar’s cross-sectional area is \\(0{\\text{.20 m}}^{2}\\) and it is made of granite with a mass density of \\({2700\\, \\text{kg/m}}^{3}.\\) Find the compressive stress at the cross-section located 3.0 m below the top of the pillar and the value of the compressive strain of the top 3.0-m segment of the pillar.</p><figure class='photo'><img src='img/CNX_UPhysics_12_03_Nelson.jpg' alt=\"Picture shows a photograph of Nelson’s Column in Trafalgar Square.\" loading='lazy'><figcaption>Nelson’s Column in Trafalgar Square, London, England. (credit: modification of work by Cristian Bortes)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -389,6 +389,7 @@
   "CNX_UPhysics_12_01_FBDcar2.jpg",
   "CNX_UPhysics_12_01_FBDpan.jpg",
   "CNX_UPhysics_12_01_SM11-5.jpg",
+  "CNX_UPhysics_12_01_car.jpg",
   "CNX_UPhysics_12_02_FBD2forarm.jpg",
   "CNX_UPhysics_12_02_FBDdoor.jpg",
   "CNX_UPhysics_12_02_FBDforearm.jpg",
@@ -400,6 +401,7 @@
   "CNX_UPhysics_12_02_sign_img.jpg",
   "CNX_UPhysics_12_02_torquebal.jpg",
   "CNX_UPhysics_12_02_woman_img.jpg",
+  "CNX_UPhysics_12_03_Nelson.jpg",
   "CNX_UPhysics_12_03_hydrolics.jpg"
  ]
 }

@@ -196,7 +196,7 @@
    ],
    "checks": [
     {
-     "q": "<p>The fan blades on a turbofan jet engine (shown below) accelerate from rest up to a rotation rate of 40.0 rev/s in 20 s. The increase in angular velocity of the fan is constant in time. (The GE90-110B1 turbofan engine mounted on a Boeing 777, as shown, is currently the largest turbofan engine in the world, capable of thrusts of 330–510 kN.)</p><p>(a) What is the average angular acceleration?</p><p>(b) What is the instantaneous angular acceleration at any time during the first 20 s?</p>",
+     "q": "<p>The fan blades on a turbofan jet engine (shown below) accelerate from rest up to a rotation rate of 40.0 rev/s in 20 s. The increase in angular velocity of the fan is constant in time. (The GE90-110B1 turbofan engine mounted on a Boeing 777, as shown, is currently the largest turbofan engine in the world, capable of thrusts of 330–510 kN.)</p><p>(a) What is the average angular acceleration?</p><p>(b) What is the instantaneous angular acceleration at any time during the first 20 s?</p><figure class='photo'><img src='img/CNX_UPhysics_10_01_TurboFan.jpg' alt=\"Picture is a photo of an air turbine under the wing of an airplane.\" loading='lazy'><figcaption>(credit: “Bubinator”/ Wikimedia Commons)</figcaption></figure>",
      "a": "<p>a. \\(40.0\\, \\text{rev}\\text{/}\\text{s}=2\\pi (40.0)\\, \\text{rad}\\text{/}\\text{s}\\), \\(\\bar{\\alpha }=\\frac{\\Delta \\omega}{\\Delta t}=\\frac{2\\pi (40.0)-0\\, \\text{rad/s}}{20.0\\, \\text{s}}=2\\pi (2.0)=4.0\\pi \\, \\text{rad/}{\\text{s}}^{2}\\); b. Since the angular velocity increases linearly, there has to be a constant acceleration throughout the indicated time. Therefore, the instantaneous angular acceleration at any time is the solution to \\(4.0\\pi \\, \\text{rad/}{\\text{s}}^{2}\\).</p>"
     }
    ],
@@ -391,7 +391,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>A typical small rescue <b>helicopter</b> has four blades: Each is 4.00 m long and has a mass of 50.0 kg (the figure). The blades can be approximated as thin rods that rotate about one end of an axis perpendicular to their length. The helicopter has a total loaded mass of 1000 kg. (a) Calculate the rotational kinetic energy in the blades when they rotate at 300 rpm. (b) Calculate the translational kinetic energy of the helicopter when it flies at 20.0 m/s, and compare it with the rotational energy in the blades.</p>"
+       "html": "<p>A typical small rescue <b>helicopter</b> has four blades: Each is 4.00 m long and has a mass of 50.0 kg (the figure). The blades can be approximated as thin rods that rotate about one end of an axis perpendicular to their length. The helicopter has a total loaded mass of 1000 kg. (a) Calculate the rotational kinetic energy in the blades when they rotate at 300 rpm. (b) Calculate the translational kinetic energy of the helicopter when it flies at 20.0 m/s, and compare it with the rotational energy in the blades.</p><figure class='photo'><img src='img/CNX_UPhysics_10_04_Heli.jpg' alt=\"Figure A is a sketch of a four-blade helicopter with 4.0 meter blades spinning counterclockwise. Figure B is a photo of a water rescue operation featuring a helicopter.\" loading='lazy'><figcaption>(a) Sketch of a four-blade helicopter. (b) A water rescue operation featuring a helicopter from the Auckland Westpac Rescue Helicopter Service. (credit b: modification of work by “111 Emergency”/Flickr)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -730,12 +730,14 @@
   }
  ],
  "figures": [
+  "CNX_UPhysics_10_01_TurboFan.jpg",
   "CNX_UPhysics_10_01_WindTurb.jpg",
   "CNX_UPhysics_10_02_Prop.jpg",
   "CNX_UPhysics_10_02_PropSol.jpg",
   "CNX_UPhysics_10_02_Reel.jpg",
   "CNX_UPhysics_10_03_Centrif.jpg",
   "CNX_UPhysics_10_04_Boom.jpg",
+  "CNX_UPhysics_10_04_Heli.jpg",
   "CNX_UPhysics_10_04_SysPart.jpg",
   "CNX_UPhysics_10_05_Cyl_img.jpg",
   "CNX_UPhysics_10_05_Pend.jpg",
