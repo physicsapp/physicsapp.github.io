@@ -21,21 +21,25 @@ Each chapter has one file with everything about its toy.
 
 | Ch | Toy | File | Toy drawing | Minigame animation | Minigame questions |
 |---|---|---|---|---|---|
-| 1 | Mars probe | `js/toys/ch01-mars-probe.js` | `probeSVG` | `drawLanding` | `makeLanding` |
-| 2 | Sailboat | `js/toys/ch02-sailboat.js` | `sailSVG` | `drawSail` | `sailDraft` |
-| 3 | Rocket | `js/toys/ch03-rocket.js` | `rocketSVG` | `drawFlight` | `makeMission` |
-| 4 | Catapult | `js/toys/ch04-catapult.js` | `catSVG` | `drawCat` | `catDraft` |
-| 5 | Elevator | `js/toys/ch05-elevator.js` | `elvSVG` | `drawElv` | `elvDraft` |
-| 6 | Race car | `js/toys/ch06-race-car.js` | `raceSVG` | `drawRace` | `raceDraft` |
-| 7 | Curling set | `js/toys/ch07-curling.js` | `curlSVG` | `drawCurl` | `curlDraft` |
-| 8 | Roller coaster | `js/toys/ch08-roller-coaster.js` | `cstSVG` | `drawCst` | `cstDraft` |
-| 9 | Pool table | `js/toys/ch09-pool-table.js` | `billSVG` | `drawBil` | `bilDraft` |
-| 10 | Ferris wheel | `js/toys/ch10-ferris-wheel.js` | `ferSVG` | `drawFer` | `ferDraft` |
-| 11 | Merry go round | `js/toys/ch11-merry-go-round.js` | `mgrSVG` | `drawMgr` | `mgrDraft` |
+| 1 | Mars probe | `js/toys/ch01-mars-probe.js` | `probeToy` | `probeAnimation` | `probeQuestions` |
+| 2 | Sailboat | `js/toys/ch02-sailboat.js` | `sailToy` | `sailAnimation` | `sailQuestions` |
+| 3 | Rocket | `js/toys/ch03-rocket.js` | `rocketToy` | `rocketAnimation` | `rocketQuestions` |
+| 4 | Catapult | `js/toys/ch04-catapult.js` | `catapultToy` | `catapultAnimation` | `catapultQuestions` |
+| 5 | Elevator | `js/toys/ch05-elevator.js` | `elevatorToy` | `elevatorAnimation` | `elevatorQuestions` |
+| 6 | Race car | `js/toys/ch06-race-car.js` | `raceToy` | `raceAnimation` | `raceQuestions` |
+| 7 | Curling set | `js/toys/ch07-curling.js` | `curlingToy` | `curlingAnimation` | `curlingQuestions` |
+| 8 | Roller coaster | `js/toys/ch08-roller-coaster.js` | `coasterToy` | `coasterAnimation` | `coasterQuestions` |
+| 9 | Pool table | `js/toys/ch09-pool-table.js` | `poolToy` | `poolAnimation` | `poolQuestions` |
+| 10 | Ferris wheel | `js/toys/ch10-ferris-wheel.js` | `ferrisToy` | `ferrisAnimation` | `ferrisQuestions` |
+| 11 | Merry go round | `js/toys/ch11-merry-go-round.js` | `merryToy` | `merryAnimation` | `merryQuestions` |
 | 12 | none yet | | | | |
-| 13 | Space center | `js/toys/ch13-space-center.js` | `spaceSVG` | `drawSpace` | `spcDraft` |
-| 14 | Backyard | `js/toys/ch14-backyard.js` | `yardSVG` | `drawYard` | `yrdDraft` |
-| 15 | Car | `js/toys/ch15-car.js` | `carSVG` | `drawCar` | `carDraft` |
+| 13 | Space center | `js/toys/ch13-space-center.js` | `spaceToy` | `spaceAnimation` | `spaceQuestions` |
+| 14 | Backyard | `js/toys/ch14-backyard.js` | `backyardToy` | `backyardAnimation` | `backyardQuestions` |
+| 15 | Car | `js/toys/ch15-car.js` | `carToy` | `carAnimation` | `carQuestions` |
+
+Inside each file the names follow the same pattern. For the Ferris wheel: `ferrisToy` is the drawing, `ferrisQuestions`
+the questions and feedback, `ferrisPhysics` the simulation, `ferrisTolerance` how close counts as right, and
+`ferrisAnimation` what plays on screen.
 
 The page around every minigame (question, choices, launch button) is `renderGame` in `js/toys/shared.js`.
 The "New part" popup is `partPopup` in the same file.
@@ -75,7 +79,7 @@ and the next two are dark mode, so change a color in all three. Plant colors are
 
 | What it does | File |
 |---|---|
-| Which toy each chapter uses, and the chapter names | `js/core/chapters.js` (search `CHX`) |
+| Which toy each chapter uses, and the chapter names | `js/core/chapters.js` (search `CHAPTER_EXTRAS`) |
 | Turns your notes files into questions | `js/core/notes-reader.js` |
 | Reads `settings.txt` and `schedule.txt` | `js/core/settings-and-dates.js` |
 | How plants grow and which question comes next | `js/core/progress.js` |

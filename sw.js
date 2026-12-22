@@ -10,7 +10,7 @@
    The app (js/core/offline.js) also saves every chapter and its figures in the background, and the book reader's
    "Save" buttons save whole chapters of the book. Nothing here sends anything anywhere.
    If you change this file, change SW_VERSION too so phones pick up the new copy. */
-const SW_VERSION = "12/21b";
+const SW_VERSION = "12/21c";
 const CACHE = "freebody";
 const CORE = [
   "manifest.webmanifest", "vendor/mathjax/tex-svg.js",
