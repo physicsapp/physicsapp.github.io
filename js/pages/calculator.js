@@ -5,8 +5,11 @@
    A small parser of its own (never eval). Expressions use the same symbols shown on the keys:
    + − × ÷ ^ ² ³ ⁻¹ ! √ π e ( ) sin cos tan sin⁻¹ cos⁻¹ tan⁻¹ ln log Ans.
    A number written as 6.67×10^−11 is read as ONE number, like the EE key on a handheld calculator,
-   so 1÷2×10^3 is 1 divided by 2000. Missing closing parentheses are added at the end. */
-const CALC = { deg: true, ans: 0, hist: [], panel: "fn", expr: "", pos: 0, shown: null };
+   so 1÷2×10^3 is 1 divided by 2000. Missing closing parentheses are added at the end.
+
+   What's on screen: expr is the calculation, pos the cursor, shown the answer after = (null while typing), was the angle mode
+   and the Ans that answer was worked out with, and valueEnd where a tapped constant, prefix or old answer ends (-1 for none). */
+const CALC = { deg: true, ans: 0, hist: [], panel: "fn", expr: "", pos: 0, shown: null, was: null, valueEnd: -1 };
 (function () {
   const s = store("calc");
   if (s) {
@@ -16,11 +19,21 @@ const CALC = { deg: true, ans: 0, hist: [], panel: "fn", expr: "", pos: 0, shown
     if (typeof s.expr === "string") {
       CALC.expr = s.expr;
       CALC.pos = s.expr.length;
+      /* an answer that was on screen comes back as it was. Working out Ans×2 again would double it, because Ans is now that answer */
+      if (typeof s.shown === "number" && s.was) {
+        CALC.shown = s.shown;
+        CALC.was = s.was;
+      }
     }
   }
 })();
 function saveCalc() {
-  store("calc", { deg: CALC.deg, ans: CALC.ans, hist: CALC.hist, expr: CALC.expr });
+  store("calc", { deg: CALC.deg, ans: CALC.ans, hist: CALC.hist, expr: CALC.expr, shown: CALC.shown, was: CALC.was });
+}
+/* the calculation on screen is being changed, so it has no answer yet */
+function calcEdited() {
+  CALC.shown = null;
+  CALC.valueEnd = -1;
 }
 function calcErr(m) {
   const e = new Error(m);
@@ -40,11 +53,18 @@ const SUP = {
   "⁹": "9",
   "⁻": "-",
 };
-function calcLex(src) {
+function calcLex(src, ans) {
   const T = [];
   let i = 0;
   const s = src;
   const isD = (c) => c >= "0" && c <= "9";
+  const isMinus = (c) => c === "−" || c === "-";
+  /* is the number coming up an exponent, like the 3 in 10^3 or 10^−3? (or after a function with no parentheses, like sin30) */
+  const isExponent = () => {
+    let k = T.length - 1;
+    while (k >= 0 && T[k].t === "op" && (T[k].v === "-" || T[k].v === "+")) k--;
+    return k >= 0 && (T[k].t === "fn" || (T[k].t === "op" && T[k].v === "^"));
+  };
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) {
@@ -56,17 +76,22 @@ function calcLex(src) {
       while (j < s.length && (isD(s[j]) || s[j] === ".")) j++;
       const txt = s.slice(i, j);
       if ((txt.match(/\./g) || []).length > 1) throw calcErr("A number has two decimal points.");
+      if (T.length && T[T.length - 1].digits) throw calcErr("Two numbers in a row. Put × between them, or take out the space.");
       let v = parseFloat(txt);
-      /* scientific notation glued to the number: 3×10^8, 3*10^-8, 3E8, 3e-8 */
-      let m = s.slice(j).match(/^\s*[×*xX]\s*10\s*\^\s*\(?\s*([−\-+]?)\s*(\d+(?:\.\d+)?)\s*(\)?)/);
-      if (m && (!m[0].includes("(") || m[3])) {
-        v = v * Math.pow(10, (m[1] === "−" || m[1] === "-" ? -1 : 1) * parseFloat(m[2]));
-        j += m[0].length;
-      } else if ((m = s.slice(j).match(/^[eE]([−\-+]?)(\d+)/))) {
-        v = v * Math.pow(10, (m[1] === "−" || m[1] === "-" ? -1 : 1) * parseInt(m[2]));
+      /* scientific notation glued to the number: 3×10^8, 3*10^-8, 3E8, 3e-8. Not in an exponent, because 10^3×10^4 is 10³ times 10⁴,
+         and never with parentheses: ×10^( comes from the 10ˣ key, and a ) belongs to whatever opened it */
+      const rest = s.slice(j),
+        m =
+          (!isExponent() && rest.match(/^\s*[×*xX]\s*10\s*\^\s*([−\-+]?)\s*(\d+\.?\d*|\.\d+)(?![\d.])/)) ||
+          rest.match(/^[eE]([−\-+]?)(\d+\.?\d*)(?![\d.])/);
+      if (m) {
+        const n = (isMinus(m[1]) ? "-" : "") + m[2];
+        v = n.includes(".") ? v * Math.pow(10, +n) : parseFloat(txt + "e" + n);
         j += m[0].length;
       }
-      T.push({ t: "num", v });
+      if (!isFinite(v)) throw calcErr("There's a number in here that's too big.");
+      /* base: a plain 10 might be the start of 10ˣ */
+      T.push({ t: "num", v, digits: true, base: txt === "10" && !m });
       i = j;
       continue;
     }
@@ -84,6 +109,11 @@ function calcLex(src) {
       let j = i;
       while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
       let w = s.slice(i, j).toLowerCase();
+      /* Ans typed right before a function runs into its name: Anssin(30) is Ans times sin(30) */
+      if (w.startsWith("ans")) {
+        w = "ans";
+        j = i + 3;
+      }
       if (s.slice(j, j + 2) === "⁻¹" && /^(sin|cos|tan)$/.test(w)) {
         w = "a" + w;
         j += 2;
@@ -108,7 +138,7 @@ function calcLex(src) {
         continue;
       }
       if (w === "ans") {
-        T.push({ t: "num", v: CALC.ans, ans: true });
+        T.push({ t: "num", v: ans });
         i = j;
         continue;
       }
@@ -118,31 +148,19 @@ function calcLex(src) {
         continue;
       }
       if (w === "e") {
-        T.push({ t: "num", v: Math.E });
+        T.push({ t: "num", v: Math.E, base: true });
         i = j;
         continue;
       }
       throw calcErr(`“${s.slice(i, j)}” isn't something this calculator knows.`);
     }
-    if (c === "²" || c === "³") {
-      T.push({ t: "post", v: c === "²" ? 2 : 3 });
-      i++;
-      continue;
-    }
-    if (c === "⁻" && s[i + 1] === "¹") {
-      T.push({ t: "post", v: -1 });
-      i += 2;
-      continue;
-    }
     if (c in SUP) {
+      /* raised digits in a row are one exponent: ², ⁻¹, or ⁻¹² in something pasted */
       let j = i,
         e = "";
-      while (j < s.length && s[j] in SUP) {
-        e += SUP[s[j]];
-        j++;
-      }
-      T.push({ t: "op", v: "^" });
-      T.push({ t: "num", v: parseFloat(e) });
+      while (j < s.length && s[j] in SUP) e += SUP[s[j++]];
+      if (!/^-?\d+$/.test(e)) throw calcErr(`“${s.slice(i, j)}” can't be used here.`);
+      T.push({ t: "post", v: +e });
       i = j;
       continue;
     }
@@ -172,40 +190,66 @@ function calcLex(src) {
   }
   return T;
 }
-function calcEval(src, deg) {
-  const T = calcLex(src);
+function calcEval(src, deg, ans = CALC.ans) {
+  const T = calcLex(src, ans);
   let i = 0;
   const peek = () => T[i],
     eat = () => T[i++];
   const isOp = (t, v) => t && t.t === "op" && t.v === v;
   const startsPrimary = (t) => t && (t.t === "num" || t.t === "fn" || isOp(t, "("));
-  const toR = (x) => (deg ? (x * Math.PI) / 180 : x),
-    fromR = (x) => (deg ? (x * 180) / Math.PI : x);
-  const snap = (x) => (Math.abs(x) < 1e-12 ? 0 : x);
+  const fromR = (x) => (deg ? (x * 180) / Math.PI : x);
+  /* A computer keeps about 16 digits of a number and drops the rest, so cos(60) comes out 0.5000000000000001 and 0.1+0.2−0.3
+     leaves 0.00000000000000006. sum, near1 and trig clear up those leftovers, so the answers are 0.5 and 0. */
+  const tens = (x) => +x.toExponential().split("e")[1];
+  /* when most of a sum cancels, keep only the digits a handheld would: down to the 15th digit of the bigger number */
+  function sum(a, b) {
+    const r = a + b;
+    if (r === 0 || !isFinite(r)) return r;
+    const lost = tens(Math.max(Math.abs(a), Math.abs(b))) - tens(r);
+    return lost < 1 ? r : lost > 14 ? 0 : +r.toPrecision(15 - lost);
+  }
+  const near1 = (x) => (Math.abs(Math.abs(x) - 1) < 1e-14 ? Math.sign(x) : x);
+  const finite = (x) => {
+    if (!isFinite(x)) throw calcErr("The result is too big to show.");
+    return x;
+  };
+  /* sin, cos and tan, with the exact answer for multiples of 15° (or π÷12): sin(30) is 0.5 and tan(π÷2) is undefined */
+  const SIN = { 0: 0, 30: 0.5, 90: 1, 150: 0.5, 180: 0, 210: -0.5, 270: -1, 330: -0.5 },
+    TAN = { 0: 0, 45: 1, 135: -1 };
+  function trig(name, x) {
+    const d = deg ? x : (x * 180) / Math.PI,
+      whole = Math.round(d / 15) * 15;
+    if (Math.abs(d - whole) > 4e-15 * Math.abs(d)) return Math[name](deg ? ((x % 360) * Math.PI) / 180 : x);
+    const turn = name === "tan" ? 180 : 360,
+      a = (((whole + (name === "cos" ? 90 : 0)) % turn) + turn) % turn;
+    if (name === "tan") {
+      if (a === 90) throw calcErr(deg ? `tan of ${calcFmt(x)}° is undefined.` : "tan of this angle is undefined.");
+      return a in TAN ? TAN[a] : Math.tan((a * Math.PI) / 180);
+    }
+    return a in SIN ? SIN[a] : Math.sin((a * Math.PI) / 180);
+  }
   function fn(name, x) {
     switch (name) {
       case "sin":
-        return snap(Math.sin(toR(x)));
       case "cos":
-        return snap(Math.cos(toR(x)));
-      case "tan": {
-        if (deg && Math.abs((((x % 180) + 180) % 180) - 90) < 1e-9) throw calcErr(`tan of ${sig(x)}° is undefined.`);
-        return snap(Math.tan(toR(x)));
-      }
+      case "tan":
+        return trig(name, x);
       case "asin":
+        x = near1(x);
         if (x < -1 || x > 1) throw calcErr("sin⁻¹ needs a value from −1 to 1.");
         return fromR(Math.asin(x));
       case "acos":
+        x = near1(x);
         if (x < -1 || x > 1) throw calcErr("cos⁻¹ needs a value from −1 to 1.");
         return fromR(Math.acos(x));
       case "atan":
         return fromR(Math.atan(x));
       case "ln":
         if (x <= 0) throw calcErr("ln needs a positive number.");
-        return Math.log(x);
+        return Math.log(near1(x));
       case "log":
         if (x <= 0) throw calcErr("log needs a positive number.");
-        return Math.log10(x);
+        return Math.log10(near1(x));
       case "sqrt":
         if (x < 0) throw calcErr("The square root of a negative number isn't a real number.");
         return Math.sqrt(x);
@@ -217,10 +261,10 @@ function calcEval(src, deg) {
       const t = peek();
       if (isOp(t, "+")) {
         eat();
-        v += term();
+        v = finite(sum(v, term()));
       } else if (isOp(t, "-")) {
         eat();
-        v -= term();
+        v = finite(sum(v, -term()));
       } else return v;
     }
   }
@@ -230,14 +274,14 @@ function calcEval(src, deg) {
       const t = peek();
       if (isOp(t, "*")) {
         eat();
-        v *= unary();
+        v = finite(v * unary());
       } else if (isOp(t, "/")) {
         eat();
         const d = unary();
         if (d === 0) throw calcErr("Can't divide by zero.");
-        v /= d;
+        v = finite(v / d);
       } else if (startsPrimary(t)) {
-        v *= power();
+        v = finite(v * power());
       } /* written side by side, like 2π or 3(4) */
       else return v;
     }
@@ -259,9 +303,10 @@ function calcEval(src, deg) {
     if (isOp(peek(), "^")) {
       eat();
       const e = unary();
+      if (b === 0 && e < 0) throw calcErr("Can't divide by zero.");
       const r = Math.pow(b, e);
       if (Number.isNaN(r)) throw calcErr("A negative number can't be raised to that power.");
-      return r;
+      return finite(r);
     }
     return b;
   }
@@ -271,8 +316,8 @@ function calcEval(src, deg) {
       const t = peek();
       if (t && t.t === "post") {
         eat();
-        if (t.v === -1 && v === 0) throw calcErr("Can't divide by zero.");
-        v = Math.pow(v, t.v);
+        if (t.v < 0 && v === 0) throw calcErr("Can't divide by zero.");
+        v = finite(Math.pow(v, t.v));
       } else if (isOp(t, "!")) {
         eat();
         if (v < 0 || v !== Math.floor(v) || v > 170) throw calcErr("! needs a whole number from 0 to 170.");
@@ -285,6 +330,11 @@ function calcEval(src, deg) {
   function primary() {
     const t = eat();
     if (!t) throw calcErr("The expression ends too soon.");
+    /* the eˣ and 10ˣ keys: like any function, they apply to what's in their parentheses, so e^(−1)² is (e^(−1))² */
+    if (t.base && isOp(peek(), "^") && isOp(T[i + 1], "(")) {
+      eat();
+      return finite(Math.pow(t.v, primary()));
+    }
     if (t.t === "num") return t.v;
     /* sin(30)² is (sin 30)², so parentheses end what the function applies to */
     if (t.t === "fn") return fn(t.v, isOp(peek(), "(") ? primary() : unary());
@@ -297,15 +347,14 @@ function calcEval(src, deg) {
     }
     if (isOp(t, ")")) throw calcErr("There's a “)” without a matching “(”.");
     throw calcErr(
-      `“${{ "*": "×", "/": "÷", "^": "^", "-": "−", "+": "+", "!": "!" }[t.v] || t.v}” needs a number before it.`,
+      `“${t.t === "post" ? calcSup(t.v) : { "*": "×", "/": "÷", "-": "−" }[t.v] || t.v}” needs a number before it.`,
     );
   }
   if (!T.length) return null;
   const v = expr();
   if (i < T.length)
     throw calcErr(isOp(T[i], ")") ? "There's a “)” without a matching “(”." : "Check the expression near the end.");
-  if (!isFinite(v)) throw calcErr("The result is too big to show.");
-  return v;
+  return finite(v);
 }
 /* display: up to 10 significant figures, scientific notation for very big or very small numbers */
 const SUPD = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "-": "⁻" };
@@ -317,6 +366,8 @@ function calcSci(m, e) {
 }
 function calcFmt(x, p = 10, keep = false) {
   if (x === 0) return "0";
+  /* 5 rounds up. A computer's 2.675 is really 2.67499999999999982, so without this nudge 3 sig figs would be 2.67 */
+  x *= 1 + 1e-15;
   const [mm, ee] = x.toExponential(p - 1).split("e"),
     e = +ee;
   const m = keep ? mm : mm.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
@@ -328,17 +379,22 @@ function calcShowTxt(t) {
   const m = t.match(/^(.*)×10\^(−?\d+)$/);
   return m ? calcSci(m[1], m[2].replace("−", "-")) : t;
 }
-/* what gets typed back into the expression for a value (Ans, history, constants) */
+/* what gets typed back into the expression for an old answer: 12 digits, so 1÷3 from the history times 3 is 1, and parentheses
+   around a negative one, so squaring it works */
 function calcInsertText(x) {
   if (x === 0) return "0";
-  const [mm, ee] = x.toExponential(9).split("e"),
-    e = +ee;
-  if (e >= 10 || e < -4)
-    return `${mm
-      .replace(/(\.\d*?)0+$/, "$1")
-      .replace(/\.$/, "")
-      .replace("-", "−")}×10^${e < 0 ? "−" + -e : e}`;
-  return String(+x.toPrecision(10)).replace("-", "−");
+  const [mm, ee] = Math.abs(x).toExponential(11).split("e"),
+    e = +ee,
+    m = mm.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const t = e >= 10 || e < -4 ? `${m}×10^${e < 0 ? "−" + -e : e}` : String(+Math.abs(x).toPrecision(12));
+  return x < 0 ? `(−${t})` : t;
+}
+/* what's typed or pasted from a computer, in this calculator's own symbols. A pasted 5.97 × 10²⁴ becomes 5.97×10^24 */
+function calcTidy(t, pasted) {
+  t = t.replace(/[*·⋅]/g, "×").replace(/\//g, "÷").replace(/[-–]/g, "−");
+  if (!pasted) return t;
+  const plain = (up) => [...up].map((c) => (c === "⁻" ? "−" : SUP[c])).join("");
+  return t.replace(/\s*×\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, up) => "×10^" + plain(up));
 }
 /* p2: a Physics 2 constant, listed only when Physics 2 is on */
 const CONSTS = [
@@ -482,15 +538,22 @@ function renderCalc() {
     CALC.pos = cx.selectionStart ?? cx.value.length;
   };
   ["keyup", "click", "select", "focus"].forEach((ev) => cx.addEventListener(ev, keepPos));
-  cx.addEventListener("input", () => {
-    const p = cx.selectionStart;
-    const v = cx.value.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
-    if (v !== cx.value) {
-      cx.value = v;
-      cx.setSelectionRange(p, p);
+  cx.addEventListener("input", (e) => {
+    const p = cx.selectionStart,
+      pasted = /Paste|Drop/.test(e.inputType);
+    let before = calcTidy(cx.value.slice(0, p), pasted);
+    const after = calcTidy(cx.value.slice(p), pasted);
+    /* typing after an answer works like the keys: an operator continues from the answer, anything else starts over */
+    if (CALC.shown !== null && !after && before.length > CALC.expr.length && before.startsWith(CALC.expr)) {
+      const typed = before.slice(CALC.expr.length);
+      before = (/^[×÷+−^²³!]/.test(typed) ? "Ans" : "") + typed;
+    }
+    if (before + after !== cx.value) {
+      cx.value = before + after;
+      cx.setSelectionRange(before.length, before.length);
     }
     CALC.expr = cx.value;
-    CALC.shown = null;
+    calcEdited();
     keepPos();
     calcPreview();
   });
@@ -592,7 +655,7 @@ function calcDrawKeys() {
         const n = +b.dataset.pre,
           e = n < 0 ? "−" + -n : String(n);
         /* glued to a number it reads as 4.5×10^3; with nothing before it, as 10^3 */
-        calcInsert(CALC.shown !== null || calcAfterValue() ? "×10^" + e : "10^" + e);
+        calcInsertWhole(calcFresh() || calcAfterValue() ? "×10^" + e : "10^" + e);
         calcPanel("fn");
       }),
   );
@@ -625,7 +688,7 @@ function calcPress(k) {
   if (k === "ac") {
     CALC.expr = "";
     CALC.pos = 0;
-    CALC.shown = null;
+    calcEdited();
     cx.value = "";
     calcPreview();
     return;
@@ -642,14 +705,14 @@ function calcPress(k) {
     const n = t ? t.length : 1;
     CALC.expr = v.slice(0, p - n) + v.slice(p);
     CALC.pos = p - n;
-    CALC.shown = null;
+    calcEdited();
     cx.value = CALC.expr;
     cx.setSelectionRange(CALC.pos, CALC.pos);
     calcPreview();
     return;
   }
   /* after a result, an operator continues from it and a number starts over */
-  if (CALC.shown !== null && CALC.pos === CALC.expr.length) {
+  if (calcFresh()) {
     if (/^[×÷+−^²⁻]/.test(k)) {
       CALC.expr = "Ans";
       CALC.pos = 3;
@@ -657,25 +720,41 @@ function calcPress(k) {
       CALC.expr = "";
       CALC.pos = 0;
     }
-    CALC.shown = null;
+    calcEdited();
     cx.value = CALC.expr;
   }
+  /* keys that would run into what's already there:
+     10ˣ after a number is 5×10^(, not 510^(, and a digit after a tapped constant or old answer is 9.80×2, not 9.802 */
+  const before = CALC.expr.slice(0, CALC.pos);
+  if ((/^[\d.]/.test(k) && CALC.valueEnd === CALC.pos) || (k === "10^(" && /[\d.]$/.test(before))) k = "×" + k;
+  /* squaring twice is 3²^2, because 3²² would be 3 to the 22nd */
+  if ((k === "²" || k === "⁻¹") && (before.slice(-1) in SUP || CALC.expr[CALC.pos] in SUP)) k = k === "²" ? "^2" : "^−1";
   calcInsert(k);
 }
+/* an answer is on screen with the cursor after it, so the next key starts something new or continues from Ans */
+const calcFresh = () => CALC.shown !== null && CALC.pos === CALC.expr.length;
 /* is there a number (or a closing parenthesis, π, ...) right before the cursor? */
 const calcAfterValue = () => /[0-9.)πe²³¹s!]$/.test(CALC.expr.slice(0, Math.min(CALC.pos, CALC.expr.length)));
 /* a constant or an old answer: right after a number it multiplies, so 5 then g is 5×9.80 */
 function calcInsertValue(t) {
-  calcInsert((CALC.shown === null && calcAfterValue() ? "×" : "") + t);
+  /* an exponent has to stay in one piece: 2^(1.5×10^3) */
+  if (!calcFresh() && /\^−?$/.test(CALC.expr.slice(0, CALC.pos)) && t.includes("^") && t[0] !== "(") t = `(${t})`;
+  calcInsertWhole((!calcFresh() && calcAfterValue() ? "×" : "") + t);
+}
+/* types in a constant, an old answer or a prefix in one go, and keeps the digits around it from running into it */
+function calcInsertWhole(t) {
+  const digitNext = !calcFresh() && /[\d.]/.test(CALC.expr[CALC.pos] || "");
+  calcInsert(t + (digitNext ? "×" : ""));
+  CALC.valueEnd = digitNext ? -1 : CALC.pos;
 }
 function calcInsert(t) {
   const cx = document.getElementById("cx");
   if (!cx) return;
-  if (CALC.shown !== null && CALC.pos === CALC.expr.length) {
+  if (calcFresh()) {
     CALC.expr = /^×10\^/.test(t) ? "Ans" : "";
     CALC.pos = CALC.expr.length;
   }
-  CALC.shown = null;
+  calcEdited();
   const p = Math.min(CALC.pos, CALC.expr.length);
   CALC.expr = CALC.expr.slice(0, p) + t + CALC.expr.slice(p);
   CALC.pos = p + t.length;
@@ -687,24 +766,34 @@ function calcInsert(t) {
   if (document.activeElement !== cx) cx.scrollLeft = cx.scrollWidth;
   calcPreview();
 }
-function calcPreview() {
+/* fail: what went wrong when = was pressed, if anything */
+function calcPreview(fail) {
   const out = document.getElementById("cres");
   if (!out) return;
-  const done = CALC.shown !== null;
-  let v = CALC.shown,
-    err = "";
-  if (!done)
+  const why = (e) => (e.calc ? e.message : "Check the expression.");
+  const done = CALC.shown !== null && !fail;
+  let v = done ? CALC.shown : null,
+    err = fail ? why(fail) : "",
+    old = false;
+  if (!done && !fail)
     try {
       v = calcEval(CALC.expr, CALC.deg);
     } catch (e) {
-      err = e.calc ? e.message : "Check the expression.";
+      err = why(e);
+    }
+  /* DEG or RAD was tapped after the answer: if that changes the answer, say so instead of putting the new label on the old number */
+  if (done && CALC.was.deg !== CALC.deg)
+    try {
+      old = calcEval(CALC.expr, CALC.deg, CALC.was.ans) !== v;
+    } catch (e) {
+      old = true;
     }
   const full = v == null ? "" : calcFmt(v),
     three = v == null ? "" : calcFmt(v, 3, true);
   out.className = "cres" + (err ? " cerr" : done ? " big" : "") + (full.length > 17 ? " long" : "");
   out.textContent = err || (full && !done ? "= " + full : full);
-  document.getElementById("c3").textContent = v && three !== full ? "3 sig figs: " + three : "";
-  document.getElementById("cmode").textContent = CALC.deg ? "DEG" : "RAD";
+  document.getElementById("c3").textContent = v && !old && three !== full ? "3 sig figs: " + three : "";
+  document.getElementById("cmode").textContent = (CALC.deg ? "DEG" : "RAD") + (old ? " · press = to redo" : "");
   /* earlier results, newest at the bottom; the one on show isn't repeated */
   document.getElementById("cpast").innerHTML = CALC.hist
     .slice(done && CALC.hist[0] && CALC.hist[0].x === CALC.expr ? 1 : 0)
@@ -712,11 +801,13 @@ function calcPreview() {
     .join("");
 }
 function calcEquals() {
+  /* after tapping DEG or RAD, = redoes the calculation on screen, with the Ans it had then */
+  const ans = CALC.shown !== null && CALC.was.deg !== CALC.deg ? CALC.was.ans : CALC.ans;
   let v;
   try {
-    v = calcEval(CALC.expr, CALC.deg);
+    v = calcEval(CALC.expr, CALC.deg, ans);
   } catch (e) {
-    calcPreview();
+    calcPreview(e);
     return;
   }
   if (v == null) return;
@@ -726,11 +817,15 @@ function calcEquals() {
   CALC.ans = v;
   if (!(CALC.hist[0] && CALC.hist[0].x === x && CALC.hist[0].v === v)) CALC.hist.unshift({ x, v });
   CALC.hist = CALC.hist.slice(0, 20);
-  saveCalc();
   CALC.expr = x;
   CALC.pos = x.length;
   CALC.shown = v;
+  CALC.was = { deg: CALC.deg, ans };
+  saveCalc();
   const cx = document.getElementById("cx");
   cx.value = x;
+  try {
+    cx.setSelectionRange(x.length, x.length);
+  } catch (e) {}
   calcPreview();
 }
