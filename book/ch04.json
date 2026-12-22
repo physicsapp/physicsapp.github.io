@@ -198,7 +198,7 @@
    "checks": [
     {
      "q": "<p>The position function of a particle is \\(\\mathbf{\\vec{r}}(t)=3.0{t}^{3}\\mathbf{\\hat{i}}+4.0\\mathbf{\\hat{j}}.\\) (a) What is the instantaneous velocity at <i>t</i> = 3 s? (b) Is the average velocity between 2 s and 4 s equal to the instantaneous velocity at <i>t</i> = 3 s?</p>",
-     "a": "<p>(a) Taking the derivative with respect to time of the position function, we have \\(\\mathbf{\\vec{v}}(t)=9.0{t}^{2}\\mathbf{\\hat{i}}\\text{and}\\mathbf{\\vec{v}}\\text{(3.0s)}=81.0\\mathbf{\\hat{i}}\\text{m/s}.\\) (b) Since the velocity function is nonlinear, we suspect the average velocity is not equal to the instantaneous velocity. We check this and find<br> \\({\\mathbf{\\vec{v}}}_{\\text{avg}}=\\frac{\\mathbf{\\vec{r}}({t}_{2})-\\mathbf{\\vec{r}}({t}_{1})}{{t}_{2}-{t}_{1}}=\\frac{\\mathbf{\\vec{r}}(4.0\\, \\text{s})-\\mathbf{\\vec{r}}(2.0\\, \\text{s})}{4.0\\, \\text{s}-2.0\\, \\text{s}}=\\frac{[(192-24)\\mathbf{\\hat{i}}+(4-4)\\mathbf{\\hat{i}}]\\, \\text{m}}{2.0\\, \\text{s}}=84\\mathbf{\\hat{j}}\\text{m/s},\\)<br> which is different from \\(\\mathbf{\\vec{v}}\\text{(3.0s)}=81.0\\mathbf{\\hat{i}}\\text{m/s}.\\)</p>"
+     "a": "<p>(a) Taking the derivative with respect to time of the position function, we have \\(\\mathbf{\\vec{v}}(t)=9.0{t}^{2}\\mathbf{\\hat{i}}\\text{and}\\mathbf{\\vec{v}}\\text{(3.0s)}=81.0\\mathbf{\\hat{i}}\\text{m/s}.\\) (b) Since the velocity function is nonlinear, we suspect the average velocity is not equal to the instantaneous velocity. We check this and find<br> \\({\\mathbf{\\vec{v}}}_{\\text{avg}}=\\frac{\\mathbf{\\vec{r}}({t}_{2})-\\mathbf{\\vec{r}}({t}_{1})}{{t}_{2}-{t}_{1}}=\\frac{\\mathbf{\\vec{r}}(4.0\\, \\text{s})-\\mathbf{\\vec{r}}(2.0\\, \\text{s})}{4.0\\, \\text{s}-2.0\\, \\text{s}}=\\frac{[(192-24)\\mathbf{\\hat{i}}+(4-4)\\mathbf{\\hat{j}}]\\, \\text{m}}{2.0\\, \\text{s}}=84\\mathbf{\\hat{i}}\\text{m/s},\\)<br> which is different from \\(\\mathbf{\\vec{v}}\\text{(3.0s)}=81.0\\mathbf{\\hat{i}}\\text{m/s}.\\)</p>"
     }
    ],
    "keyConcepts": [
@@ -414,7 +414,7 @@
    ],
    "examples": [
     {
-     "title": "Creating an Acceleration of 1",
+     "title": "Creating an Acceleration of 1 g",
      "parts": [
       {
        "label": "Problem",

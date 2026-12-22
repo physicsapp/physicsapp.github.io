@@ -16,7 +16,7 @@ function renderAbout() {
   <ul class="bullets small">
     <li>Key concepts, key equations, worked examples, and Check Your Understanding items are taken from the book and reformatted for phones. Learning objectives are left out and stay in the book.</li>
     <li>On the study pages, figure references inside the text are reworded because figure numbers are not shown. The book reader keeps the book's numbers.</li>
-    <li>Photos credited to third parties are left out; diagrams and graphs made by OpenStax are included and resized.</li>
+    <li>Photos, diagrams and graphs are resized. Photos from other sources keep the book's credit under each one. Two pictures that may not be openly licensed (Figures 12.1 and 13.33) are left out, with a link to the online book in their place.</li>
     <li>The “In short” summaries, the review items, the garden, and its minigames are new. Quick review items use g = 10 m/s²${P2ON ? " and, in Physics 2, k = 9 × 10⁹ N·m²/C²" : ""}.</li>
     <li>The full text of <i>University Physics Volume 1</i>, all 17 chapters with the end of chapter questions and problems and the book's answers, is in the book reader (<a href="#read">The whole book</a>), formatted for phones.${P2ON ? " Physics 2 sections link to the full text on openstax.org." : ""}</li>
   </ul></section>

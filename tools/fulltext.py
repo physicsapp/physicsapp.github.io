@@ -4,15 +4,18 @@ Usage: python3 -I fulltext.py <book_bundle_dir> <out_dir> [chapter ...]
 
 Writes <out_dir>/chNN/text.json for every chapter (or only the ones named), plus the figures that
 chapter uses, resized for phones, into the same folder. Also writes <out_dir>/contents.json, the
-list of chapters and sections with the size of each chapter's folder.
+list of chapters and sections with the size of each chapter's folder. In it, "photos" names the
+credited photos of a chapter, so phones that saved the book before they were added can get just those,
+and "text" is a fingerprint of its text.json, so phones can tell when their saved copy is out of date.
 
 Every section's full text is kept: headings, paragraphs, figures, tables, numbered equations,
 worked examples, problem solving strategies, interactive links and Check Your Understanding.
 The chapter review keeps key terms, key equations, the summary, and all end of chapter questions
 and problems, with the published answers (odd numbers). All math is LaTeX inside \\( \\) or \\[ \\].
-Photos credited to third parties are left out (their licenses differ from the book's); a note
-with a link to the online book takes their place.
+Photos keep their full credit lines in the captions. The few that may not be openly licensed
+(photos.py) are left out; a note with a link to the online book takes their place.
 """
+import hashlib
 import html
 import json
 import os
@@ -22,6 +25,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathml2tex import to_tex as _to_tex  # noqa: E402
+from photos import is_credited, may_include  # noqa: E402
 
 
 def to_tex(m):
@@ -53,10 +57,6 @@ def attr(s):
 def slug(num, title):
     t = re.sub(r"['’]", "", title.lower())
     return num.replace(".", "-") + "-" + re.sub(r"[^a-z0-9]+", "-", t).strip("-")
-
-
-def credit_free(caption):
-    return "credit" not in caption.lower()
 
 
 def is_review(el):
@@ -160,6 +160,12 @@ class Render:
         self.root = book.roots[mid]
         self.ids = {el.get("id"): el for el in self.root.iter() if el.get("id")}
         self.figs = []
+        self.photos = []
+
+    # the page of the online book that has this figure
+    def online(self, tid):
+        m = re.match(r"#read/(\d+)/([a-z-]+)", self.href(tid, None) or "")
+        return f"{ONLINE}{m[1]}-{m[2]}" if m else self.book.online(self.mid)
 
     # where an item lives: same page, another section, or the chapter review
     def href(self, tid, doc):
@@ -274,15 +280,20 @@ class Render:
         figcap = f"<figcaption>{lab}{cap}</figcaption>" if (cap or lab) else ""
         if img is None:
             return ""
-        if not credit_free(cap_plain):
+        name = os.path.basename(img.get("src", ""))
+        if not may_include(cap_plain, name):
             alt = media.get("alt", "") if media is not None else ""
             return (f"<figure class='nophoto'{self.anchor(el)}><div class='nophoto-box'>"
                     f"<p>{esc(alt) or 'Photo'}</p>"
-                    f"<p class='small'>This photo isn't included in the app because its license is different from the book's. "
-                    f"<a href=\"{self.book.online(self.mid)}\" target=\"_blank\" rel=\"noopener\">See it in the online book</a>.</p>"
+                    f"<p class='small'>This picture isn't included in the app because it may not be openly licensed. "
+                    f"<a href=\"{self.online(el.get('id'))}\" target=\"_blank\" rel=\"noopener\">See it in the online book</a>.</p>"
                     f"</div>{figcap}</figure>")
+        cls = ""
+        if is_credited(cap_plain):
+            self.photos.append(name)
+            cls = " class='photo'"
         alt = media.get("alt", "") if media is not None else ""
-        return f"<figure{self.anchor(el)}>{self.image(img, alt)}{figcap}</figure>"
+        return f"<figure{cls}{self.anchor(el)}>{self.image(img, alt)}{figcap}</figure>"
 
     def media(self, el):
         fr = el.find(f".//{C}iframe")
@@ -502,6 +513,7 @@ def main():
         data["review"] = {"terms": terms, "equations": eqs, "summary": summary,
                           "groups": [{"kind": k, "title": t, "sections": groups[k]} for k, t in KINDS if groups[k]]}
         figs = sorted({f for r in rs.values() for f in r.figs})
+        photos = sorted({f for r in rs.values() for f in r.photos})
         d = os.path.join(outdir, f"ch{c:02d}")
         if not only or c in only:
             os.makedirs(d, exist_ok=True)
@@ -512,9 +524,11 @@ def main():
             with open(os.path.join(d, "text.json"), "w", encoding="utf-8") as fh:
                 json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
         size = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) if os.path.isdir(d) else 0
+        with open(os.path.join(d, "text.json"), "rb") as fh:
+            fingerprint = hashlib.sha256(fh.read()).hexdigest()[:12]
         nq = sum(len(s["items"]) for g in data["review"]["groups"] for s in g["sections"])
         contents.append({"num": c, "title": ctitle, "sections": secs, "files": ["text.json"] + figs,
-                         "bytes": size})
+                         "photos": photos, "text": fingerprint, "bytes": size})
         print(f"ch{c:02d} sections {len(secs)} figures {len(figs)} questions {nq} size {size/1e6:.1f} MB")
     with open(os.path.join(outdir, "contents.json"), "w", encoding="utf-8") as fh:
         json.dump({"book": "University Physics Volume 1",

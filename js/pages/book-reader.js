@@ -65,8 +65,48 @@ async function savedShare(ch) {
     return null;
   }
 }
+/* gets a chapter's text from the site, unless the saved copy is already the newest one (read/contents.json has a
+   fingerprint of each text file, made by tools/fulltext.py). "?check" makes sw.js skip the saved copy. */
+async function saveNewText(ch) {
+  const c = await caches.open(OFF),
+    u = rdir(ch.num) + "text.json",
+    have = await c.match(u);
+  if (have) {
+    const h = await crypto.subtle.digest("SHA-256", await have.arrayBuffer());
+    if ([...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").startsWith(ch.text)) return;
+  }
+  const r = await fetch(u + "?check=" + encodeURIComponent(APP_VERSION), { cache: "no-cache" });
+  if (!r.ok) throw new Error(u);
+  await c.put(u, r);
+  delete RCH[ch.num];
+}
+/* Phones that saved a chapter before the credited photos were added (Dec 2026) have everything except those photos.
+   This gets the photos, and the text that shows them, so the chapter counts as saved again. Answers true if it added any.
+   Runs from warmOffline and from the whole book page; ADDING keeps the two from fetching the same chapter twice. */
+const ADDING = {};
+function addPhotos(ch) {
+  if (!ADDING[ch.num])
+    ADDING[ch.num] = (async () => {
+      if (navigator.onLine === false || !(ch.photos || []).length) return false;
+      const c = await caches.open(OFF),
+        photos = new Set(ch.photos),
+        miss = [];
+      for (const f of ch.files)
+        if (!(await c.match(rdir(ch.num) + f))) {
+          if (!photos.has(f)) return false;
+          miss.push(f);
+        }
+      if (!miss.length) return false;
+      await saveChapter(ch, () => {});
+      return true;
+    })()
+      .catch(() => false)
+      .finally(() => delete ADDING[ch.num]);
+  return ADDING[ch.num];
+}
 async function saveChapter(ch, step) {
   const c = await caches.open(OFF);
+  await saveNewText(ch);
   const todo = ch.files.slice();
   const one = async () => {
     while (todo.length) {
@@ -234,7 +274,8 @@ function readHome(con) {
     let all = true,
       unsure = false;
     for (const c of con.chapters) {
-      const f = await savedShare(c); /* null: the browser couldn't say */
+      let f = await savedShare(c); /* null: the browser couldn't say */
+      if (f !== null && f < 1 && (await addPhotos(c))) f = await savedShare(c);
       if (my !== MARKRUN) return;
       if (f === null) {
         unsure = true;

@@ -195,7 +195,7 @@
       },
       {
        "label": "Strategy",
-       "html": "<p>If we choose the direction along the stick toward the floor as the direction of unit vector \\(\\mathbf{\\hat{u}}\\), then the direction toward the floor is \\(+\\mathbf{\\hat{u}}\\) and the direction toward the wall is \\(-\\mathbf{\\hat{u}}\\). The ladybug makes a total of five displacements:</p><div class='eq'>\\[\\begin{array}{l}{\\mathbf{\\vec{D}}}_{1}=(15\\, \\text{cm})(+\\mathbf{\\hat{u}}), \\\\ {\\mathbf{\\vec{D}}}_{2}=(56\\, \\text{cm})(-\\mathbf{\\hat{u}}), \\\\ {\\mathbf{\\vec{D}}}_{3}=(3\\, \\text{cm})(+\\mathbf{\\hat{u}}), \\\\ {\\mathbf{\\vec{D}}}_{4}=(25\\, \\text{cm})(+\\mathbf{\\hat{u}}),\\, \\text{and} \\\\ {\\mathbf{\\vec{D}}}_{5}=(19\\, \\text{cm})(-\\mathbf{\\hat{u}}).\\end{array}\\]</div><p>The total displacement \\(\\mathbf{\\vec{D}}\\) is the resultant of all its displacement vectors.</p>"
+       "html": "<p>If we choose the direction along the stick toward the floor as the direction of unit vector \\(\\mathbf{\\hat{u}}\\), then the direction toward the floor is \\(+\\mathbf{\\hat{u}}\\) and the direction toward the wall is \\(-\\mathbf{\\hat{u}}\\). The ladybug makes a total of five displacements:</p><div class='eq'>\\[\\begin{array}{l}{\\mathbf{\\vec{D}}}_{1}=(15\\, \\text{cm})(+\\mathbf{\\hat{u}}), \\\\ {\\mathbf{\\vec{D}}}_{2}=(56\\, \\text{cm})(-\\mathbf{\\hat{u}}), \\\\ {\\mathbf{\\vec{D}}}_{3}=(3\\, \\text{cm})(+\\mathbf{\\hat{u}}), \\\\ {\\mathbf{\\vec{D}}}_{4}=(25\\, \\text{cm})(+\\mathbf{\\hat{u}}),\\, \\text{and} \\\\ {\\mathbf{\\vec{D}}}_{5}=(19\\, \\text{cm})(-\\mathbf{\\hat{u}}).\\end{array}\\]</div><p>The total displacement \\(\\mathbf{\\vec{D}}\\) is the resultant of all its displacement vectors.</p><figure class='photo'><img src='img/CNX_UPhysics_02_01_ladybug.jpg' alt=\"Five illustrations of a ladybug on a ruler leaning against a wall. The +u hat direction is toward the floor parallel to the ruler, and the – u hat direction is up along the ruler. In the first illustration, the ladybug is located near the middle of the ruler and vector D sub 1 points down the ruler. In the second illustration, the ladybug is located lower, where the head of vector D sub 1 is in the first illustration, and vector D sub 2 points up the ruler. In the third illustration, the ladybug is located higher, where the head of vector D sub 2 is in the second illustration, and vector D sub 3 points down the ruler. In the fourth illustration, the ladybug is located lower, where the head of vector D sub 3 is in the third illustration, and vector D sub 4 points down the ruler. In the fifth illustration, the ladybug is located lower, where the head of vector D sub 4 is in the fourth illustration, and vector D sub 5 points up the ruler.\" loading='lazy'><figcaption>Five displacements of the ladybug. Note that in this schematic drawing, magnitudes of displacements are not drawn to scale. (credit \"ladybug\": modification of work by “Persian Poet Gal”/Wikimedia Commons)</figcaption></figure>"
       },
       {
        "label": "Solution",
@@ -344,7 +344,7 @@
      "parts": [
       {
        "label": "Problem",
-       "html": "<p>During a takeoff of IAI Heron (the figure), its position with respect to a control tower is 100 m above the ground, 300 m to the east, and 200 m to the north. One minute later, its position is 250 m above the ground, 1200 m to the east, and 2100 m to the north. What is the drone’s displacement vector with respect to the control tower? What is the magnitude of its displacement vector?</p>"
+       "html": "<p>During a takeoff of IAI Heron (the figure), its position with respect to a control tower is 100 m above the ground, 300 m to the east, and 200 m to the north. One minute later, its position is 250 m above the ground, 1200 m to the east, and 2100 m to the north. What is the drone’s displacement vector with respect to the control tower? What is the magnitude of its displacement vector?</p><figure class='photo'><img src='img/CNX_UPhysics_02_02_heron.jpg' alt=\"A photo of a drone plane.\" loading='lazy'><figcaption>The drone IAI Heron in flight. (credit: SSgt Reynaldo Ramon, USAF)</figcaption></figure>"
       },
       {
        "label": "Strategy",
@@ -706,10 +706,12 @@
   }
  ],
  "figures": [
+  "CNX_UPhysics_02_01_ladybug.jpg",
   "CNX_UPhysics_02_01_vector07.jpg",
   "CNX_UPhysics_02_01_vector08.jpg",
   "CNX_UPhysics_02_01_vector09.jpg",
   "CNX_UPhysics_02_02_comp02.jpg",
+  "CNX_UPhysics_02_02_heron.jpg",
   "CNX_UPhysics_02_03_dogs_new.jpg",
   "CNX_UPhysics_02_03_illustr.jpg",
   "CNX_UPhysics_02_03_jogger.jpg",
