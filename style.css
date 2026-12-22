@@ -23,19 +23,41 @@
   --tabbar-h:60px; --grid-line:rgba(21,32,46,.08);
   --pot:#c7d3dc; --pot-shade:#aebdc9; --soil:#6e5a45; --soil-seed:#a88a5e; --stem:#4c8a48; --turf:#5b8550; --leaf:#5aa055; --leaf2:#7dbd6c;
   --petal-1:#e46a52; --petal-2:#e9a92a; --petal-3:#8a6ad0; --petal-4:#dc5b98; --petal-5:#3a93d2; --petal-6:#f0873a; --center:#f3cf4b;
+  /* colors of the notebook sketch drawings (js/drawings). page is the white that shows at the edges, pen is the outline,
+     ground is the line under things, and a name ending in -back is the darker petal behind. */
+  --art-page:#ffffff; --art-pen:#15202e; --art-ground:#15202e; --art-coral:#ff9c8b; --art-coral-back:#e66c7b; --art-red:#f57e78;
+  --art-red-back:#d35d6e; --art-orange:#ffba81; --art-orange-back:#ee8861; --art-yellow:#fcd270; --art-yellow-back:#f1a556; --art-cream:#ffebad;
+  --art-cream-back:#f3c970; --art-pink:#f89fc8; --art-pink-back:#db6dae; --art-blush:#ffd0dc; --art-blush-back:#f5a2bc; --art-purple:#c1acf7;
+  --art-purple-back:#9981e4; --art-lavender:#b8a8f7; --art-lavender-back:#8d7adb; --art-lilac:#d0c0fd; --art-sky:#a1beff; --art-blue:#85c4f3;
+  --art-white:#e9eff6; --art-center:#fbe385; --art-leaf:#8fce8b; --art-stem:#82c17f; --art-clay:#e7ac89; --art-wood:#e9cca4; --art-soil:#97806c;
+  --art-seed:#e1c499; --art-seedhead:#9f785f; --art-turf:#8cc27e;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
   --grid:rgba(120,190,230,.07); --accent:#4cc0c8; --accent-ink:#0b1a1d; --accent-soft:#16343a;
   --eq-bg:#1d2833; --good:#6fd394; --good-soft:#173525; --bad:#ff8a80; --bad-soft:#3a1c1a; --grid-line:rgba(228,234,240,.08);
   --pot:#3d4955; --pot-shade:#2f3a45; --soil:#4d3d2f; --soil-seed:#8a704c; --stem:#6aae64; --turf:#3d6438; --leaf:#74bd6c; --leaf2:#93d185;
-  --petal-1:#ff8a73; --petal-2:#f5bf4a; --petal-3:#a98bf0; --petal-4:#f07ab0; --petal-5:#5fb2ee; --petal-6:#ffa25c; --center:#f6d860; color-scheme:dark}}
+  --petal-1:#ff8a73; --petal-2:#f5bf4a; --petal-3:#a98bf0; --petal-4:#f07ab0; --petal-5:#5fb2ee; --petal-6:#ffa25c; --center:#f6d860;
+  --art-page:#f3f5f6; --art-pen:#0c1219; --art-ground:#8494a5; --art-coral:#ff806a; --art-coral-back:#e0475a; --art-red:#f25a52;
+  --art-red-back:#c8344a; --art-orange:#ffa65e; --art-orange-back:#ea6a3a; --art-yellow:#fbc548; --art-yellow-back:#ee8f2c; --art-cream:#ffe596;
+  --art-cream-back:#f0bb4c; --art-pink:#f684b8; --art-pink-back:#d2489a; --art-blush:#ffc3d2; --art-blush-back:#f28bab; --art-purple:#b094f5;
+  --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-blue:#62b4f0;
+  --art-white:#dfe8f1; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
+  --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
+  color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
   --grid:rgba(120,190,230,.07); --accent:#4cc0c8; --accent-ink:#0b1a1d; --accent-soft:#16343a;
   --eq-bg:#1d2833; --good:#6fd394; --good-soft:#173525; --bad:#ff8a80; --bad-soft:#3a1c1a; --grid-line:rgba(228,234,240,.08);
   --pot:#3d4955; --pot-shade:#2f3a45; --soil:#4d3d2f; --soil-seed:#8a704c; --stem:#6aae64; --turf:#3d6438; --leaf:#74bd6c; --leaf2:#93d185;
-  --petal-1:#ff8a73; --petal-2:#f5bf4a; --petal-3:#a98bf0; --petal-4:#f07ab0; --petal-5:#5fb2ee; --petal-6:#ffa25c; --center:#f6d860; color-scheme:dark}
+  --petal-1:#ff8a73; --petal-2:#f5bf4a; --petal-3:#a98bf0; --petal-4:#f07ab0; --petal-5:#5fb2ee; --petal-6:#ffa25c; --center:#f6d860;
+  --art-page:#f3f5f6; --art-pen:#0c1219; --art-ground:#8494a5; --art-coral:#ff806a; --art-coral-back:#e0475a; --art-red:#f25a52;
+  --art-red-back:#c8344a; --art-orange:#ffa65e; --art-orange-back:#ea6a3a; --art-yellow:#fbc548; --art-yellow-back:#ee8f2c; --art-cream:#ffe596;
+  --art-cream-back:#f0bb4c; --art-pink:#f684b8; --art-pink-back:#d2489a; --art-blush:#ffc3d2; --art-blush-back:#f28bab; --art-purple:#b094f5;
+  --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-blue:#62b4f0;
+  --art-white:#dfe8f1; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
+  --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
+  color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.55;
@@ -247,7 +269,7 @@ a.chip[aria-current="page"]{background:var(--ink);color:var(--paper);border-colo
 .plotlbl{font-size:.72rem;line-height:1.2;color:var(--muted);font-family:var(--font-mono);white-space:nowrap}
 .fieldhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .fieldhead .seg{min-width:170px}
-.pot svg{width:100%;max-width:120px;height:auto}
+.pot svg{width:100%;max-width:104px;height:auto}
 .pot.sel,.pot:hover:not(.static){border-color:var(--accent);background:var(--card)}
 .potlbl{font-size:.78rem;color:var(--muted);text-align:center;line-height:1.2}
 .potlbl b{font-family:var(--font-mono);color:var(--ink);font-weight:500;display:block}
