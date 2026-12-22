@@ -105,6 +105,23 @@ const sketch = (() => {
       shape(pts, tone, w = 1, slide = slideFor(pts)) {
         return T.fill(pts, "page", 0) + (tone ? T.fill(pts, tone, slide) : "") + T.line(pts, w, "pen", true);
       },
+      /* a pole, a rope or a pipe: a thick pen line with color inside */
+      rod: (pts, tone, w = 3.2) => T.line(pts, w) + T.line(pts, w * 0.46, tone),
+      /* a puff of smoke or steam */
+      puff: (x, y, r) =>
+        T.shape(
+          Array.from({ length: 5 }, (_, i) => {
+            const a = (i * 2 * Math.PI) / 5 + 0.35;
+            return [-1.15, -0.4, 0.4, 1.15].map((b, m) => [
+              x + r * 1.15 * (0.52 * Math.cos(a) + 0.62 * Math.cos(a + b)),
+              y + r * 0.9 * (0.52 * Math.sin(a) + 0.62 * Math.sin(a + b)),
+              m % 3 ? 0 : 1,
+            ]);
+          }).flat(),
+          "white",
+          0.8,
+          0.6,
+        ),
       /* the dashed outline of a toy part that isn't earned yet */
       missing: (pts, closed = true) =>
         `<path d="${path(curve(pts, closed), closed)}" fill="none" stroke="${color("missing")}" stroke-width="1.5" stroke-dasharray="3 3" stroke-linejoin="round"/>`,
@@ -119,6 +136,18 @@ const sketch = (() => {
       c = Math.cos(a),
       s = Math.sin(a);
     return pts.map(([u, v, k]) => [x + u * sx * c - v * sy * s, y + u * sx * s + v * sy * c, k]);
+  };
+  /* a straight beam from p to q, w wide */
+  tools.beam = (p, q, w) => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]),
+      x = ((q[1] - p[1]) / d) * (w / 2),
+      y = ((p[0] - q[0]) / d) * (w / 2);
+    return [
+      [p[0] + x, p[1] + y, 1],
+      [q[0] + x, q[1] + y, 1],
+      [q[0] - x, q[1] - y, 1],
+      [p[0] - x, p[1] - y, 1],
+    ];
   };
   tools.ring = (x, y, r, n = 9, ry = r) =>
     Array.from({ length: n }, (_, i) => {

@@ -21,21 +21,307 @@ TOYS.sail = {
   wait: "Each plant that blooms adds a part. When all four bloom, you can sail it to the island.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all four are there, the wind picks up. It blows from behind: the bow, the
+   small sail in front and the flag all point right. */
+const sailArt = {
+  mast: (have) => {
+    const t = sketch(181);
+    if (!have)
+      return t.missing(
+        [
+          [60, 13],
+          [60, 127],
+        ],
+        false,
+      );
+    return (
+      t.shape(
+        [
+          [58.2, 14, 1],
+          [61.8, 14, 1],
+          [62.6, 70],
+          [63, 132, 1],
+          [57, 132, 1],
+          [57.4, 70],
+        ],
+        "wood",
+        1,
+      ) +
+      t.shape(sketch.ring(60, 12, 2.6, 8), "yellow", 0.85, 0.35) +
+      t.rod(
+        [
+          [60, 120.4],
+          [16, 118.6],
+        ],
+        "wood",
+        3.3,
+      )
+    );
+  },
+  sails: (have) => {
+    const t = sketch(191),
+      main = [
+        [55, 27, 1],
+        [41, 50],
+        [28, 80],
+        [18, 114.6, 1],
+        [36, 117],
+        [54.6, 115.6, 1],
+        [53.4, 70],
+      ],
+      front = [
+        [65.4, 38, 1],
+        [72.4, 62],
+        [86, 92],
+        [105, 117.4, 1],
+        [85, 120],
+        [65.2, 118, 1],
+        [68.4, 80],
+      ];
+    if (!have) return t.missing(main) + t.missing(front);
+    return (
+      t.shape(front, "yellow", 1.1) +
+      t.lines(
+        [
+          [
+            [77.6, 77],
+            [68.4, 79.6],
+          ],
+          [
+            [90.6, 99.4],
+            [68, 101.6],
+          ],
+        ],
+        0.65,
+      ) +
+      t.shape(main, "white", 1.15) +
+      t.fill(
+        [
+          [53.4, 92, 1],
+          [40, 93],
+          [24.2, 92, 1],
+          [21.2, 102.4, 1],
+          [38, 104.4],
+          [54, 103.4, 1],
+        ],
+        "teal",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [53.6, 92],
+            [40, 93],
+            [24.4, 92],
+          ],
+          [
+            [54, 103.4],
+            [38, 104.4],
+            [21.2, 102.6],
+          ],
+          [
+            [53.6, 50],
+            [41, 50.4],
+          ],
+        ],
+        0.7,
+      ) +
+      t.line(main, 1.15, "pen", true) +
+      /* number 2, for Chapter 2 */
+      t.line(
+        [
+          [41, 70.4],
+          [44, 66],
+          [48.2, 68],
+          [47.4, 73.4],
+          [41, 82, 1],
+          [50.4, 81.6],
+        ],
+        1.45,
+      )
+    );
+  },
+  flag: (have) => {
+    const t = sketch(193),
+      cloth = [
+        [62, 15, 1],
+        [70, 13],
+        [77, 16.6],
+        [87, 14.6, 1],
+        [82.4, 20, 1],
+        [87.6, 25.4, 1],
+        [77, 26.6],
+        [70, 23.4],
+        [62.2, 25.4, 1],
+      ];
+    if (!have) return t.missing(cloth);
+    return (
+      t.shape(cloth, "pink", 1.05) +
+      t.lines(
+        [
+          [
+            [66, 18.6],
+            [71.6, 17.4],
+          ],
+          [
+            [72.6, 21.8],
+            [78, 22.6],
+          ],
+        ],
+        0.65,
+      )
+    );
+  },
+  hull: (have) => {
+    const t = sketch(197),
+      hull = [
+        [7, 125, 1],
+        [30, 130.4],
+        [60, 131.8],
+        [90, 129],
+        [114, 121.4, 1],
+        [107, 138],
+        [95, 152.4, 1],
+        [60, 154],
+        [27, 152.4, 1],
+        [14, 141],
+      ];
+    if (!have) return t.missing(hull);
+    return (
+      t.shape(hull, "coral", 1.25) +
+      t.fill(
+        [
+          [8, 126, 1],
+          [30, 131.2],
+          [60, 132.6],
+          [90, 129.8],
+          [112.4, 122.8, 1],
+          [110, 129, 1],
+          [90, 135.6],
+          [60, 138.2],
+          [30, 137],
+          [11, 132.4, 1],
+        ],
+        "page",
+        0,
+      ) +
+      t.line(
+        [
+          [10.6, 132.6],
+          [30, 137.2],
+          [60, 138.4],
+          [90, 135.8],
+          [110.4, 129],
+        ],
+        0.8,
+      ) +
+      t.line(hull, 1.25, "pen", true) +
+      [34, 52, 70].map((x) => t.shape(sketch.ring(x, 144.4, 3.3, 8), "sky", 0.85, 0.35)).join("") +
+      t.lines(
+        [
+          [
+            [84, 142.6],
+            [98, 139],
+          ],
+          [
+            [84, 147],
+            [93, 145],
+          ],
+        ],
+        0.65,
+      )
+    );
+  },
+  sea: () => {
+    const t = sketch(199),
+      crest = Array.from({ length: 13 }, (_, i) => [2 + i * 9.7, i % 2 ? 153.6 : 148.6]);
+    return (
+      t.fill(
+        [...crest, [118, 158], [112, 164.6], [92, 163.4], [74, 166.4], [50, 164.6], [30, 166.6], [8, 164], [2, 158]],
+        "blue",
+        0.6,
+      ) +
+      t.line(crest, 1.2, "ground") +
+      t.lines(
+        [
+          [
+            [16, 159],
+            [22, 157.4],
+            [28, 159.2],
+          ],
+          [
+            [52, 160.4],
+            [58, 158.8],
+            [64, 160.6],
+          ],
+          [
+            [88, 158.6],
+            [94, 157],
+            [100, 158.8],
+          ],
+        ],
+        0.85,
+        "page",
+      )
+    );
+  },
+  wind: () => {
+    const t = sketch(211),
+      gull = (x, y, s) =>
+        t.line(
+          [
+            [x - 6 * s, y - 1.4 * s],
+            [x - 3 * s, y - 3.4 * s],
+            [x, y, 1],
+            [x + 3 * s, y - 3.4 * s],
+            [x + 6 * s, y - 1.4 * s],
+          ],
+          0.95,
+          "ground",
+        );
+    return (
+      t.lines(
+        [
+          [
+            [4, 58],
+            [22, 57.4],
+            [28, 54],
+            [25, 50.6],
+            [21.8, 53],
+          ],
+          [
+            [2, 68],
+            [22, 68.6],
+          ],
+          [
+            [8, 78],
+            [19, 78.4],
+          ],
+        ],
+        1,
+        "ground",
+      ) +
+      gull(24, 26, 1) +
+      gull(39, 16, 0.75) +
+      gull(105, 46, 0.8)
+    );
+  },
+};
 function sailToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${P(2, "M64 34 Q92 80 104 122 L64 122 Z M56 46 L56 122 L20 122 Q36 84 56 46 Z", "var(--card)")}
-    ${L(1, "M60 128 V18")}
-    ${P(3, "M61 18 l20 6 l-20 6 Z", "var(--petal-2)")}
-    ${P(0, "M12 128 h96 l-15 22 h-66 Z", "var(--petal-1)")}
-    <path d="M6 158 q9 -6 18 0 t18 0 t18 0 t18 0 t18 0 t18 0" fill="none" stroke="var(--petal-5)" stroke-width="1.6" opacity=".7"/>
-  </svg>`;
+  const [hull, mast, sails, flag] = have;
+  return toyPicture(
+    [
+      sailArt.mast(mast),
+      sailArt.sails(sails),
+      sailArt.flag(flag),
+      sailArt.hull(hull),
+      sailArt.sea(),
+      have.every(Boolean) && sailArt.wind(),
+    ],
+    label,
+  );
 }
 /* ---------- Chapter 2: sail to the island ----------
    Map units are km, x east and y north. Each choice carries `end`, where the boat stops, and `aim`, where its bow points.

@@ -21,23 +21,332 @@ TOYS.catapult = {
   wait: "Each plant that blooms adds a part. When all five bloom, you can fire it.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all five are there, the arm swings. */
+const catapultArt = {
+  ground: () => {
+    const t = sketch(257),
+      tuft = (x) =>
+        t.lines(
+          [
+            [
+              [x, 165],
+              [x - 2.6, 160.4],
+            ],
+            [
+              [x + 1, 165],
+              [x + 1.2, 158.6],
+            ],
+            [
+              [x + 2, 165],
+              [x + 5, 160.8],
+            ],
+          ],
+          0.95,
+          "leaf",
+        );
+    return (
+      t.line(
+        [
+          [2, 165.4],
+          [40, 164.8],
+          [80, 165.7],
+          [119, 165.2],
+        ],
+        1.15,
+        "ground",
+      ) +
+      tuft(5) +
+      tuft(58) +
+      tuft(111)
+    );
+  },
+  frame: (have) => {
+    const t = sketch(263),
+      left = sketch.beam([36, 138], [59, 83], 6),
+      right = sketch.beam([84, 138], [61, 83], 6),
+      bar = sketch.beam([43.6, 117.6], [76.4, 117.6], 5);
+    if (!have)
+      return (
+        t.missing(
+          [
+            [36, 134],
+            [59, 82],
+          ],
+          false,
+        ) +
+        t.missing(
+          [
+            [84, 134],
+            [61, 82],
+          ],
+          false,
+        ) +
+        t.missing(
+          [
+            [43, 118],
+            [77, 118],
+          ],
+          false,
+        )
+      );
+    return (
+      t.shape(bar, "clay", 0.95) +
+      t.shape(left, "clay", 1.1) +
+      t.shape(right, "clay", 1.1) +
+      t.lines(
+        [
+          [
+            [40.4, 131],
+            [45.6, 118.6],
+          ],
+          [
+            [50, 108],
+            [54, 98],
+          ],
+          [
+            [79.4, 131],
+            [74.4, 119],
+          ],
+          [
+            [70, 107.4],
+            [66, 98],
+          ],
+        ],
+        0.6,
+      ) +
+      t.dot(47, 117.4, 0.9) +
+      t.dot(73, 117.4, 0.9)
+    );
+  },
+  arm: (have) => {
+    const t = sketch(269),
+      beam = sketch.beam([17, 121.5], [98, 49], 6.4),
+      on = (s, d) => [17 + 81 * s + 0.667 * d, 121.5 - 72.5 * s + 0.745 * d];
+    if (!have)
+      return t.missing(
+        [
+          [22, 117],
+          [96, 51],
+        ],
+        false,
+      );
+    return (
+      t.shape(beam, "wood", 1.15) +
+      t.lines(
+        [
+          [on(0.2, -0.6), on(0.42, -0.8)],
+          [on(0.62, 0.8), on(0.8, 0.6)],
+        ],
+        0.6,
+      ) +
+      /* rope around the arm, then the bolt it turns on */
+      t.lines(
+        [0.86, 0.885, 0.91].map((s) => [on(s, -3), on(s + 0.01, 3)]),
+        1.1,
+      ) +
+      t.shape(sketch.ring(...on(0.53, 0), 4.6, 9), "metal", 1, 0.45) +
+      t.dot(...on(0.53, 0), 1.2)
+    );
+  },
+  bucket: (have) => {
+    const t = sketch(271),
+      at = (p) => sketch.place(p, 101, 47, -24),
+      bowl = at([
+        [-12.6, -6, 1],
+        [0, -4.6],
+        [12.6, -6, 1],
+        [10.6, 2.4],
+        [5, 7.4],
+        [-5, 7.4],
+        [-10.6, 2.4],
+      ]);
+    if (!have) return t.missing(bowl);
+    return (
+      t.shape(
+        at([
+          [-8.4, -5],
+          [-8, -11],
+          [-3, -15.4],
+          [3.6, -15],
+          [8.4, -10.6],
+          [8.4, -5],
+        ]),
+        "metal",
+        1.05,
+      ) +
+      t.lines(
+        [
+          at([
+            [-3.6, -11.4],
+            [-0.6, -9.4],
+            [-1.4, -6.8],
+          ]),
+          at([
+            [3.4, -12],
+            [5, -10.4],
+          ]),
+        ],
+        0.65,
+      ) +
+      t.shape(bowl, "blue", 1.15) +
+      t.line(
+        at([
+          [-11.4, -1],
+          [0, 0.6],
+          [11.4, -1],
+        ]),
+        0.75,
+      )
+    );
+  },
+  weight: (have) => {
+    const t = sketch(277),
+      box = [
+        [7.6, 113.4, 1],
+        [19, 112.6],
+        [30.6, 113.4, 1],
+        [31.4, 123],
+        [30.8, 133, 1],
+        [19, 133.8],
+        [7.8, 133, 1],
+        [7, 123],
+      ];
+    if (!have) return t.missing(box);
+    return (
+      t.shape(box, "tire", 1.2) +
+      t.lines(
+        [
+          [
+            [8, 117.4],
+            [30.6, 117.2],
+          ],
+          [
+            [8, 129.2],
+            [30.4, 129.2],
+          ],
+        ],
+        0.75,
+      ) +
+      [
+        [10.6, 115.4],
+        [28, 115.3],
+        [10.6, 131.2],
+        [28, 131.2],
+      ]
+        .map(([x, y]) => t.dot(x, y, 0.6))
+        .join("") +
+      /* number 4, for Chapter 4 */
+      t.line(
+        [
+          [19.6, 119, 1],
+          [15.6, 124.6, 1],
+          [23.2, 124.4],
+        ],
+        1.3,
+        "page",
+      ) +
+      t.line(
+        [
+          [21, 121.6],
+          [20.8, 127.6],
+        ],
+        1.3,
+        "page",
+      )
+    );
+  },
+  base: (have) => {
+    const t = sketch(281),
+      deck = [
+        [8, 136, 1],
+        [60, 135.4],
+        [112, 136, 1],
+        [112.6, 146, 1],
+        [60, 146.8],
+        [7.6, 146, 1],
+      ],
+      wheel = (x) => {
+        const at = (a, d) => [x + d * Math.cos(a), 152.6 + d * Math.sin(a)];
+        if (!have) return t.missing(sketch.ring(x, 152.6, 12, 11));
+        return (
+          t.shape(sketch.ring(x, 152.6, 12.2, 12), "clay", 1.25) +
+          t.shape(sketch.ring(x, 152.6, 8, 10), "wood", 0.95, 0.5) +
+          t.lines(
+            Array.from({ length: 6 }, (_, k) => [at((k * Math.PI) / 3 + 0.3, 2), at((k * Math.PI) / 3 + 0.34, 7.6)]),
+            0.95,
+          ) +
+          t.shape(sketch.ring(x, 152.6, 2.4, 7), "metal", 0.8, 0.3)
+        );
+      };
+    if (!have) return t.missing(deck) + wheel(30) + wheel(90);
+    return (
+      t.shape(deck, "orange", 1.2) +
+      t.lines(
+        [
+          [
+            [14, 140.6],
+            [34, 140.2],
+          ],
+          [
+            [46, 143],
+            [70, 142.6],
+          ],
+          [
+            [80, 139.6],
+            [104, 140],
+          ],
+        ],
+        0.65,
+      ) +
+      t.dot(36, 138.4, 0.8) +
+      t.dot(84, 138.4, 0.8) +
+      wheel(30) +
+      wheel(90)
+    );
+  },
+  swing: () => {
+    const t = sketch(283);
+    return t.lines(
+      [
+        [
+          [77, 47],
+          [81, 39.6],
+          [87, 33.6],
+        ],
+        [
+          [71, 41.6],
+          [75.4, 34],
+          [81, 28.4],
+        ],
+        [
+          [113, 62],
+          [112.6, 67],
+          [110.6, 72],
+        ],
+      ],
+      1,
+      "ground",
+    );
+  },
+};
 function catapultToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="3" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${L(1, "M38 136 L60 92 L82 136 M46 120 h28")}
-    ${L(2, "M24 116 L100 48")}
-    ${P(4, "M14 106 h20 v20 h-20 Z", "var(--muted)")}
-    ${P(3, "M92 44 q9 -9 18 -2 l-4 11 q-7 3 -12 -2 Z", "var(--petal-5)")}
-    ${on(2) ? `<circle cx="60" cy="98" r="3" fill="var(--ink)"/>` : ""}
-    ${P(0, "M10 136 h100 v10 h-100 Z M20 152 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z M80 152 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z", "var(--petal-6)")}
-    <path d="M4 164 h112" stroke="var(--rule)" stroke-width="1.5"/>
-  </svg>`;
+  const [base, frame, arm, bucket, weight] = have;
+  return toyPicture(
+    [
+      catapultArt.ground(),
+      catapultArt.frame(frame),
+      catapultArt.arm(arm),
+      catapultArt.weight(weight),
+      catapultArt.bucket(bucket),
+      catapultArt.base(base),
+      have.every(Boolean) && catapultArt.swing(),
+    ],
+    label,
+    "-2 24 124 144",
+    true,
+  );
 }
 /* ---------- Chapter 4: catapult ----------
    Side view in meters, g = 10 m/s² as in the Ch 4 notes. The stone always leaves at about 53° (cos 0.6, sin 0.8),

@@ -22,20 +22,291 @@ TOYS.rocket = {
   wait: "Each plant that blooms adds a part. When all six bloom, you can fly it.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all six are there, steam and stars. */
+const rocketArt = {
+  pad: (have) => {
+    const t = sketch(223),
+      deck = [
+        [14, 161, 1],
+        [60, 161.8],
+        [106, 161, 1],
+        [105.4, 169, 1],
+        [60, 169.8],
+        [14.8, 169, 1],
+      ],
+      legs = [
+        [
+          [26, 169],
+          [20, 174.6],
+        ],
+        [
+          [94, 169],
+          [100, 174.6],
+        ],
+      ];
+    if (!have) return t.missing(deck) + legs.map((l) => t.missing(l, false)).join("");
+    return (
+      legs.map((l) => t.rod(l, "metal", 3.4)).join("") +
+      t.shape(deck, "yellow", 1.15) +
+      Array.from({ length: 8 }, (_, i) =>
+        t.fill(
+          [
+            [20 + i * 11, 161.8, 1],
+            [25 + i * 11, 161.8, 1],
+            [21 + i * 11, 169, 1],
+            [16 + i * 11, 169, 1],
+          ],
+          "pen",
+          0,
+        ),
+      ).join("") +
+      t.line(deck, 1.15, "pen", true)
+    );
+  },
+  engine: (have) => {
+    const t = sketch(227),
+      bell = [
+        [52, 146, 1],
+        [68, 146, 1],
+        [70, 152],
+        [74.6, 160, 1],
+        [60, 161.4],
+        [45.4, 160, 1],
+        [50, 152],
+      ];
+    if (!have) return t.missing(bell);
+    return (
+      t.shape(bell, "metal", 1.1) +
+      t.lines(
+        [
+          [
+            [49.4, 154.6],
+            [60, 156],
+            [70.6, 154.6],
+          ],
+          [
+            [56, 148.6],
+            [54, 153],
+          ],
+          [
+            [64, 148.6],
+            [66, 153],
+          ],
+        ],
+        0.7,
+      )
+    );
+  },
+  fins: (have) => {
+    const t = sketch(229),
+      side = (s) =>
+        [
+          [17, 108, 1],
+          [29, 120],
+          [36, 136],
+          [37, 156, 1],
+          [28, 148.6],
+          [15, 144.6, 1],
+        ].map(([x, y, k]) => [60 + s * x, y, k]);
+    if (!have) return t.missing(side(-1)) + t.missing(side(1));
+    return [-1, 1]
+      .map(
+        (s) =>
+          t.shape(side(s), "teal", 1.15) +
+          t.line(
+            [
+              [60 + s * 22, 121],
+              [60 + s * 30, 133],
+              [60 + s * 32, 146],
+            ],
+            0.7,
+          ),
+      )
+      .join("");
+  },
+  body: (have) => {
+    const t = sketch(233),
+      tube = [
+        [44.6, 60, 1],
+        [42.6, 78],
+        [42, 104],
+        [44, 130],
+        [48.4, 147.4, 1],
+        [60, 148.6],
+        [71.6, 147.4, 1],
+        [76, 130],
+        [78, 104],
+        [77.4, 78],
+        [75.4, 60, 1],
+        [60, 61.6],
+      ];
+    if (!have) return t.missing(tube);
+    return (
+      t.shape(tube, "white", 1.25) +
+      t.fill(
+        [
+          [42.6, 103, 1],
+          [60, 105],
+          [77.4, 103, 1],
+          [76.6, 124, 1],
+          [60, 126],
+          [43.4, 124, 1],
+        ],
+        "coral",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [42.4, 103],
+            [60, 105],
+            [77.6, 103],
+          ],
+          [
+            [43.4, 124],
+            [60, 126],
+            [76.6, 124],
+          ],
+        ],
+        0.8,
+      ) +
+      t.line(tube, 1.25, "pen", true) +
+      t.lines(
+        [
+          [
+            [46.4, 134.6],
+            [60, 136.4],
+            [73.6, 134.6],
+          ],
+        ],
+        0.65,
+      ) +
+      [
+        [48, 98],
+        [72, 98.2],
+        [51, 141],
+        [69, 141],
+      ]
+        .map(([x, y]) => t.dot(x, y, 0.75))
+        .join("") +
+      /* number 3, for Chapter 3 */
+      t.line(
+        [
+          [56, 109.6],
+          [60.4, 107.6],
+          [63.6, 110.4],
+          [59.4, 114.4, 1],
+          [64.2, 117],
+          [61.4, 121.6],
+          [55.6, 120],
+        ],
+        1.5,
+      )
+    );
+  },
+  window: (have) => {
+    const t = sketch(239);
+    if (!have) return t.missing(sketch.ring(60, 82, 10, 11));
+    return (
+      t.shape(sketch.ring(60, 82, 10.6, 12), "metal", 1.1, 0.5) +
+      t.shape(sketch.ring(60, 82, 7, 10), "sky", 0.95, 0.4) +
+      t.lines(
+        [
+          [
+            [56.6, 83.6],
+            [60, 78.6],
+          ],
+          [
+            [59.6, 85.4],
+            [62.8, 80.8],
+          ],
+        ],
+        0.9,
+        "page",
+      )
+    );
+  },
+  nose: (have) => {
+    const t = sketch(241),
+      cone = [
+        [44.4, 60, 1],
+        [46.4, 47],
+        [52, 32],
+        [60, 19, 1],
+        [68, 32],
+        [73.6, 47],
+        [75.6, 60, 1],
+        [60, 61.8],
+      ];
+    if (!have) return t.missing(cone);
+    return (
+      t.rod(
+        [
+          [60, 20],
+          [60, 11],
+        ],
+        "metal",
+        2.4,
+      ) +
+      t.shape(sketch.ring(60, 9.4, 2.3, 7), "yellow", 0.8, 0.35) +
+      t.shape(cone, "coral", 1.25) +
+      t.lines(
+        [
+          [
+            [47, 52.4],
+            [60, 54.4],
+            [73, 52.4],
+          ],
+          [
+            [53, 41.6],
+            [56.4, 33.8],
+          ],
+        ],
+        0.75,
+      )
+    );
+  },
+  ready: () => {
+    const t = sketch(251),
+      star = (x, y, r) =>
+        t.shape(
+          Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4 - Math.PI / 2,
+              d = i % 2 ? r * 0.4 : r;
+            return [x + d * Math.cos(a), y + d * Math.sin(a), 1];
+          }),
+          "yellow",
+          0.75,
+          0.4,
+        );
+    return (
+      star(20, 34, 5.4) +
+      star(101, 24, 4.4) +
+      star(97, 74, 5) +
+      star(23, 88, 3.6) +
+      t.puff(35, 158, 4.6) +
+      t.puff(25.4, 154.6, 3.2) +
+      t.puff(86, 157.6, 5) +
+      t.puff(96.6, 153.6, 3.2)
+    );
+  },
+};
 function rocketToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${P(0, "M18 160 h84 v7 h-84 Z M30 167 l-6 8 M90 167 l6 8", "var(--muted)")}
-    ${P(2, "M46 118 L30 150 L46 146 Z M74 118 L90 150 L74 146 Z", "var(--accent)")}
-    ${P(1, "M46 62 h28 v88 h-28 Z", "var(--card)")}
-    ${P(3, "M50 150 h20 l5 10 h-30 Z", "var(--muted)")}
-    ${P(5, "M46 62 Q60 18 74 62 Z", "var(--petal-1)")}
-    ${on(4) ? `<circle cx="60" cy="88" r="7" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.2"/>` : `<circle cx="60" cy="88" r="7" ${off}/>`}
-  </svg>`;
+  const [pad, body, fins, engine, porthole, nose] = have;
+  return toyPicture(
+    [
+      rocketArt.pad(pad),
+      rocketArt.engine(engine),
+      rocketArt.fins(fins),
+      rocketArt.body(body),
+      rocketArt.window(porthole),
+      rocketArt.nose(nose),
+      have.every(Boolean) && rocketArt.ready(),
+    ],
+    label,
+  );
 }
 const ROCKET_MISSIONS = ["Straight up", "Engine burn", "Round trip"];
 function rocketQuestions(k) {
