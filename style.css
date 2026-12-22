@@ -29,7 +29,7 @@
   --art-red-back:#d35d6e; --art-orange:#ffba81; --art-orange-back:#ee8861; --art-yellow:#fcd270; --art-yellow-back:#f1a556; --art-cream:#ffebad;
   --art-cream-back:#f3c970; --art-pink:#f89fc8; --art-pink-back:#db6dae; --art-blush:#ffd0dc; --art-blush-back:#f5a2bc; --art-purple:#c1acf7;
   --art-purple-back:#9981e4; --art-lavender:#b8a8f7; --art-lavender-back:#8d7adb; --art-lilac:#d0c0fd; --art-sky:#a1beff; --art-sky-back:#7d96e4; --art-blue:#85c4f3;
-  --art-white:#e9eff6; --art-center:#fbe385; --art-leaf:#8fce8b; --art-stem:#82c17f; --art-clay:#e7ac89; --art-wood:#e9cca4; --art-soil:#97806c;
+  --art-white:#e9eff6; --art-white-back:#cbd8e6; --art-plum:#cf8fdc; --art-plum-back:#8d5aa8; --art-center:#fbe385; --art-leaf:#8fce8b; --art-stem:#82c17f; --art-clay:#e7ac89; --art-wood:#e9cca4; --art-soil:#97806c;
   --art-seed:#e1c499; --art-seedhead:#9f785f; --art-turf:#8cc27e;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -42,7 +42,7 @@
   --art-red-back:#c8344a; --art-orange:#ffa65e; --art-orange-back:#ea6a3a; --art-yellow:#fbc548; --art-yellow-back:#ee8f2c; --art-cream:#ffe596;
   --art-cream-back:#f0bb4c; --art-pink:#f684b8; --art-pink-back:#d2489a; --art-blush:#ffc3d2; --art-blush-back:#f28bab; --art-purple:#b094f5;
   --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-sky-back:#5674d6; --art-blue:#62b4f0;
-  --art-white:#dfe8f1; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
+  --art-white:#dfe8f1; --art-white-back:#aebfd2; --art-plum:#c26fd6; --art-plum-back:#71358c; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
   --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
   color-scheme:dark}}
 :root[data-theme="dark"]{
@@ -55,7 +55,7 @@
   --art-red-back:#c8344a; --art-orange:#ffa65e; --art-orange-back:#ea6a3a; --art-yellow:#fbc548; --art-yellow-back:#ee8f2c; --art-cream:#ffe596;
   --art-cream-back:#f0bb4c; --art-pink:#f684b8; --art-pink-back:#d2489a; --art-blush:#ffc3d2; --art-blush-back:#f28bab; --art-purple:#b094f5;
   --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-sky-back:#5674d6; --art-blue:#62b4f0;
-  --art-white:#dfe8f1; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
+  --art-white:#dfe8f1; --art-white-back:#aebfd2; --art-plum:#c26fd6; --art-plum-back:#71358c; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
   --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
   color-scheme:dark}
 

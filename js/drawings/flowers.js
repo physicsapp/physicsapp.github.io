@@ -264,32 +264,49 @@ const FLOWERS = [
   {
     name: "gerbera",
     color: "orange",
-    mini: { petals: 9, long: 1, wide: 0.3, back: "orange-back", eye: "yellow", eyeSize: 0.46, pupil: "seedhead" },
+    mini: { petals: 9, long: 1.08, wide: 0.22, eye: "yellow", eyeSize: 0.44, pupil: "seedhead" },
     draw(t) {
-      /* wide round petals with flat darker ones peeking out between them, a yellow frill, and a dark eye */
+      /* tilted toward you: a wide oval of long loose petals, the far ones first so the near ones lie on top */
       const petal = [
-        [0, -0.2],
-        [-0.14, -0.5],
-        [-0.18, -0.8],
-        [-0.1, -1],
-        [0, -1.04],
-        [0.1, -1],
-        [0.18, -0.8],
-        [0.14, -0.5],
+        [0, -0.16],
+        [-0.12, -0.46],
+        [-0.165, -0.76],
+        [-0.1, -0.98],
+        [0.02, -1.04],
+        [0.13, -0.95],
+        [0.165, -0.72],
+        [0.11, -0.44],
       ];
-      let back = "";
-      for (let k = 0; k < 12; k++) back += t.fill(place(petal, 0, -3, k * 30 + 15, 20), "orange-back", 0.5);
+      const lean = (p) =>
+        place(
+          p.map(([x, y, k]) => [x, y * 0.72, k]),
+          0,
+          -5.4,
+          -12,
+        );
+      const long = [1, 0.92, 1.05, 0.95, 1.02, 0.96, 1.06, 0.98, 1.04, 0.93, 1.03, 0.95, 1.01];
+      const turn = (k) => (k * 360) / long.length + [0, 4, -3][k % 3];
+      const near = (k) => -Math.cos((turn(k) * Math.PI) / 180);
       return (
-        back +
-        petals(t, 12, 20.4, petal, "orange", 0.85, 0, [
-          [
-            [0, -0.62],
-            [0, -0.84],
-          ],
-        ]) +
-        t.shape(star(15, 9, 7.2), "yellow", 0.7) +
-        middle(t, 4.9, "seedhead") +
-        rim(t, 9, 3, 0.55, "yellow")
+        long
+          .map((_, k) => k)
+          .sort((a, b) => near(a) - near(b))
+          .map((k) => {
+            const at = (p) => lean(place(p, 0, 0, turn(k), long[k] * 23));
+            return (
+              t.shape(at(petal), near(k) < -0.5 ? "orange-back" : "orange", 0.85) +
+              t.line(
+                at([
+                  [0, -0.6],
+                  [0.01, -0.84],
+                ]),
+                0.55,
+              )
+            );
+          })
+          .join("") +
+        t.shape(lean(ring(0, 0, 7.4, 11)), "yellow", 0.8) +
+        t.shape(lean(ring(0, -0.8, 4.2, 9)), "seedhead", 0.8)
       );
     },
   },
@@ -664,7 +681,310 @@ const FLOWERS = [
       return g + t.shape(ring(0, -3, 1.7, 6), "leaf", 0.6);
     },
   },
+  {
+    name: "bird of paradise",
+    color: "orange",
+    tall: 49,
+    leaves: "blade",
+    mini: {
+      draw: (x, y, r, m) =>
+        m.blob(
+          `M${x - r * 0.2} ${y} l${-r * 0.75} ${-r * 1.5} l${r * 0.75} ${r * 0.7} l${r * 0.1} ${-r * 1.4} l${r * 0.4} ${r * 1.3} l${r * 0.75} ${-r * 0.9} l${-r * 0.5} ${r * 1.8}Z`,
+          "orange",
+        ) +
+        m.blob(
+          `M${x - r * 0.4} ${y + r * 0.4} q${r * 0.2} ${-r * 0.7} ${r * 2} ${-r * 0.6} q${-r * 0.8} ${r * 0.9} ${-r * 2} ${r * 0.6}Z`,
+          "stem",
+        ),
+    },
+    bud: (t, r) => birdBeak(t, r / 11, -34),
+    draw(t) {
+      const flame = [
+        [0, 0.06],
+        [-0.12, -0.3],
+        [-0.13, -0.62],
+        [0, -1, 1],
+        [0.1, -0.6],
+        [0.1, -0.28],
+      ];
+      const tongue = [
+        [0, 0.04],
+        [-0.05, -0.4],
+        [-0.14, -0.56, 1],
+        [0, -1, 1],
+        [0.13, -0.6, 1],
+        [0.05, -0.42],
+      ];
+      const up = (p, angle, long) => place(p, 1.5, -4, angle, long);
+      const vein = [
+        [0, -0.2],
+        [-0.01, -0.72],
+      ];
+      return (
+        [
+          [-34, 24],
+          [30, 25],
+          [-8, 29],
+        ]
+          .map(
+            ([angle, long], i) =>
+              t.shape(up(flame, angle, long), i === 1 ? "orange-back" : "orange") + t.line(up(vein, angle, long), 0.6),
+          )
+          .join("") +
+        t.shape(up(tongue, 52, 25), "blue", 0.9) +
+        birdBeak(t, 1, 0)
+      );
+    },
+  },
+  {
+    name: "calla lily",
+    color: "white",
+    tall: 45,
+    leaves: "blade",
+    mini: {
+      draw: (x, y, r, m) =>
+        m.blob(
+          `M${x - r * 0.75} ${y - r * 1.1} q${r * 0.3} ${-r} ${r * 1.6} ${-r * 1.1} q${r * 0.2} ${r * 0.9} ${-r * 0.3} ${r * 1.4}Z`,
+          "white-back",
+        ) +
+        m.stalk(`M${x} ${y - r * 0.7} l${r * 0.12} ${-r * 0.8}`, "yellow", 2.4) +
+        m.blob(
+          `M${x} ${y + r * 0.6} q${-r * 0.7} ${-r * 0.7} ${-r * 0.78} ${-r * 1.75} q${r * 0.7} ${r * 0.8} ${r * 1.4} ${r * 0.1} q0.0 ${r} ${-r * 0.62} ${r * 1.65}Z`,
+          "white",
+        ),
+    },
+    bud(t, r) {
+      const at = (p) => place(p, 0, 0, 0, r);
+      return (
+        t.shape(
+          at([
+            [0, 0.5],
+            [-0.42, -0.1],
+            [-0.52, -0.9],
+            [-0.2, -1.7],
+            [0.16, -2.3, 1],
+            [0.4, -1.4],
+            [0.5, -0.6],
+            [0.36, 0.1],
+          ]),
+          "white",
+          0.95,
+        ) +
+        t.line(
+          at([
+            [0.2, -2],
+            [-0.1, -1.1],
+            [0.34, -0.1],
+          ]),
+          0.7,
+        ) +
+        t.shape(
+          at([
+            [-0.3, 0.1],
+            [0, -0.35],
+            [0.34, 0.06],
+            [0.2, 0.56],
+            [-0.18, 0.56],
+          ]),
+          "leaf",
+          0.8,
+        )
+      );
+    },
+    draw(t) {
+      /* one big petal rolled into a funnel: the inside, the yellow spike, then the front */
+      const inside = [
+        [-11.6, -18.4],
+        [-11, -25],
+        [-5, -30],
+        [3, -31.4],
+        [9, -33],
+        [14.6, -37.4, 1],
+        [14, -28.6],
+        [11, -20.4],
+        [4, -14],
+        [-5.4, -13.6],
+      ];
+      const spike = [
+        [-1.9, -13],
+        [-1.2, -20],
+        [0.4, -26.4],
+        [2.4, -27.6],
+        [3.6, -25.6],
+        [3, -19],
+        [2.2, -13],
+      ];
+      const front = [
+        [0, 3.6],
+        [-4, -2.6],
+        [-8.4, -10.4],
+        [-11.9, -19.4, 1],
+        [-7.4, -15.6],
+        [-0.6, -12.6],
+        [5.6, -14.6],
+        [11.4, -20.8, 1],
+        [9.4, -11.4],
+        [4.6, -2.4],
+      ];
+      return (
+        t.shape(inside, "white-back") +
+        t.shape(spike, "yellow", 0.85) +
+        t.dot(0.6, -23.6, 0.45, "yellow-back") +
+        t.dot(1.8, -21, 0.45, "yellow-back") +
+        t.dot(0.2, -18.4, 0.45, "yellow-back") +
+        t.shape(front, "white") +
+        t.line(
+          [
+            [7.6, -15.6],
+            [4.4, -8.4],
+            [0.6, -1.6],
+          ],
+          0.7,
+        ) +
+        t.shape(
+          [
+            [-2.6, 1.6],
+            [0, -1.6],
+            [3, 1.4],
+            [1.8, 4.8],
+            [-1.6, 4.8],
+          ],
+          "stem",
+          0.75,
+        )
+      );
+    },
+  },
+  {
+    name: "pansy",
+    color: "plum",
+    guest: "ladybug",
+    mini: {
+      draw: (x, y, r, m) =>
+        m.ball(x - r * 0.5, y - r * 0.6, r * 0.62, "plum") +
+        m.ball(x + r * 0.5, y - r * 0.6, r * 0.62, "plum") +
+        m.blob(
+          `M${x - r * 1.05} ${y - r * 0.05} q${r * 0.4} ${-r * 0.55} ${r * 1.05} ${-r * 0.05} q${r * 0.7} ${-r * 0.5} ${r * 1.05} ${r * 0.05} q${r * 0.1} ${r * 0.9} ${-r * 1.05} ${r * 0.95} q${-r * 1.2} ${-r * 0.1} ${-r * 1.05} ${-r * 0.95}Z`,
+          "yellow",
+        ) +
+        m.speck(x, y + r * 0.1, r * 0.26, "plum-back"),
+    },
+    draw(t) {
+      /* two petals up top, one on each side, and a wide one below, with the dark face in the middle */
+      const flip = (p) => p.map(([x, y, k]) => [-x, y, k]);
+      const top = [
+        [-0.6, -6],
+        [-6, -7.6],
+        [-14.6, -12.4],
+        [-15.4, -20],
+        [-9.6, -25],
+        [-3, -23.4],
+        [1.4, -16],
+      ];
+      const side = [
+        [0, -5.6],
+        [-6.6, -11.4],
+        [-14, -12],
+        [-19, -6.6],
+        [-17, 0.4],
+        [-10, 2.4],
+        [-3.4, -1.6],
+      ];
+      const low = [
+        [0, -6],
+        [-6.4, -2.4],
+        [-12, 3],
+        [-11.6, 9.6],
+        [-6, 13],
+        [0, 11, 1],
+        [6.2, 13.2],
+        [11.8, 9.2],
+        [11.8, 2.6],
+        [6.2, -2.6],
+      ];
+      const sideFace = [
+        [-0.6, -5.4],
+        [-5.4, -8.2],
+        [-10.6, -6.4, 1],
+        [-8.4, -4.2],
+        [-9.4, -1.6, 1],
+        [-4.6, -2.6],
+      ];
+      const lowFace = [
+        [0, -4.6],
+        [-3.6, -1.4],
+        [-5.2, 3.6, 1],
+        [-2.2, 2.6],
+        [0, 6.4, 1],
+        [2.2, 2.6],
+        [5.2, 3.6, 1],
+        [3.6, -1.4],
+      ];
+      return (
+        t.shape(flip(top), "plum") +
+        t.shape(top, "plum") +
+        t.shape(side, "yellow") +
+        t.shape(flip(side), "yellow") +
+        t.shape(low, "yellow") +
+        t.fill(sideFace, "plum-back", 0.4) +
+        t.fill(flip(sideFace), "plum-back", 0.4) +
+        t.fill(lowFace, "plum-back", 0.4) +
+        t.shape(
+          [
+            [0, -7.4],
+            [-2.6, -4.6],
+            [0, -2.6],
+            [2.6, -4.6],
+          ],
+          "center",
+          0.7,
+          0.4,
+        )
+      );
+    },
+  },
 ];
+
+/* the long pointed part a bird of paradise opens out of */
+function birdBeak(t, size, angle) {
+  const at = (p) => place(p, 0, 0, angle, size);
+  return (
+    t.shape(
+      at([
+        [-3.4, 3, 1],
+        [-4, -2],
+        [-0.6, -6],
+        [8, -7],
+        [17, -7.4],
+        [27, -10.4, 1],
+        [18.4, -3],
+        [8, 1.2],
+        [2.8, 3.6, 1],
+      ]),
+      "stem",
+    ) +
+    t.fill(
+      at([
+        [0, -5.2, 1],
+        [8, -6.2],
+        [17, -6.8],
+        [24.6, -9.2, 1],
+        [16.6, -4.9],
+        [8, -3.8],
+      ]),
+      "coral",
+      0.4,
+    ) +
+    t.line(
+      at([
+        [-0.4, -2.2],
+        [8, -3.2],
+        [17.6, -5],
+      ]),
+      0.7,
+    )
+  );
+}
 
 function bluebell(t, x, y, angle, r, closed) {
   const at = (p) => place(p, x, y, angle, r);

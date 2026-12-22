@@ -540,9 +540,11 @@ function plotSVG(n, fr, label) {
       let i = 0;
       rows.forEach((m, r) => {
         const sc = 0.8 + (0.2 * (r + 1)) / rows.length,
-          gap = Math.min(20, (rows.length > 1 && r === 0 ? 60 : 70) / Math.max(1, m - 0.4));
+          gap = Math.min(25, (rows.length > 1 && r === 0 ? 60 : 68) / Math.max(1, m - 0.4)),
+          /* rows are staggered, so a flower in front never stands right in front of another */
+          shift = rows.length > 1 ? ((r % 2 ? 1 : -1) * gap) / 4 : 0;
         for (let j = 0; j < m; j++, i++) {
-          const x = 50 + (j - (m - 1) / 2) * gap + (rnd01(n * 31 + i) - 0.5) * 5,
+          const x = 50 + shift + (j - (m - 1) / 2) * gap + (rnd01(n * 31 + i) - 0.5) * 3,
             y = ys[r] + (rnd01(n * 17 + i * 7) - 0.5) * 4;
           g += miniPlant(x, y, fr[i], i, sc, flowerFor(n, i));
         }
