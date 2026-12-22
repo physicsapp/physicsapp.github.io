@@ -6,6 +6,13 @@
 /* Each chapter's toy gets one part per bloomed section. A chapter without a toy yet just has its garden. */
 const TOYS = {}; /* filled in by the chapter files: TOYS.ferris and so on */
 const toy = () => TOYS[chapterExtras().toy] || null;
+/* A toy's drawing. layers: the pictures from back to front, each one its own group, so the popup can find the new part.
+   wide: for a toy about as wide as it is tall, so it isn't shown too small. */
+const toyPicture = (layers, label, viewBox = "0 0 120 176", wide = false) =>
+  `<svg${wide ? ' class="wide"' : ""} viewBox="${viewBox}" role="img" aria-label="${esc(label)}">${layers
+    .filter(Boolean)
+    .map((g) => `<g>${g}</g>`)
+    .join("")}</svg>`;
 /* ---------- new toy part popup ---------- */
 /* shows the toy with the newly earned parts dropping into place; the new parts are found by
    comparing the toy drawn before and after, so it works for every toy without per toy code */

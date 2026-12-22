@@ -21,27 +21,493 @@ TOYS.probe = {
   wait: "Each plant that blooms adds a part. When all seven bloom, you can land it on Mars.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all seven are there, the engines fire and it lands. */
+const probeArt = {
+  ground: () => {
+    const t = sketch(131);
+    return (
+      t.shape(
+        [
+          [1.6, 160, 1],
+          [3.4, 153.4, 1],
+          [8, 150.6, 1],
+          [12.6, 152.6],
+          [15, 155.6, 1],
+          [18, 160, 1],
+        ],
+        "clay",
+        0.9,
+      ) +
+      t.shape(
+        [
+          [102, 160, 1],
+          [106.4, 154.8, 1],
+          [111.4, 153.4, 1],
+          [115.4, 156, 1],
+          [117.4, 160, 1],
+        ],
+        "clay",
+        0.9,
+      ) +
+      t.line(
+        [
+          [2, 160.2],
+          [34, 159.6],
+          [70, 160.5],
+          [118, 160],
+        ],
+        1.15,
+        "ground",
+      ) +
+      t.lines(
+        [
+          [
+            [30, 164],
+            [40, 164.4],
+          ],
+          [
+            [52, 167.6],
+            [68, 167.2],
+          ],
+          [
+            [80, 163.8],
+            [88, 164],
+          ],
+        ],
+        0.75,
+        "ground",
+      )
+    );
+  },
+  parachute: (have) => {
+    const t = sketch(137),
+      canopy = [
+        [16, 38, 1],
+        [21, 22],
+        [37, 9],
+        [60, 4.6],
+        [83, 9],
+        [99, 22],
+        [104, 38, 1],
+        [93, 33],
+        [82, 36.6, 1],
+        [71, 32],
+        [60, 36, 1],
+        [49, 32],
+        [38, 36.6, 1],
+        [27, 33],
+      ],
+      cords = [
+        [16, 38],
+        [38, 36.6],
+        [60, 36],
+        [82, 36.6],
+        [104, 38],
+      ].map((p) => [p, [60 + (p[0] - 60) * 0.42, 50], [60, 61]]);
+    if (!have)
+      return (
+        cords
+          .filter((_, i) => i % 2 === 0)
+          .map((c) => t.missing([c[0], c[2]], false))
+          .join("") + t.missing(canopy)
+      );
+    return (
+      t.lines(
+        cords.map((c) => [c[0], c[2]]),
+        0.75,
+        "ground",
+      ) +
+      t.lines(
+        [
+          [
+            [60, 61],
+            [46, 73],
+          ],
+          [
+            [60, 61],
+            [74, 73],
+          ],
+        ],
+        1,
+        "ground",
+      ) +
+      t.shape(canopy, "pink", 1.15) +
+      t.fill(
+        [
+          [58, 5, 1],
+          [44, 14],
+          [38, 36, 1],
+          [49, 31.6],
+          [60, 35.4, 1],
+          [61, 20],
+        ],
+        "page",
+        0,
+      ) +
+      t.fill(
+        [
+          [66, 5.4, 1],
+          [90, 13.4],
+          [103, 36.6, 1],
+          [93, 32.6],
+          [82, 36, 1],
+          [77, 17],
+        ],
+        "page",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [59, 5],
+            [44, 14],
+            [38, 36.4],
+          ],
+          [
+            [60, 5],
+            [61.4, 20],
+            [60, 35.6],
+          ],
+          [
+            [62, 5],
+            [77, 15],
+            [82, 36.4],
+          ],
+        ],
+        0.8,
+      ) +
+      t.line(canopy, 1.15, "pen", true) +
+      t.shape(sketch.ring(60, 61.4, 2.4, 7), "metal", 0.8, 0.3)
+    );
+  },
+  legs: (have) => {
+    const t = sketch(139),
+      side = (s) => {
+        const m = (p) => p.map(([x, y, k]) => [60 + s * x, y, k]),
+          foot = m([
+            [29.6, 155.4, 1],
+            [35, 153.6],
+            [41, 153.6],
+            [46.4, 155.4, 1],
+            [45.4, 159.2, 1],
+            [30.6, 159.2, 1],
+          ]);
+        return have
+          ? t.rod(
+              m([
+                [17, 122],
+                [33, 139],
+              ]),
+              "metal",
+              2.5,
+            ) +
+              t.rod(
+                m([
+                  [21, 108],
+                  [38, 153],
+                ]),
+                "metal",
+                3.7,
+              ) +
+              t.shape(foot, "metal", 0.95, 0.5)
+          : t.missing(
+              m([
+                [21, 112],
+                [38, 153],
+              ]),
+              false,
+            ) + t.missing(foot);
+      };
+    return side(-1) + side(1);
+  },
+  thrusters: (have) => {
+    const t = sketch(149);
+    return [48, 72]
+      .map((x) => {
+        const bell = [
+          [x - 3.4, 115, 1],
+          [x + 3.4, 115, 1],
+          [x + 5, 122],
+          [x + 8, 130, 1],
+          [x, 131],
+          [x - 8, 130, 1],
+          [x - 5, 122],
+        ];
+        return have
+          ? t.shape(bell, "metal", 1) +
+              t.lines(
+                [
+                  [
+                    [x - 6, 126.4],
+                    [x, 127.2],
+                    [x + 6, 126.4],
+                  ],
+                ],
+                0.65,
+              )
+          : t.missing(bell);
+      })
+      .join("");
+  },
+  antenna: (have) => {
+    const t = sketch(151),
+      at = (p) => sketch.place(p, 91, 61, 38),
+      dish = at([
+        [-11, 0, 1],
+        [0, -2.4],
+        [11, 0, 1],
+        [7.4, 6],
+        [0, 8.4],
+        [-7.4, 6],
+      ]);
+    if (!have)
+      return (
+        t.missing(
+          [
+            [77, 74],
+            [86.4, 66.4],
+          ],
+          false,
+        ) + t.missing(dish)
+      );
+    return (
+      t.rod(
+        [
+          [76, 75],
+          [87, 66],
+        ],
+        "metal",
+        3,
+      ) +
+      t.lines(
+        [
+          at([
+            [-6, 0],
+            [0, -9],
+          ]),
+          at([
+            [6, 0],
+            [0, -9],
+          ]),
+        ],
+        0.7,
+      ) +
+      t.shape(dish, "white") +
+      t.line(
+        at([
+          [-6, 3.4],
+          [0, 5.2],
+          [6, 3.4],
+        ]),
+        0.6,
+      ) +
+      t.shape(sketch.ring(...at([[0, -10]])[0].slice(0, 2), 1.9, 7), "red", 0.75, 0.3)
+    );
+  },
+  panels: (have) => {
+    const t = sketch(157),
+      side = (s) => {
+        const m = (p) => p.map(([x, y, k]) => [60 + s * x, y, k]),
+          panel = m([
+            [28.6, 79.6, 1],
+            [57.4, 77.4, 1],
+            [58, 97.6, 1],
+            [28.8, 98.6, 1],
+          ]);
+        if (!have) return t.missing(panel);
+        return (
+          t.rod(
+            m([
+              [20, 89],
+              [31, 88.6],
+            ]),
+            "metal",
+            3,
+          ) +
+          t.shape(panel, "blue", 1.1) +
+          t.lines(
+            [
+              m([
+                [38.2, 79.4],
+                [38.6, 98],
+              ]),
+              m([
+                [47.8, 78.6],
+                [48.2, 97.6],
+              ]),
+              m([
+                [29, 89],
+                [57.6, 87.6],
+              ]),
+            ],
+            0.7,
+          ) +
+          t.lines(
+            [
+              m([
+                [31.4, 86],
+                [35.6, 81.8],
+              ]),
+              m([
+                [50.8, 94.6],
+                [55, 90.4],
+              ]),
+            ],
+            0.85,
+            "page",
+          )
+        );
+      };
+    return side(-1) + side(1);
+  },
+  shield: (have) => {
+    const t = sketch(163),
+      bowl = [
+        [31, 105, 1],
+        [60, 106],
+        [89, 105, 1],
+        [83, 112.6],
+        [73, 118],
+        [60, 119.6],
+        [47, 118],
+        [37, 112.6],
+      ];
+    if (!have) return t.missing(bowl);
+    return (
+      t.shape(bowl, "orange", 1.15) +
+      t.lines(
+        [
+          [
+            [37, 110],
+            [48, 112.6],
+            [60, 113.4],
+            [72, 112.6],
+            [83, 110],
+          ],
+        ],
+        0.75,
+      )
+    );
+  },
+  body: (have) => {
+    const t = sketch(167),
+      box = [
+        [38.6, 73.4, 1],
+        [60, 72.4],
+        [81.4, 73.4, 1],
+        [83.6, 90],
+        [83.2, 106, 1],
+        [60, 107],
+        [36.8, 106, 1],
+        [36.4, 90],
+      ];
+    if (!have) return t.missing(box);
+    return (
+      t.shape(box, "yellow", 1.2) +
+      /* folds in the gold foil */
+      t.lines(
+        [
+          [
+            [41, 77],
+            [45, 80],
+          ],
+          [
+            [40, 101.4],
+            [44.6, 98.6],
+            [47.4, 103],
+          ],
+          [
+            [66, 76.4],
+            [70, 78.4],
+            [76, 76],
+          ],
+          [
+            [77.6, 99.6],
+            [80, 95],
+          ],
+        ],
+        0.6,
+      ) +
+      t.shape(sketch.ring(53, 88.6, 9, 11), "white", 1, 0.35) +
+      t.shape(sketch.ring(53, 88.6, 5.8, 9), "glass", 0.85, 0.3) +
+      t.line(
+        [
+          [50.6, 89],
+          [53, 85.6],
+        ],
+        0.85,
+        "page",
+      ) +
+      /* number 1, for Chapter 1 */
+      t.line(
+        [
+          [68.4, 87.2],
+          [72, 83.4],
+          [71.8, 96],
+        ],
+        1.4,
+      ) +
+      t.line(
+        [
+          [68.6, 96.2],
+          [75.2, 96],
+        ],
+        1.3,
+      )
+    );
+  },
+  landing: () => {
+    const t = sketch(173);
+    return (
+      [48, 72]
+        .map(
+          (x) =>
+            t.shape(
+              [
+                [x - 6, 132, 1],
+                [x + 6, 132, 1],
+                [x + 5.4, 139],
+                [x + 1, 149, 1],
+                [x - 5, 139],
+              ],
+              "orange",
+              0.85,
+            ) +
+            t.fill(
+              [
+                [x - 2.6, 132.6, 1],
+                [x + 2.8, 132.6, 1],
+                [x + 0.6, 141, 1],
+              ],
+              "yellow",
+              0,
+            ),
+        )
+        .join("") +
+      t.puff(48, 156, 3.4) +
+      t.puff(73, 156.4, 3.9) +
+      t.puff(60, 157, 2.7)
+    );
+  },
+};
 function probeToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${L(4, "M44 72 L34 34 M76 72 L86 34 M60 72 L60 34")}
-    ${P(4, "M24 36 Q60 -6 96 36 Q78 30 60 36 Q42 30 24 36 Z", "var(--petal-4)")}
-    ${L(6, "M44 110 L26 150 M76 110 L94 150 M18 150 h16 M86 150 h16")}
-    ${P(5, "M44 118 h12 l2 10 h-16 Z M64 118 h12 l2 10 h-16 Z", "var(--muted)")}
-    ${P(3, "M34 106 h52 l-8 12 h-36 Z", "var(--petal-6)")}
-    ${P(1, "M6 80 h30 v18 h-30 Z M84 80 h30 v18 h-30 Z M16 80 v18 M26 80 v18 M94 80 v18 M104 80 v18", "var(--petal-5)")}
-    ${P(0, "M38 72 h44 v34 h-44 Z", "var(--card)")}
-    ${on(0) ? `<circle cx="60" cy="89" r="5" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.2"/>` : ""}
-    ${L(2, "M74 72 L80 58")}
-    ${P(2, "M70 60 Q80 44 92 54 Z", "var(--accent-soft)")}
-    <path d="M8 162 h104" stroke="var(--rule)" stroke-width="1.5"/>
-  </svg>`;
+  const [body, panels, antenna, shield, parachute, thrusters, legs] = have;
+  return toyPicture(
+    [
+      probeArt.ground(),
+      probeArt.parachute(parachute),
+      have.every(Boolean) && probeArt.landing(),
+      probeArt.legs(legs),
+      probeArt.thrusters(thrusters),
+      probeArt.antenna(antenna),
+      probeArt.panels(panels),
+      probeArt.shield(shield),
+      probeArt.body(body),
+    ],
+    label,
+  );
 }
 /* ---------- Chapter 1: Mars landing ----------
    The landing computer brakes at a steady rate a = r × v²/(2h), where r is (number sent) ÷ (right number).
@@ -77,7 +543,8 @@ function probePhysics(v0, h0, r) {
   const at = (t) => {
     if (t < t0) return { y: top - v0 * t, v: -v0, burn: false };
     const u = Math.min(t - t0, tImp);
-    if (u < ts || kind === "crash") /* a crash keeps its speed to the ground */
+    if (u < ts || kind === "crash")
+      /* a crash keeps its speed to the ground */
       return { y: Math.max(0, h0 - v0 * u + 0.5 * a * u * u), v: -v0 + a * u, burn: true };
     const w = u - ts;
     return { y: Math.max(0, hs - 0.5 * MARS_G * w * w), v: -MARS_G * w, burn: false };

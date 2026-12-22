@@ -412,20 +412,6 @@ const raceArt = {
   },
   moving: () => {
     const t = sketch(113);
-    const puff = (x, y, r) =>
-      t.shape(
-        Array.from({ length: 5 }, (_, i) => {
-          const a = (i * 2 * Math.PI) / 5 + 0.35;
-          return [-1.15, -0.4, 0.4, 1.15].map((b, m) => [
-            x + r * 1.15 * (0.52 * Math.cos(a) + 0.62 * Math.cos(a + b)),
-            y + r * 0.9 * (0.52 * Math.sin(a) + 0.62 * Math.sin(a + b)),
-            m % 3 ? 0 : 1,
-          ]);
-        }).flat(),
-        "white",
-        0.8,
-        0.6,
-      );
     return (
       t.lines(
         [
@@ -445,8 +431,8 @@ const raceArt = {
         1.05,
         "ground",
       ) +
-      puff(-3.4, 74.4, 2.5) +
-      puff(-9.6, 68.6, 3.9) +
+      t.puff(-3.4, 74.4, 2.5) +
+      t.puff(-9.6, 68.6, 3.9) +
       t.lines(
         [
           [
@@ -478,7 +464,7 @@ function raceToy(have, label) {
       raceArt.tires(tires),
       ...(have.every(Boolean) ? [raceArt.moving()] : []),
     ];
-  return `<svg class="wide" viewBox="-15 17 136 84" role="img" aria-label="${esc(label)}">${layers.map((g) => `<g>${g}</g>`).join("")}</svg>`;
+  return toyPicture(layers, label, "-15 17 136 84", true);
 }
 /* ---------- Chapter 6: race car ----------
    g = 10 m/s² as in the Ch 6 notes. Top view in meters, same scale both ways. The track: a straight going up (x = r),
