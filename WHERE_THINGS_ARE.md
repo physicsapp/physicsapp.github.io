@@ -55,7 +55,7 @@ The "New part" popup is `partPopup` in the same file.
 | A plant in a pot, seed to bloom | `js/drawings/plants.js` | `plantSVG` |
 | Growth stage names (Sprout, Leafy, Budding) | `js/drawings/plants.js` | `stageName` |
 | The small plants, grass, signs and fence in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `signArt`, `fenceArt` |
-| The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape` |
+| The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape`, `missing` |
 | Graphs inside review questions | `js/drawings/question-graphs.js` | `graphSVG` |
 
 ## Pages

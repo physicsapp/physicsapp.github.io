@@ -105,6 +105,9 @@ const sketch = (() => {
       shape(pts, tone, w = 1, slide = slideFor(pts)) {
         return T.fill(pts, "page", 0) + (tone ? T.fill(pts, tone, slide) : "") + T.line(pts, w, "pen", true);
       },
+      /* the dashed outline of a toy part that isn't earned yet */
+      missing: (pts, closed = true) =>
+        `<path d="${path(curve(pts, closed), closed)}" fill="none" stroke="${color("missing")}" stroke-width="1.5" stroke-dasharray="3 3" stroke-linejoin="round"/>`,
       dot: (x, y, r, tone = "pen") =>
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color(tone)}"/>`,
     };

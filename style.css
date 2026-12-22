@@ -31,6 +31,7 @@
   --art-purple-back:#9981e4; --art-lavender:#b8a8f7; --art-lavender-back:#8d7adb; --art-lilac:#d0c0fd; --art-sky:#a1beff; --art-sky-back:#7d96e4; --art-blue:#85c4f3;
   --art-white:#e9eff6; --art-white-back:#cbd8e6; --art-plum:#cf8fdc; --art-plum-back:#8d5aa8; --art-center:#fbe385; --art-leaf:#8fce8b; --art-stem:#82c17f; --art-clay:#e7ac89; --art-wood:#e9cca4; --art-soil:#97806c;
   --art-seed:#e1c499; --art-seedhead:#9f785f; --art-turf:#8cc27e;
+  --art-teal:#66c9ce; --art-metal:#bac5d1; --art-tire:#a7b3c0; --art-glass:#7d9dba; --art-missing:#b9c4cf;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
@@ -44,6 +45,7 @@
   --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-sky-back:#5674d6; --art-blue:#62b4f0;
   --art-white:#dfe8f1; --art-white-back:#aebfd2; --art-plum:#c26fd6; --art-plum-back:#71358c; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
   --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
+  --art-teal:#3bbac0; --art-metal:#a7b5c4; --art-tire:#8e9dae; --art-glass:#6187ab; --art-missing:#56667a;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
@@ -57,6 +59,7 @@
   --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-sky-back:#5674d6; --art-blue:#62b4f0;
   --art-white:#dfe8f1; --art-white-back:#aebfd2; --art-plum:#c26fd6; --art-plum-back:#71358c; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
   --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
+  --art-teal:#3bbac0; --art-metal:#a7b5c4; --art-tire:#8e9dae; --art-glass:#6187ab; --art-missing:#56667a;
   color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -309,12 +312,13 @@ body:has(.calcpage) .updbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 
 .btn.big{width:100%;min-height:52px;font-size:1.05rem}
 .btn[disabled]{opacity:.55;cursor:default}
 .startcard{text-align:left}
-.rocketcard{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.rocketcard{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 dialog.partpop{border:1px solid var(--rule);border-radius:18px;padding:18px 18px 12px;background:var(--card);color:var(--ink);width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 32px);text-align:center;box-sizing:border-box}
 dialog.partpop::backdrop{background:rgba(8,14,20,.55)}
-.partpop .toyart{position:relative;width:140px;margin:8px auto 6px}
-.partpop .toyart svg{width:140px;height:auto;display:block}
-.partpop .toyart .newpart{position:absolute;inset:0;animation:partdrop .9s cubic-bezier(.2,.7,.3,1) .35s both}
+.partpop .toyart{margin:8px 0 6px}
+.partpop .toyart svg{width:140px;height:auto;display:block;margin:0 auto;overflow:visible}
+.partpop .toyart .newpart{animation:partdrop .9s cubic-bezier(.2,.7,.3,1) .35s both}
+.partpop .toyart .oldpart{opacity:0;animation:partfade .5s linear .65s backwards}
 .partpop h2{margin:4px 0 2px;font-size:1.2rem;line-height:1.3}
 .partpop .pips{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:10px 0 14px}
 .partpop .pips span{width:18px;height:6px;border-radius:3px;background:var(--rule)}
@@ -323,9 +327,17 @@ dialog.partpop::backdrop{background:rgba(8,14,20,.55)}
 .partpop .btn{width:100%}
 .partpop .linkbtn{display:block;margin:4px auto 0;min-height:44px;text-decoration:none}
 @keyframes partdrop{0%{transform:translateY(-30px);opacity:0}65%{transform:translateY(3px);opacity:1}100%{transform:none;opacity:1}}
+@keyframes partfade{from{opacity:1}to{opacity:0}}
 @keyframes pipin{from{background:var(--rule)}to{background:var(--accent)}}
-@media (prefers-reduced-motion: reduce){.partpop .toyart .newpart,.partpop .pips span.new{animation:none}}
+@media (prefers-reduced-motion: reduce){.partpop .toyart .newpart,.partpop .toyart .oldpart,.partpop .pips span.new{animation:none}}
 .rocketcard svg{width:96px;height:auto}
+/* a toy that is wider than it is tall */
+.rocketcard svg.wide{width:126px}
+.partpop .toyart svg.wide{width:204px}
+@media (max-width:389px){.rocketcard svg.wide{width:106px}}
+@media (max-width:359px){.rocketcard svg.wide{width:96px}}
+.rocketcard .stack{min-width:0}
+.rocketcard .btn{max-width:100%}
 .howgrow summary,.card>summary{cursor:pointer}
 .code{width:100%;font-family:var(--font-mono);font-size:.8rem;border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--eq-bg);color:var(--ink);resize:vertical}
 .linkbtn{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:6px 0}
