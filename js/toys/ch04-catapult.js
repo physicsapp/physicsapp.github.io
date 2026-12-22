@@ -345,11 +345,13 @@ function catapultAnimation(t, F, m) {
         wy = Y(c.y);
       ctx.fillStyle = col("--accent");
       ctx.fillRect(wx - 1, wy - hh / 2, 14, hh);
-      ctx.textAlign = "right";
-      ctx.fillText(`window ${fmtNum(c.y)} m`, wx - 6, wy);
+      /* to the right of the wall, clear of the stone's path */
+      ctx.textAlign = "left";
+      ctx.fillText("window", wx + 18, wy - 7);
+      ctx.fillText(`${fmtNum(c.y)} m`, wx + 18, wy + 7);
     }
   }
-  /* path: about 20 dots over the whole rocketPhysics */
+  /* path: about 20 dots over the whole flight */
   const p = F.at(t),
     dt = [0.1, 0.2, 0.25, 0.5, 1].find((d) => F.tEnd / d <= 20) || 1;
   if (!pre) {

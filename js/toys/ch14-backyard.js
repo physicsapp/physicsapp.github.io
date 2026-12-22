@@ -439,7 +439,8 @@ function backyardAnimation(t, F, m) {
       base = gy - 14;
     const y = pre ? 0 : F.y(tt),
       ly = y * 240,
-      sy = Math.max(-46, Math.min(60, -ly * m.ratio));
+      /* oil only moves from one cylinder to the other: when the big piston rises, the small one goes down */
+      sy = Math.max(-30, Math.min(70, ly * m.ratio));
     const pb = gy - 118 - ly,
       ps = gy - 118 + sy;
     ctx.strokeStyle = col("--ink");
@@ -453,7 +454,7 @@ function backyardAnimation(t, F, m) {
     ctx.globalAlpha = 0.45;
     ctx.fillRect(xs - ws / 2, ps + 10, ws, base - ps - 10);
     ctx.fillRect(xb - wb / 2, pb + 10, wb, base - pb - 10);
-    ctx.fillRect(xs - ws / 2, base - 14, xb - xs + ws / 2, 14);
+    ctx.fillRect(xs + ws / 2, base - 14, xb - wb / 2 - xs - ws / 2, 14);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = col("--ink");
     ctx.lineWidth = 1.6;
@@ -512,7 +513,7 @@ function backyardAnimation(t, F, m) {
     ctx.lineTo(xs + 6, ps - 12);
     ctx.fill();
     ctx.textAlign = "left";
-    ctx.fillText("F₁", xs + 8, ps - 30);
+    ctx.fillText("F₁", xs - 5, ps - 60);
     ctx.fillStyle = col("--muted");
     ctx.textAlign = "center";
     ctx.fillText(`${m.d1} cm`, xs, base + 8);

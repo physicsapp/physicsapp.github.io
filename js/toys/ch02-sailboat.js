@@ -55,7 +55,7 @@ const vectorText = (x, y) =>
     .replace(/\\hat\{\\jmath\}/g, "ĵ")
     .replace(/-/g, "−")
     .replace(/\+/g, " + ")
-    .replace(/(\d)−/g, "$1 − ");
+    .replace(/([\dîĵ])−/g, "$1 − ");
 const SAIL_VECTORS = [];
 for (let a = -13; a <= 13; a++)
   for (let b = -13; b <= 13; b++) if ([25, 100, 169].includes(a * a + b * b)) SAIL_VECTORS.push([a, b]);
@@ -324,13 +324,8 @@ function sailAnimation(t, F, m) {
   ctx.beginPath();
   ctx.arc(ix, iy - 2, Math.max(3, ir * 0.35), 0, 7);
   ctx.fill();
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "center";
-  ctx.fillText("island", ix, iy + ir + 10);
   ctx.fillStyle = col("--muted");
   ctx.fillRect(X(0) - 6, Y(0) - 4, 12, 8);
-  ctx.fillStyle = col("--ink");
-  ctx.fillText("harbor", X(0), Y(0) + 16);
   const flying = GAME.state === "flying",
     ended = t >= F.tEnd - 1e-9 && GAME.state !== "pick",
     c = GAME.pick == null ? null : m.choices[GAME.pick];
@@ -376,6 +371,11 @@ function sailAnimation(t, F, m) {
     ctx.fillText("W", X((c.aim[0] + c.end[0]) / 2) + 10, Y((c.aim[1] + c.end[1]) / 2) - 8);
     ctx.font = "11px 'IBM Plex Mono', monospace";
   }
+  /* place names go on after the path, so the path never covers them */
+  ctx.fillStyle = col("--ink");
+  ctx.textAlign = "center";
+  clearLabel(ctx, col, "island", ix, iy + ir + 10);
+  clearLabel(ctx, col, "harbor", X(0), Y(0) + 16);
   /* the boat, bow along its heading */
   ctx.save();
   ctx.translate(X(p.x), Y(p.y));

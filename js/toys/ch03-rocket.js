@@ -159,7 +159,7 @@ function rocketAnimation(t, F, m) {
     ctx.setLineDash([]);
     ctx.fillStyle = col("--accent");
     ctx.textAlign = "left";
-    ctx.fillText(`your guess ${fmtNum(guess)} m`, 50, Y(guess) + 11);
+    ctx.fillText(`guess ${fmtNum(guess)} m`, 50, Y(guess) + 11);
   }
   if (t >= F.tApex && GAME.state !== "pick") {
     ctx.strokeStyle = col("--good");

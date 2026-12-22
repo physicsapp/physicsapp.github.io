@@ -448,7 +448,7 @@ function ferrisAnimation(t, F, m) {
     ctx.stroke();
     ctx.fillStyle = col("--muted");
     ctx.textAlign = "right";
-    ctx.fillText(`bottom of the rim, r = ${fmtNum(m.r)} m`, W - 12, rimY - 12);
+    ctx.fillText(`bottom of the rim, r = ${fmtNum(m.r)} m`, W - 12, rimY - 20);
     /* platform with a scale bar */
     ctx.fillStyle = col("--muted");
     ctx.globalAlpha = 0.25;

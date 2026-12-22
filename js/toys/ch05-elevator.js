@@ -429,7 +429,7 @@ function elevatorAnimation(t, F, m) {
       by = (gt + gb) / 2 + 4;
     ctx.fillStyle = col("--muted");
     ctx.textAlign = "center";
-    ctx.fillText("forces on the car", bx, gt - 8);
+    ctx.fillText("forces on the car", bx, gt - 24);
     ctx.fillStyle = col("--accent-soft");
     ctx.fillRect(bx - 18, by - 14, 36, 28);
     ctx.strokeStyle = col("--ink");

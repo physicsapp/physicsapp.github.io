@@ -496,7 +496,8 @@ function poolAnimation(t, F, m) {
       ly = Y(m.Ci.y + 0.45 * Math.sin(a));
     ctx.fillStyle = "#f4f1e8";
     ctx.textAlign = "right";
-    ctx.fillText(`your ${c.plain}`, lx - 6, ly);
+    /* below the line when the angle is shallow, so the line does not run through it */
+    ctx.fillText(`your ${c.plain}`, lx - 6, ly + (c.a < 45 ? 16 : 0));
   }
   if (m.kind === 2) {
     /* the 8 ball's line to the pocket */
