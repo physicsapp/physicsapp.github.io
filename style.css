@@ -356,11 +356,11 @@ dialog.partpop::backdrop{background:rgba(8,14,20,.55)}
 .book .bnote{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .book .bnote .eq{background:var(--card)}
 .book .callout{display:flex;flex-direction:column;gap:6px}
-.book .tablewrap{overflow-x:auto;max-width:100%}
+.book .tablewrap,.exbody .tablewrap{overflow-x:auto;max-width:100%}
 .book .tcap{font-size:.85rem;color:var(--muted);margin-bottom:6px}
-.book table{border-collapse:collapse;font-size:.9rem;background:var(--card)}
-.book th,.book td{border:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
-.book th{background:var(--eq-bg)}
+.book table,.exbody table{border-collapse:collapse;font-size:.9rem;background:var(--card)}
+.book th,.book td,.exbody th,.exbody td{border:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+.book th,.exbody th{background:var(--eq-bg)}
 .book .nophoto-box{border:1px dashed var(--rule);border-radius:8px;padding:12px;color:var(--muted);font-size:.92rem;display:flex;flex-direction:column;gap:6px}
 .book .bq{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .book .bq .q{display:flex;flex-direction:column;gap:8px;min-width:0}
