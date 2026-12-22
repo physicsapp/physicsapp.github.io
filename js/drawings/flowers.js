@@ -6,7 +6,8 @@
    color   its bud, and its small version in the whole garden
    draw    the open flower. (0, 0) is the top of the stem and up is negative. t has the pen and color tools (sketch.js).
    bud     only if its bud is special. r is how big the bud is.
-   mini    its shape in the whole garden: petals (how many), long, wide, back (color of a second ring), or its own drawing
+   mini    its shape in the whole garden: petals (how many), long, wide, back (color of a second ring), eye and pupil (the
+           middle), or its own drawing
    tall    how long the stem gets, if not the usual 54
    leaves  "blade" for long leaves from the soil, "thin" for narrow ones
    guest   "bee" or "ladybug", once it's in bloom */
@@ -34,6 +35,19 @@ function seeds(t, n, gap, size, tone = () => "pen") {
   }
   return g;
 }
+
+/* a ring with n bumps between two sizes; turn: 0.5 puts the bumps halfway between the petals */
+const star = (n, out, into, turn = 0) =>
+  Array.from({ length: 2 * n }, (_, i) => {
+    const a = ((i + 2 * turn) * Math.PI) / n - Math.PI / 2,
+      r = i % 2 ? into : out;
+    return [r * Math.cos(a), r * Math.sin(a) - 3];
+  });
+/* n dots in a circle near the edge of the middle */
+const rim = (t, n, r, size, tone) =>
+  Array.from({ length: n }, (_, i) =>
+    t.dot(r * Math.cos((i * 2 * Math.PI) / n), r * Math.sin((i * 2 * Math.PI) / n) - 3, size, tone),
+  ).join("");
 
 const FLOWERS = [
   {
@@ -113,21 +127,26 @@ const FLOWERS = [
   {
     name: "aster",
     color: "purple",
-    mini: { petals: 12, long: 1, wide: 0.17, back: "purple-back" },
+    mini: { petals: 11, long: 1.05, wide: 0.17, eyeSize: 0.36 },
     draw(t) {
+      /* one ring of slim petals, with a flat darker ring peeking out between them */
       const petal = [
         [0, -0.2],
-        [-0.12, -0.55],
-        [-0.085, -0.93],
-        [0, -1.02],
-        [0.085, -0.93],
-        [0.12, -0.55],
+        [-0.085, -0.5],
+        [-0.105, -0.78],
+        [0, -1.02, 1],
+        [0.105, -0.78],
+        [0.085, -0.5],
       ];
+      let g = t.fill(star(16, 17.6, 9, 0.5), "purple-back", 0.7);
+      for (let k = 0; k < 16; k++)
+        g += t.shape(place(petal, 0, -3, k * 22.5, 19.4 + 1.5 * ((k * 7) % 3)), "purple", 0.66, 0.45);
       return (
-        petals(t, 13, 20, petal, "purple-back", 0.58, 14) +
-        petals(t, 13, 18, petal, "purple", 0.6) +
-        middle(t, 5.2) +
-        seeds(t, 8, 1.35, 0.42)
+        g +
+        middle(t, 5.6) +
+        rim(t, 9, 3.5, 0.5, "orange-back") +
+        t.dot(-0.8, -3.6, 0.5, "orange-back") +
+        t.dot(1.1, -2.3, 0.5, "orange-back")
       );
     },
   },
@@ -245,32 +264,32 @@ const FLOWERS = [
   {
     name: "gerbera",
     color: "orange",
-    mini: { petals: 10, long: 1, wide: 0.27, back: "orange-back", eye: "yellow", eyeSize: 0.42 },
+    mini: { petals: 9, long: 1, wide: 0.3, back: "orange-back", eye: "yellow", eyeSize: 0.46, pupil: "seedhead" },
     draw(t) {
+      /* wide round petals with flat darker ones peeking out between them, a yellow frill, and a dark eye */
       const petal = [
         [0, -0.2],
-        [-0.155, -0.6],
-        [-0.12, -0.96],
-        [0, -1.02],
-        [0.12, -0.96],
-        [0.155, -0.6],
+        [-0.14, -0.5],
+        [-0.18, -0.8],
+        [-0.1, -1],
+        [0, -1.04],
+        [0.1, -1],
+        [0.18, -0.8],
+        [0.14, -0.5],
       ];
-      const small = [
-        [0, -0.2],
-        [-0.22, -0.6],
-        [0, -1, 1],
-        [0.22, -0.6],
-      ];
+      let back = "";
+      for (let k = 0; k < 12; k++) back += t.fill(place(petal, 0, -3, k * 30 + 15, 20), "orange-back", 0.5);
       return (
-        petals(t, 10, 20.5, petal, "orange-back", 0.64, 18) +
-        petals(t, 10, 18, petal, "orange", 0.7, 0, [
+        back +
+        petals(t, 12, 20.4, petal, "orange", 0.85, 0, [
           [
-            [0, -0.42],
-            [0, -0.74],
+            [0, -0.62],
+            [0, -0.84],
           ],
         ]) +
-        petals(t, 9, 9, small, "yellow", 0.6, 8) +
-        middle(t, 3.6, "seedhead")
+        t.shape(star(15, 9, 7.2), "yellow", 0.7) +
+        middle(t, 4.9, "seedhead") +
+        rim(t, 9, 3, 0.55, "yellow")
       );
     },
   },
@@ -311,41 +330,129 @@ const FLOWERS = [
     color: "red",
     mini: {
       draw: (x, y, r, m) =>
-        m.ball(x, y - r * 0.3, r * 0.95, "red") +
+        m.ball(x, y - r * 0.8, r * 0.68, "red-back") +
         m.stalk(
-          `M${x - r * 0.4} ${y - r * 0.3} q0 ${-r * 0.5} ${r * 0.45} ${-r * 0.45} q${r * 0.5} 0 ${r * 0.4} ${r * 0.5} q${-r * 0.1} ${r * 0.45} ${-r * 0.6} ${r * 0.4}`,
+          `M${x - r * 0.25} ${y - r * 0.75} q${r * 0.05} ${-r * 0.4} ${r * 0.35} ${-r * 0.3} q${r * 0.3} ${r * 0.15} ${r * 0.1} ${r * 0.4}`,
           "pen",
           0.8,
+        ) +
+        m.blob(
+          `M${x - r} ${y - r * 0.8} q${-r * 0.1} ${r * 1.5} ${r} ${r * 1.55} q${r * 1.1} ${-r * 0.05} ${r} ${-r * 1.55} q${-r * 0.8} ${r * 0.15} ${-r} ${r * 0.85} q${-r * 0.2} ${-r * 0.7} ${-r} ${-r * 0.85}Z`,
+          "red",
         ),
     },
     draw(t) {
-      const petal = [
-        [-0.2, -0.05],
-        [-0.66, -0.4],
-        [-0.62, -0.84],
-        [-0.2, -1.04],
-        [0.24, -1.02],
-        [0.64, -0.8],
-        [0.64, -0.38],
-        [0.2, -0.05],
+      /* seen from the side and a little above: open petals behind, a cup in front, and a swirl on top */
+      const sepals = [
+        [
+          [0, 3.4],
+          [-5, 0.6],
+          [-12.4, 2.6, 1],
+          [-6, 5.2],
+        ],
+        [
+          [0, 3.4],
+          [5, 0.6],
+          [12, 3.4, 1],
+          [6, 5.4],
+        ],
+      ];
+      const behind = [
+        [
+          [-2, 1],
+          [-11, 0.4],
+          [-18.4, -6],
+          [-19.4, -14.6, 1],
+          [-14, -17.6],
+          [-6, -12],
+        ],
+        [
+          [2, 1],
+          [11, 0],
+          [18, -6.6],
+          [19.2, -15.2, 1],
+          [13.6, -18],
+          [6, -12],
+        ],
+        [
+          [-11.6, -13],
+          [-11.4, -22.4],
+          [-5, -28.4],
+          [3, -28.8, 1],
+          [10, -25],
+          [12, -14],
+          [0, -8],
+        ],
+      ];
+      const cup = [
+        [0, 3],
+        [-8.4, 0],
+        [-12.4, -8],
+        [-11.6, -17.4],
+        [-6, -22.4],
+        [1, -23.4],
+        [8, -21],
+        [12, -15.6],
+        [12, -7.4],
+        [8, 0.4],
+      ];
+      const hollow = [
+        [-9, -16.6],
+        [-4.6, -21],
+        [1.6, -21.6],
+        [7.6, -18.8],
+        [9, -14.8],
+        [4, -11.6],
+        [-3.6, -11.8],
+      ];
+      const heart = [
+        [-4.6, -15.8],
+        [-2, -18.9],
+        [2.4, -18.8],
+        [4.8, -16],
+        [2.6, -13.4],
+        [-2.2, -13.2],
       ];
       const swirl = [
-        [3.1, -3.4],
-        [1.6, -0.6],
-        [-1.8, -0.8],
-        [-2.9, -3.8],
-        [-0.6, -6.2],
-        [1.7, -5],
-        [1.5, -3],
-        [-0.4, -2.7],
-        [-0.8, -4],
+        [4, -15.4],
+        [1.4, -13.9],
+        [-1.8, -14.9],
+        [-1.4, -17],
+        [1, -17.2],
+        [1.6, -15.9],
+        [0.4, -15.4],
+      ];
+      const wrap = [
+        [
+          [-12.8, -17, 1],
+          [-7, -14.4],
+          [0.6, -8.4],
+          [4.6, 0.4],
+          [0, 3.6],
+          [-8.4, 0.8],
+          [-13.2, -7.4],
+        ],
+        [
+          [12.8, -16.4, 1],
+          [6.8, -13],
+          [0.4, -7],
+          [-3.4, 1.8, 1],
+          [2, 3.6],
+          [9.2, 0.6],
+          [13.2, -7],
+        ],
       ];
       return (
-        petals(t, 5, 18.6, petal, "red-back", 1, 36) +
-        petals(t, 5, 14.6, petal, "red", 0.95) +
-        petals(t, 4, 10, petal, "red-back", 0.85, 30) +
-        petals(t, 3, 6.6, petal, "red", 0.8, 10) +
-        t.line(swirl, 0.75)
+        t.shape(behind[2], "red-back") +
+        t.shape(behind[0], "red-back") +
+        t.shape(behind[1], "red-back") +
+        sepals.map((p) => t.shape(p, "leaf", 0.85)).join("") +
+        t.shape(cup, "red") +
+        t.shape(hollow, "red-back", 0.85) +
+        t.shape(heart, "red", 0.8) +
+        t.line(swirl, 0.75) +
+        t.shape(wrap[0], "red") +
+        t.shape(wrap[1], "red")
       );
     },
   },
@@ -460,36 +567,49 @@ const FLOWERS = [
         .join("");
     },
     draw(t) {
-      /* a ball of small four petal flowers, the back ones first */
-      const small = Array.from({ length: 12 }, (_, i) => {
-        const a = (i * Math.PI) / 6,
-          r = i % 3 ? 1.02 : 0.42;
-        return [r * Math.cos(a), r * Math.sin(a), i % 3 ? 0 : 1];
+      /* a full round head in the darker color, almost covered by big four petal flowers */
+      const head = Array.from({ length: 20 }, (_, i) => {
+        const a = (i * Math.PI) / 10,
+          r = i % 2 ? 1.05 : 0.94;
+        return [18.4 * r * Math.cos(a), 15 * r * Math.sin(a) - 9, i % 2 ? 0 : 1];
       });
+      const blossom = [0, 90, 180, 270].flatMap((turn) =>
+        place(
+          [
+            [0.2, -0.2, 1],
+            [0.5, -0.56],
+            [0.4, -0.98],
+            [0, -1.05],
+            [-0.4, -0.98],
+            [-0.5, -0.56],
+          ].reverse(),
+          0,
+          0,
+          -turn,
+        ),
+      );
       const spots = [
-        [-13.6, 0.4],
-        [13.4, 1],
-        [-6.4, 6.6],
-        [6.6, 7],
-        [-14, -8.8],
-        [14, -8.4],
-        [-8.6, -16.4],
-        [8.4, -16.6],
-        [0, -19.4],
-        [-6.8, -3],
-        [7, -3.2],
-        [0, 1.6],
-        [0, -10.6],
+        [-6.4, -19.4, 6.2, 20],
+        [6.6, -19.8, 6.2, -16],
+        [-13.6, -11.6, 6, 48],
+        [13.8, -12, 6, 30],
+        [-12, -1.6, 6, 14],
+        [12.2, -2, 6, 40],
+        [0, 2, 6.2, 4],
+        [0.2, -12.2, 6.8, 38],
+        [-5.8, -5, 6.6, 6],
+        [6.4, -5.2, 6.6, 24],
       ];
-      return spots
-        .map(([x, y], i) => {
-          const size = 5.9 + (i > 8 ? 0.5 : 0);
-          return (
-            t.shape(place(small, x, y - 1, i * 31, size), i % 3 === 1 ? "lilac" : "sky", 0.72) +
-            t.shape(ring(x, y - 1, 1.1, 6), "cream", 0.45)
-          );
-        })
-        .join("");
+      return (
+        t.shape(head, "sky-back", 1, 0.8) +
+        spots
+          .map(
+            ([x, y, r, turn], i) =>
+              t.shape(place(blossom, x, y, turn, r), [1, 4, 7].includes(i) ? "lilac" : "sky", 0.68, 0.6) +
+              t.shape(ring(x, y, 1.3, 6), "cream", 0.5, 0.2),
+          )
+          .join("")
+      );
     },
   },
   {
