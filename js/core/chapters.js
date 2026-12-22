@@ -21,7 +21,15 @@ const slug = (s) =>
 const P2 = 100;
 const bookOf = (n) => (n > P2 ? 2 : 1);
 const cn = (n) => (n > P2 ? n - P2 : n);
+/* the chapters students can see: Physics 2 only when settings.txt says "Physics 2: on" */
+const shownChs = () => CHAPTERS.filter((c) => P2ON || c[0] <= P2);
+const isShown = (n) => shownChs().some((c) => c[0] === n);
 const volUrl = (b) => "https://openstax.org/details/books/university-physics-volume-" + b;
+/* The one credit line under every page with book content. OpenStax asks for this wording, with the address written out,
+   on every page view. All other credits (authors, license, changes, constants) are on the About page, js/pages/about.js. */
+const introUrl = (b) => `https://openstax.org/books/university-physics-volume-${b}/pages/1-introduction`;
+const bookLine = (b) =>
+  `<p class="attrib">Access for free at <a href="${introUrl(b)}" target="_blank" rel="noopener">${introUrl(b)}</a></p>`;
 const bookFile = (n) => `${n > P2 ? "book2" : "book"}/ch${pad2(cn(n))}.json`;
 const notesFile = (n) => `${n > P2 ? "notes2" : "notes"}/ch${pad2(cn(n))}.txt`;
 const bookUrl = (i) => "https://openstax.org/books/university-physics-volume-" + bookOf(CH) + "/pages/" + slug(S[i]);
@@ -65,8 +73,9 @@ const BOOKS = [
   [1, "Physics 1"],
   [2, "Physics 2"],
 ];
-/* the Physics 1 / Physics 2 switch; "to" is where it goes after switching (chapters, equations, review) */
+/* the Physics 1 / Physics 2 switch, only when Physics 2 is on; "to" is where it goes after switching (chapters, equations, review) */
 function bookSwitch(to) {
+  if (!P2ON) return "";
   return `<nav class="seg bookswitch" aria-label="Book">${BOOKS.map(([b, l]) => `<a href="#book${b}${to ? "/" + to : ""}"${b === BOOKSEL ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</nav>`;
 }
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -74,7 +83,7 @@ let CH = 0;
 const H = (r) => "#ch" + (CH || lastCh()) + (r ? "/" + r : "");
 function lastCh() {
   const n = +store("last-chapter");
-  return CHAPTERS.some((c) => c[0] === n) ? n : 3;
+  return isShown(n) ? n : 3;
 }
 /* chapter extras: which section each key equation belongs to, the hero graph, the search hint, and the toy built from blooms */
 const CHAPTER_EXTRAS = {

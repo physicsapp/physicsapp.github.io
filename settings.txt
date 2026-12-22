@@ -22,6 +22,11 @@ Reviews per day: 0
 # Set it to no when the app is used outside your class.
 Show class dates: yes
 
+# Show Physics 2 in the app. on or off.
+# off hides it everywhere: its chapters, its garden, its calculator constants.
+# Nothing is deleted, and progress already saved on a phone comes back when this is on again.
+Physics 2: off
+
 # ---------- Settings for one chapter only ----------
 #
 # The settings above apply to every chapter. To change something for just one

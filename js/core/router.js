@@ -3,7 +3,7 @@
 
 /* ---------- router ---------- */
 /* Addresses: #book1 and #book2 switch between Physics 1 and Physics 2 (then show #chapters, or #book2/review shows #review).
-   Physics 2 chapters are #ch105 to #ch116 (Volume 2 Chapter 5 is #ch105). #chapters is the menu, #equations and #review pick a chapter, #calc is the calculator (#solver goes there), #ch4 a chapter, #ch4/4.2 a section, #ch4/equations, #ch4/review, #ch3/launch.
+   Physics 2 chapters are #ch105 to #ch116 (Volume 2 Chapter 5 is #ch105). While Physics 2 is off in settings.txt, all of these go to #chapters. #chapters is the menu, #equations and #review pick a chapter, #calc is the calculator (#solver goes there), #ch4 a chapter, #ch4/4.2 a section, #ch4/equations, #ch4/review, #ch3/launch.
    Older links like #learn and #sec-3-2 still work and are sent to the matching new address.
    The book reader: #read, #read/3, #read/3.2, #read/3/review, #read/3/problems (and :id after any of them to jump to a figure or problem). */
 /* ---------- tab memory ----------
@@ -133,12 +133,12 @@ async function route() {
     location.replace(`#ch${+m[1]}/${+m[1]}.${+m[2]}`);
     return;
   }
+  await loadSetup();
+  if (my !== ROUTE_N) return;
   if (/^(learn|practice|launch)$/.test(h)) {
     location.replace(`#ch${lastCh()}` + (h === "learn" ? "" : "/" + (h === "practice" ? "review" : h)));
     return;
   }
-  await loadSetup();
-  if (my !== ROUTE_N) return;
   const done = () => {
     const r = RESTORE;
     RESTORE = false;
@@ -148,8 +148,9 @@ async function route() {
     typeset(main);
   };
   if ((m = h.match(/^book([12])(?:\/(equations|review))?$/))) {
-    setBook(+m[1]);
-    location.replace("#" + (m[2] || "chapters"));
+    const ok = m[1] === "1" || P2ON;
+    if (ok) setBook(+m[1]);
+    location.replace("#" + ((ok && m[2]) || "chapters"));
     return;
   }
   if (!h || h === "chapters") {
@@ -193,7 +194,7 @@ async function route() {
   m = h.match(/^ch(\d+)(?:\/(.*))?$/);
   const want = m ? +m[1] : CH || lastCh(),
     sub = m ? m[2] || "" : h;
-  if (m && !CHAPTERS.some((c) => c[0] === want)) {
+  if (m && !isShown(want)) {
     location.replace("#chapters");
     return;
   }

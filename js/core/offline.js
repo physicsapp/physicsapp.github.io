@@ -26,8 +26,9 @@ async function warmOffline() {
       await fetch("./", { cache: "no-cache" }).catch(() => {});
     for (const u of ["settings.txt", "schedule.txt", "manifest.webmanifest", "read/contents.json"])
       await keep(u, true).catch(() => {});
+    await loadSetup(); /* so a hidden Physics 2 isn't downloaded */
     const ready = await probeReady().catch(() => ({}));
-    for (const [n] of CHAPTERS) {
+    for (const [n] of shownChs()) {
       if (ready[n] === false) continue;
       const r = await keep(bookFile(n), true).catch(() => null);
       if (!r) continue;
@@ -52,7 +53,7 @@ async function offlineStatus() {
     const c = await caches.open(OFF);
     let have = 0,
       total = 0;
-    for (const [n] of CHAPTERS) {
+    for (const [n] of shownChs()) {
       if (READY_V && READY_V[n] === false) continue;
       total++;
       if (await c.match(bookFile(n))) have++;

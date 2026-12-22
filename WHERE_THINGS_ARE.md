@@ -9,6 +9,7 @@ Every file in `js/` also says at the top what it does.
 |---|---|
 | Section summaries, "Watch out" notes, review questions, drills, graph questions | `notes/chNN.txt` (Physics 2: `notes2/`) |
 | Questions per review, right answers per flower, daily limit, class dates on or off | `settings.txt` |
+| Physics 2 shown or hidden | `settings.txt` (`Physics 2: on` or `off`) |
 | The class date on a section page | `schedule.txt` |
 | Worked examples and book figures on the study pages | `book/chNN.json` (Physics 2: `book2/`), pictures in `img/` |
 | The whole book reader's text and pictures | `read/chNN/` |
@@ -70,7 +71,8 @@ The "New part" popup is `partPopup` in the same file.
 | One chapter's garden | `js/pages/garden.js` | `renderGarden` |
 | A review question, the feedback, the summary at the end | `js/pages/review.js` | `renderSession`, `feedback`, `renderSummary` |
 | The whole book | `js/pages/book-reader.js` | `renderRead` |
-| About page | `js/pages/about.js` | `renderAbout` |
+| About page, with all the book credits | `js/pages/about.js` | `renderAbout` |
+| The small "Access for free at" line under pages with book content | `js/core/chapters.js` | `bookLine` |
 | Row of chapter buttons | `js/pages/chapter-pickers.js` | `chSwitch` |
 
 ## Colors and layout

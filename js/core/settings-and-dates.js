@@ -8,6 +8,8 @@ let CFG_ERRS = [],
   HAVE_SETTINGS = false,
   HAVE_SCHED = false,
   CFG_BASE = null;
+/* "Physics 2: on" or "off" in settings.txt. Off (also when the line is missing) hides Physics 2 everywhere; see shownChs in chapters.js. */
+let P2ON = false;
 const CHSET = {}; /* settings that apply to one chapter only, from "Chapter N" lines in settings.txt */
 function applyChCfg() {
   if (!CFG_BASE) CFG_BASE = { ...CFG };
@@ -54,10 +56,16 @@ function parseSettings(txt) {
         CFG_ERRS.push(`settings.txt line ${i + 1}: should look like "Questions per review: 5" or "Chapter 4"`);
         return;
       }
-      if (cur === -1) return;
       const name = m[1].trim(),
         k = name.toLowerCase(),
         v = m[2].trim();
+      if (/^physics\s*2$/.test(k)) {
+        /* for the whole app, wherever the line is */
+        if (/^(on|off)$/i.test(v)) P2ON = /^on$/i.test(v);
+        else CFG_ERRS.push(`settings.txt line ${i + 1}: Physics 2 should be on or off`);
+        return;
+      }
+      if (cur === -1) return;
       if (k === "show class dates") {
         if (/^(yes|no)$/i.test(v)) put("showDates", /^yes$/i.test(v));
         else CFG_ERRS.push(`settings.txt line ${i + 1}: Show class dates should be yes or no`);

@@ -339,6 +339,7 @@ function calcInsertText(x) {
       .replace("-", "−")}×10^${e < 0 ? "−" + -e : e}`;
   return String(+x.toPrecision(10)).replace("-", "−");
 }
+/* p2: a Physics 2 constant, listed only when Physics 2 is on */
 const CONSTS = [
   {
     k: "g",
@@ -363,6 +364,7 @@ const CONSTS = [
     unit: "Pa",
   },
   {
+    p2: true,
     k: "k",
     name: "Coulomb constant",
     val: 8.99e9,
@@ -371,6 +373,7 @@ const CONSTS = [
     note: "Quick review items round this to 9 × 10⁹.",
   },
   {
+    p2: true,
     k: "ε₀",
     tex: "ε<sub>0</sub>",
     name: "Permittivity of free space",
@@ -378,9 +381,9 @@ const CONSTS = [
     txt: "8.854×10^−12",
     unit: "C²/N·m²",
   },
-  { k: "e", name: "Elementary charge", val: 1.602e-19, txt: "1.602×10^−19", unit: "C" },
-  { k: "m_e", tex: "m<sub>e</sub>", name: "Electron mass", val: 9.109e-31, txt: "9.109×10^−31", unit: "kg" },
-  { k: "m_p", tex: "m<sub>p</sub>", name: "Proton mass", val: 1.673e-27, txt: "1.673×10^−27", unit: "kg" },
+  { p2: true, k: "e", name: "Elementary charge", val: 1.602e-19, txt: "1.602×10^−19", unit: "C" },
+  { p2: true, k: "m_e", tex: "m<sub>e</sub>", name: "Electron mass", val: 9.109e-31, txt: "9.109×10^−31", unit: "kg" },
+  { p2: true, k: "m_p", tex: "m<sub>p</sub>", name: "Proton mass", val: 1.673e-27, txt: "1.673×10^−27", unit: "kg" },
 ];
 const PREFIX = [
   ["p", -12, "pico"],
@@ -474,8 +477,7 @@ function renderCalc() {
     <div class="seg calcseg" role="group" aria-label="Show">
       <button type="button" data-panel="keys" aria-pressed="true">Keys</button><button type="button" data-panel="consts" aria-pressed="false">Constants</button><button type="button" data-panel="hist" aria-pressed="false">History</button></div>
     <div id="cpanel"></div>
-  </section>
-  <p class="small muted">Values of the constants are from OpenStax <a href="https://openstax.org/details/books/university-physics-volume-1" target="_blank" rel="noopener">University Physics Volume 1</a> (Appendices B and D, Sections 13.2 and 14.1) and <a href="https://openstax.org/details/books/university-physics-volume-2" target="_blank" rel="noopener">University Physics Volume 2</a> (Appendix B).</p>`;
+  </section>`;
   const cx = document.getElementById("cx");
   CALC.pos = Math.min(CALC.pos || CALC.expr.length, CALC.expr.length);
   const keepPos = () => {
@@ -539,8 +541,8 @@ function calcPanel(p) {
     return;
   }
   if (p === "consts") {
-    el.innerHTML = `<p class="small muted cpnote">Tap a constant to put its value in the expression.</p><div class="clist">${CONSTS.map(
-      (c, i) => `<button type="button" class="crow" data-c="${i}">
+    el.innerHTML = `<p class="small muted cpnote">Tap a constant to put its value in the expression.</p><div class="clist">${CONSTS.map((c, i) =>
+      c.p2 && !P2ON ? "" : `<button type="button" class="crow" data-c="${i}">
       <span class="sym">${c.tex || esc(c.k)}</span><span class="cname">${esc(c.name)}${c.note ? `<span class="cnote">${esc(c.note)}</span>` : ""}</span>
       <span class="cval">${calcShowTxt(c.txt)} <span class="u">${esc(c.unit)}</span></span></button>`,
     ).join("")}</div>`;

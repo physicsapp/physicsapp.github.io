@@ -9,7 +9,8 @@ one plant per section, and a fully bloomed garden unlocks a rocket launch pad wh
 students predict a flight with real kinematics. Nothing is behind a paywall.
 
 The app opens on a chapter list. All 15 chapters of Physics 1 are built, plus a first Physics 2
-chapter (Chapter 5); the other Physics 2 chapters say "Coming soon" until their files are added.
+chapter (Chapter 5). Physics 2 is hidden for now: `Physics 2: off` in `settings.txt` keeps it out of the app without deleting
+anything, and `Physics 2: on` brings it back.
 Each chapter has its own address, like `https://physicsapp.github.io/#ch3`, and its own garden.
 
 **Looking for the code behind something you see in the app? Open [WHERE_THINGS_ARE.md](WHERE_THINGS_ARE.md).**
@@ -19,7 +20,7 @@ Each chapter has its own address, like `https://physicsapp.github.io/#ch3`, and 
 | Path | What it is | Do you edit it? |
 |---|---|---|
 | `notes/chNN.txt` | Your summaries and review items, one file per chapter | **Yes, this is the one** |
-| `settings.txt` | Questions per review, right answers to grow a flower, daily limit, class dates on or off | **Yes** |
+| `settings.txt` | Questions per review, right answers to grow a flower, daily limit, class dates on or off, Physics 2 on or off | **Yes** |
 | `schedule.txt` | The class date for each section | **Yes** |
 | `book/chNN.json` | Content taken from the OpenStax book by the extraction script | No, regenerate it with the script |
 | `img/` | Figures from the book, resized | No |
@@ -153,7 +154,7 @@ folder on GitHub.
 
 Physics 2 uses [OpenStax University Physics Volume 2](https://openstax.org/details/books/university-physics-volume-2),
 Chapters 5 through 16 (electricity and magnetism). Its files keep the book's own chapter numbers in their own folders:
-`book2/ch05.json` and `notes2/ch05.txt`. The chapter menu, the Equations and Review tabs have a
+`book2/ch05.json` and `notes2/ch05.txt`. When `settings.txt` says `Physics 2: on`, the chapter menu, the Equations and Review tabs have a
 Physics 1 / Physics 2 switch, and each Physics 2 chapter has its own garden. Add `--volume 2` when extracting:
 
 ```
@@ -171,7 +172,7 @@ starts settings for one Physics 2 chapter.
   *University Physics Volume 1* by Samuel J. Ling, Jeff Sanny, and William Moebs,
   published by OpenStax, and is shared under
   [CC BY NC SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-  Access for free at openstax.org. It may not be used commercially, and changes
+  Access for free at https://openstax.org/books/university-physics-volume-1/pages/1-introduction. It may not be used commercially, and changes
   must be shared under the same license. See `CONTENT-LICENSE.md`.
 - **Code** (`index.html`, `style.css`, `sw.js`, `js/` and `tools/`) is under the MIT License. See `LICENSE`.
 

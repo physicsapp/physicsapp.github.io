@@ -28,7 +28,7 @@ function renderLearn() {
     <a class="btn mid" href="${H("review")}">Open your garden</a>
     ${CHAPTERS.some((c) => c[0] === CH + 1) ? `<a class="btn quiet next" href="#ch${CH + 1}" aria-label="Next: Chapter ${cn(CH + 1)}, ${esc(chTitle(CH + 1))}"><small>Next ›</small>Chapter ${cn(CH + 1)}</a>` : "<span></span>"}
   </nav>
-  ${attrib()}`;
+  ${bookLine(bookOf(CH))}`;
   const en = document.getElementById("endless");
   if (en) en.onclick = startEndless;
   if (bookOf(CH) === 1 && !main.querySelector(".readlink")) {
@@ -38,7 +38,4 @@ function renderLearn() {
     a.textContent = `Read Chapter ${CH} in the book`;
     main.querySelector(".chnav").before(a);
   }
-}
-function attrib() {
-  return `<p class="attrib">Adapted from <a href="${D.bookUrl}" target="_blank" rel="noopener">${esc(D.book || "University Physics Volume 1")}</a> by OpenStax, licensed <a href="${D.licenseUrl}" target="_blank" rel="noopener">CC BY NC SA 4.0</a>. Access for free at openstax.org. <a href="#about">What changed</a></p>`;
 }

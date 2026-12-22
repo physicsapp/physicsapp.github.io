@@ -7,16 +7,18 @@ function renderAbout() {
   <header class="stack"><div class="eyebrow">About</div><h1>Freebody Physics</h1>
   <p>A free study companion for calculus based introductory physics: short summaries, every key equation, worked examples, a scientific calculator, and quick review that grows a garden. Nothing is locked.</p></header>
   <section class="card stack"><h2>Source and license</h2>
-  <p>Content is adapted from <a href="${D.bookUrl}" target="_blank" rel="noopener"><i>${esc(D.book || "University Physics Volume 1")}</i></a> by Samuel J. Ling, Jeff Sanny, and William Moebs, published by OpenStax at Rice University. Access for free at openstax.org.</p>
-  <p>The book is licensed under <a href="${D.licenseUrl}" target="_blank" rel="noopener">Creative Commons Attribution NonCommercial ShareAlike 4.0</a>, and this adapted content is shared under the same license. It may not be used commercially.</p>
-  <p class="small muted">Freebody Physics is not affiliated with or endorsed by OpenStax or Rice University.</p></section>
+  <p>Content is adapted from <a href="${volUrl(1)}" target="_blank" rel="noopener"><i>University Physics Volume 1</i></a>${P2ON ? ` and <a href="${volUrl(2)}" target="_blank" rel="noopener"><i>Volume 2</i></a>` : ""} by Samuel J. Ling, Jeff Sanny, and William Moebs, published by OpenStax at Rice University.</p>
+  <p>The book is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution NonCommercial ShareAlike 4.0</a>, and this adapted content is shared under the same license. It may not be used commercially.</p>
+  <p>The values of the calculator's constants are from <a href="${volUrl(1)}" target="_blank" rel="noopener"><i>University Physics Volume 1</i></a> (Appendices B and D, Sections 13.2 and 14.1)${P2ON ? ` and <a href="${volUrl(2)}" target="_blank" rel="noopener"><i>Volume 2</i></a> (Appendix B)` : ""}.</p>
+  <p class="small muted">Freebody Physics is not affiliated with or endorsed by OpenStax or Rice University.</p>
+  ${bookLine(1)}${P2ON ? bookLine(2) : ""}</section>
   <section class="card stack"><h2>What changed from the book</h2>
   <ul class="bullets small">
     <li>Key concepts, key equations, worked examples, and Check Your Understanding items are taken from the book and reformatted for phones. Learning objectives are left out and stay in the book.</li>
     <li>On the study pages, figure references inside the text are reworded because figure numbers are not shown. The book reader keeps the book's numbers.</li>
     <li>Photos credited to third parties are left out; diagrams and graphs made by OpenStax are included and resized.</li>
-    <li>The “In short” summaries, the review items, the garden, and its minigames are new. Quick review items use g = 10 m/s² and, in Physics 2, k = 9 × 10⁹ N·m²/C².</li>
-    <li>The full text of <i>University Physics Volume 1</i>, all 17 chapters with the end of chapter questions and problems and the book's answers, is in the book reader (<a href="#read">The whole book</a>), formatted for phones. Physics 2 sections link to the full text on openstax.org.</li>
+    <li>The “In short” summaries, the review items, the garden, and its minigames are new. Quick review items use g = 10 m/s²${P2ON ? " and, in Physics 2, k = 9 × 10⁹ N·m²/C²" : ""}.</li>
+    <li>The full text of <i>University Physics Volume 1</i>, all 17 chapters with the end of chapter questions and problems and the book's answers, is in the book reader (<a href="#read">The whole book</a>), formatted for phones.${P2ON ? " Physics 2 sections link to the full text on openstax.org." : ""}</li>
   </ul></section>
   <section class="card stack"><h2>Notes file check, ${chName(CH)}</h2>
   ${NOTE_ERRS.length ? `<p class="small">${notesFile(CH)} loaded with ${NOTE_ERRS.length} problem${NOTE_ERRS.length === 1 ? "" : "s"}. Blocks with a problem are skipped until it's fixed.</p><ul class="bullets small">${NOTE_ERRS.map((e) => `<li class="note err">${esc(e)}</li>`).join("")}</ul>` : `<p class="small">${notesFile(CH)} loaded with no problems: ${Object.keys(SUMMARY).length} summaries and ${ITEMS.length} review items.</p>`}

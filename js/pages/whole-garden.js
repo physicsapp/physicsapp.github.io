@@ -145,7 +145,6 @@ async function renderReviewPicker(my) {
   <header class="stack"><div class="eyebrow">Review${BOOKSEL === 2 ? " · Physics 2" : ""}</div><h1>Pick a garden</h1>
     <p class="muted">Each chapter has its own garden. Quick reviews of a chapter grow its plants. Tap a plot, then open its garden.</p></header>
   ${l.length ? fieldSection(r) : `<p class="note">No chapters could be found. Check your connection and reload.</p>`}
-  <a class="btn quiet" href="#chapters" style="width:max-content">All chapters</a>
-  ${PICK_ATTRIB_()}`;
+  <a class="btn quiet" href="#chapters" style="width:max-content">All chapters</a>`;
   wireField(r, my);
 }

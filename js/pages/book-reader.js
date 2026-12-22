@@ -49,9 +49,6 @@ function readChapter(n) {
       });
   return RCH[n];
 }
-function readAttrib(online) {
-  return `<p class="attrib">From <a href="${online || "https://openstax.org/details/books/university-physics-volume-1"}" target="_blank" rel="noopener">University Physics Volume 1</a> by Samuel J. Ling, Jeff Sanny, and William Moebs, OpenStax, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY NC SA 4.0</a>. Download for free at https://openstax.org/details/books/university-physics-volume-1. <a href="#about">What changed</a></p>`;
-}
 function readFail(what) {
   main.innerHTML = `<a class="backlink" href="#read">‹ The whole book</a>
   <p class="note err">${navigator.onLine === false ? `You're offline, and ${what} isn't saved on this phone yet. Open it once with a connection, or save it from <a href="#read">the book's contents</a>, and it will work offline after that.` : `${what[0].toUpperCase() + what.slice(1)} didn't load. Check your connection and try again.`}</p>`;
@@ -184,8 +181,17 @@ function readPager(c, href) {
   };
   return `<nav class="pager"><a href="${prev[0]}">${lab(prev)}</a><a class="next" href="${next[0]}">${lab(next)}</a></nav>`;
 }
+/* The save box shows the right button from the start: fb:booksaved is true once the whole book was found saved, so it's drawn as
+   saved right away. Without it, the buttons stay hidden until the check has an answer. marks() always checks the files again,
+   and goes back to Save if any are missing. MARKRUN stops an older check that is still going when something newer starts. */
+const SAVED_MSG = "The whole book is saved on this phone and opens with no signal.";
+let MARKRUN = 0;
 function readHome(con) {
+  const known = store("booksaved") === true;
   const total = con.chapters.reduce((a, c) => a + c.bytes, 0);
+  const askMsg = `Chapters you open are saved on this phone as you read. To have the whole book ready ahead of time, save it now (${mb(total)}, best on WiFi).`;
+  const meta = (c, saved) =>
+    `${plural(c.sections.length, "section")} · ${mb(c.bytes)}${saved ? ` · <span class="savedmark">Saved ✓</span>` : ""}`;
   main.innerHTML = `<div data-read="home" hidden></div>
   <a class="backlink" href="#chapters">‹ All chapters</a>
   <header class="stack"><div class="eyebrow">The whole book</div><h1>University Physics Volume 1</h1>
@@ -193,52 +199,68 @@ function readHome(con) {
   ${
     window.caches
       ? `<section class="card stack" id="savebox"><h2>Read it offline</h2>
-    <p class="small" id="savemsg">Chapters you open are saved on this phone as you read. To have the whole book ready ahead of time, save it now (${mb(total)}, best on WiFi).</p>
+    <p class="small" id="savemsg">${known ? SAVED_MSG : "Checking what's saved on this phone…"}</p>
     <div class="pbar" id="savebar" hidden><span></span></div>
-    <div class="row"><button type="button" class="btn" id="saveall">Save the whole book</button><button type="button" class="btn quiet" id="unsave" hidden>Remove it from this phone</button></div></section>`
+    <div class="row" id="saverow"${known ? "" : ` style="visibility:hidden"`}><button type="button" class="btn" id="saveall"${known ? " hidden" : ""}>Save the whole book</button><button type="button" class="btn quiet" id="unsave"${known ? "" : " hidden"}>Remove it from this phone</button></div></section>`
       : ""
   }
   <nav class="seclist" aria-label="Chapters of the book">
     ${con.chapters
       .map(
         (c) => `<a class="secrow" href="#read/${c.num}"><span class="n">${c.num}</span>
-      <span class="t">${esc(c.title)}<span class="meta" style="display:block" id="rs-${c.num}">${plural(c.sections.length, "section")} · ${mb(c.bytes)}</span></span>
+      <span class="t">${esc(c.title)}<span class="meta" style="display:block" id="rs-${c.num}">${meta(c, known)}</span></span>
       <span class="chev" aria-hidden="true">›</span></a>`,
       )
       .join("")}
   </nav>
-  ${readAttrib()}`;
-  const marks = async () => {
-    let all = true;
-    for (const c of con.chapters) {
-      const f = await savedShare(c);
-      const el = document.getElementById("rs-" + c.num);
-      if (f !== 1) all = false;
-      if (el)
-        el.innerHTML = `${plural(c.sections.length, "section")} · ${mb(c.bytes)}${f === 1 ? ` · <span class="savedmark">Saved ✓</span>` : ""}`;
-    }
-    const sa = document.getElementById("saveall"),
-      un = document.getElementById("unsave"),
-      msg = document.getElementById("savemsg");
-    if (sa && all) {
-      sa.hidden = true;
-      un.hidden = false;
-      msg.textContent = "The whole book is saved on this phone and opens with no signal.";
-    }
-    return all;
-  };
+  ${bookLine(1)}`;
   if (!window.caches) return;
-  marks();
   const sa = document.getElementById("saveall"),
     un = document.getElementById("unsave"),
+    row = document.getElementById("saverow"),
     bar = document.getElementById("savebar"),
     msg = document.getElementById("savemsg");
+  let shown = known ? true : null; /* which button is up: true Remove, false Save, null neither yet */
+  const show = (saved) => {
+    if (saved === shown) return;
+    shown = saved;
+    sa.hidden = saved;
+    un.hidden = !saved;
+    row.style.visibility = "";
+    msg.textContent = saved ? SAVED_MSG : askMsg;
+  };
+  const marks = async () => {
+    const my = ++MARKRUN;
+    let all = true,
+      unsure = false;
+    for (const c of con.chapters) {
+      const f = await savedShare(c); /* null: the browser couldn't say */
+      if (my !== MARKRUN) return;
+      if (f === null) {
+        unsure = true;
+        continue;
+      }
+      const el = document.getElementById("rs-" + c.num);
+      if (el) el.innerHTML = meta(c, f === 1);
+      if (f !== 1 && all) {
+        all = false;
+        store("booksaved", false);
+        show(false);
+      }
+    }
+    if (all && !unsure) {
+      store("booksaved", true);
+      show(true);
+    } else if (shown === null) show(false);
+  };
+  marks();
   sa.onclick = async () => {
     if (navigator.onLine === false) {
       msg.textContent = "You're offline. Connect to save the book.";
       return;
     }
     persist();
+    MARKRUN++;
     sa.disabled = true;
     bar.hidden = false;
     const n = con.chapters.reduce((a, c) => a + c.files.length, 0);
@@ -260,11 +282,12 @@ function readHome(con) {
     marks();
   };
   un.onclick = async () => {
+    MARKRUN++;
     un.disabled = true;
+    store("booksaved", false);
     await unsaveBook();
     un.disabled = false;
-    un.hidden = true;
-    sa.hidden = false;
+    show(false);
     msg.textContent = "Removed. Chapters you open are saved again as you read.";
     marks();
   };
@@ -291,7 +314,7 @@ function readChapterPage(c) {
   ${window.caches ? `<p class="small muted" id="chsave"></p>` : ""}
   <article class="book"><h2>Introduction</h2>${c.intro.html}</article>
   ${readPager(c, href)}
-  ${readAttrib(c.online)}`;
+  ${bookLine(1)}`;
   chapterSaveLine(c.num);
 }
 async function chapterSaveLine(n) {
@@ -343,7 +366,7 @@ function readSection(c, i) {
   <article class="book">${s.html}</article>
   ${c.num <= 15 ? `<section class="row"><a class="btn quiet" href="#ch${c.num}/${s.num}">Study ${s.num} in Freebody</a></section>` : ""}
   ${readPager(c, href)}
-  ${readAttrib(s.online)}`;
+  ${bookLine(1)}`;
 }
 function readReview(c, kind) {
   const href = `#read/${c.num}/${kind}`,
@@ -366,7 +389,7 @@ function readReview(c, kind) {
       <p class="small muted">Answers from the book are under the odd numbered ones.</p></header>
     <article class="book">${g ? g.sections.map((x) => (bySec ? `<h2><a href="#read/${x.num}">${x.num} ${esc(x.title)}</a></h2>` : "") + x.items.join("")).join("") : ""}</article>`;
   }
-  main.innerHTML = `<a class="backlink" href="#read/${c.num}">‹ Chapter ${c.num} contents</a>${body}${readPager(c, href)}${readAttrib(c.online)}`;
+  main.innerHTML = `<a class="backlink" href="#read/${c.num}">‹ Chapter ${c.num} contents</a>${body}${readPager(c, href)}${bookLine(1)}`;
 }
 /* scroll to a figure, equation, example or problem; opens any closed answer around it and flashes it */
 function readJump(id) {
