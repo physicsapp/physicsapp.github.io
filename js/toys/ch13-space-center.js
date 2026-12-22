@@ -289,7 +289,7 @@ function spaceQuestions(k) {
       },
       {
         v: Math.sqrt(2 * gs * o.h * 1e3),
-        fb: "\\(\\sqrt{2gh}\\) is how fast something hits the ground after falling a height \\(h\\). An orbit needs gravity to supply exactly the centripetal force: \\(GMm/r^2 = mv^2/r\\).",
+        fb: "\\(\\sqrt{2gh}\\) is how fast something hits the ground after falling a small height \\(h\\) near the surface. An orbit needs gravity to supply exactly the centripetal force: \\(GMm/r^2 = mv^2/r\\).",
       },
     ];
     ch.forEach((c) => {

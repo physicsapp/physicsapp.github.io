@@ -27,7 +27,7 @@ function renderAbout() {
   ${CFG_ERRS.length ? `<ul class="bullets small">${CFG_ERRS.map((e) => `<li class="note err">${esc(e)}</li>`).join("")}</ul>` : ""}
   </section>
   <section class="card stack"><h2>For teachers: preview the garden</h2>
-  <p class="small">Turn this on to see every plant in ${chName(CH)} fully grown${toy() ? " and try the " + toy().eyebrow.toLowerCase() : ""}. Real progress is kept and comes back when you turn it off.</p>
+  <p class="small">Turn this on to see every plant in ${chName(CH)} fully grown${toy() ? " and try " + toy().eyebrow.toLowerCase().replace(/^(?!the |mission)/, "the ") : ""}. Real progress is kept and comes back when you turn it off.</p>
   <label class="toggle"><input type="checkbox" id="pv" ${PROG.preview ? "checked" : ""}> Show a fully grown garden</label></section>
   <section class="card stack"><h2>For teachers: Check your understanding</h2>
   <p class="small">The book's Check Your Understanding questions are hidden on section pages, since quick review covers the practice. Turn this on to show them again. It changes this device only.</p>

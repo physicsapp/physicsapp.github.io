@@ -145,7 +145,7 @@ function curlingQuestions(k) {
     D,
     f: mu * CURLING_M * CURLING_G,
     choices: dedupe(ch),
-    q: `To stop on the button \\(${fmtNum(D)}\\ \\text{m}\\) away, the \\(20\\ \\text{kg}\\) stone must leave the hand at \\(${v}\\ \\text{m/s}\\). The thrower pushes it from rest for \\(${t}\\ \\text{s}\\). What average power should the push deliver?`,
+    q: `To stop on the button \\(${fmtNum(D)}\\ \\text{m}\\) away, the \\(20\\ \\text{kg}\\) stone must leave the hand at \\(${v}\\ \\text{m/s}\\). The thrower pushes it from rest for \\(${t}\\ \\text{s}\\). What average power should the push deliver? Ignore friction during the push.`,
     work: `\\begin{aligned}W&=\\Delta K=\\tfrac12mv^2\\\\&=\\tfrac12(20)(${v})^2=${fmtNum(P * t, true)}\\ \\text{J}\\\\P&=\\tfrac{W}{t}=\\tfrac{${fmtNum(P * t, true)}}{${t}}=${fmtNum(P, true)}\\ \\text{W}\\end{aligned}`,
   };
 }

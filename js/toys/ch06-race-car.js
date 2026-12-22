@@ -139,7 +139,7 @@ function raceQuestions(k) {
     },
     {
       v: Math.sqrt((2 * F) / (RACE_RHO * A)),
-      fb: "The drag coefficient \\(C\\) belongs in the drag force. Leaving it out makes the drag look smaller, so the top speed comes out too high.",
+      fb: "The drag coefficient \\(C\\) belongs in the drag force. Leaving it out makes the drag look bigger, so the top speed comes out too low.",
     },
     {
       v: Math.sqrt((2 * F) / (C * A)),
