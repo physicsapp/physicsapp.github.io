@@ -1,0 +1,89 @@
+# Where things are in Freebody Physics
+
+Find what you see in the app, open the file next to it, and search that file for the name.
+Every file in `js/` also says at the top what it does.
+
+## Words, questions and numbers
+
+| What you see | File |
+|---|---|
+| Section summaries, "Watch out" notes, review questions, drills, graph questions | `notes/chNN.txt` (Physics 2: `notes2/`) |
+| Questions per review, right answers per flower, daily limit, class dates on or off | `settings.txt` |
+| The class date on a section page | `schedule.txt` |
+| Worked examples and book figures on the study pages | `book/chNN.json` (Physics 2: `book2/`), pictures in `img/` |
+| The whole book reader's text and pictures | `read/chNN/` |
+
+To see where a picture in `img/` is used, search the `book/` files for its file name.
+
+## Toys and minigames
+
+Each chapter has one file with everything about its toy.
+
+| Ch | Toy | File | Toy drawing | Minigame animation | Minigame questions |
+|---|---|---|---|---|---|
+| 1 | Mars probe | `js/toys/ch01-mars-probe.js` | `probeSVG` | `drawLanding` | `makeLanding` |
+| 2 | Sailboat | `js/toys/ch02-sailboat.js` | `sailSVG` | `drawSail` | `sailDraft` |
+| 3 | Rocket | `js/toys/ch03-rocket.js` | `rocketSVG` | `drawFlight` | `makeMission` |
+| 4 | Catapult | `js/toys/ch04-catapult.js` | `catSVG` | `drawCat` | `catDraft` |
+| 5 | Elevator | `js/toys/ch05-elevator.js` | `elvSVG` | `drawElv` | `elvDraft` |
+| 6 | Race car | `js/toys/ch06-race-car.js` | `raceSVG` | `drawRace` | `raceDraft` |
+| 7 | Curling set | `js/toys/ch07-curling.js` | `curlSVG` | `drawCurl` | `curlDraft` |
+| 8 | Roller coaster | `js/toys/ch08-roller-coaster.js` | `cstSVG` | `drawCst` | `cstDraft` |
+| 9 | Pool table | `js/toys/ch09-pool-table.js` | `billSVG` | `drawBil` | `bilDraft` |
+| 10 | Ferris wheel | `js/toys/ch10-ferris-wheel.js` | `ferSVG` | `drawFer` | `ferDraft` |
+| 11 | Merry go round | `js/toys/ch11-merry-go-round.js` | `mgrSVG` | `drawMgr` | `mgrDraft` |
+| 12 | none yet | | | | |
+| 13 | Space center | `js/toys/ch13-space-center.js` | `spaceSVG` | `drawSpace` | `spcDraft` |
+| 14 | Backyard | `js/toys/ch14-backyard.js` | `yardSVG` | `drawYard` | `yrdDraft` |
+| 15 | Car | `js/toys/ch15-car.js` | `carSVG` | `drawCar` | `carDraft` |
+
+The page around every minigame (question, choices, launch button) is `renderGame` in `js/toys/shared.js`.
+The "New part" popup is `partPopup` in the same file.
+
+## Other drawings
+
+| What you see | File | Search for |
+|---|---|---|
+| The small drawing at the top of a chapter page | `js/drawings/title-drawings.js` | `Chapter 7` and so on (Chapter 3 is `heroGraph`) |
+| A plant in a pot, seed to bloom | `js/drawings/plants.js` | `plantSVG` |
+| Growth stage names (Sprout, Leafy, Budding) | `js/drawings/plants.js` | `stageName` |
+| The small plants and grass in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `plotSVG` |
+| Graphs inside review questions | `js/drawings/question-graphs.js` | `graphSVG` |
+
+## Pages
+
+| What you see | File | Search for |
+|---|---|---|
+| Chapter list, and the "Use Freebody with no signal" card | `js/pages/chapter-list.js` | `renderMenu`, `installCard` |
+| One chapter's front page | `js/pages/chapter.js` | `renderLearn` |
+| One section's study page | `js/pages/section.js` | `renderSection` |
+| Equations tab and the flip cards | `js/pages/equations.js` | `renderEqPicker`, `renderEquations`, `flipCard` |
+| Calculator | `js/pages/calculator.js` | `renderCalc` |
+| Review tab, every chapter's garden in one field | `js/pages/whole-garden.js` | `renderReviewPicker`, `fieldSection` |
+| One chapter's garden | `js/pages/garden.js` | `renderGarden` |
+| A review question, the feedback, the summary at the end | `js/pages/review.js` | `renderSession`, `feedback`, `renderSummary` |
+| The whole book | `js/pages/book-reader.js` | `renderRead` |
+| About page | `js/pages/about.js` | `renderAbout` |
+| Row of chapter buttons | `js/pages/chapter-pickers.js` | `chSwitch` |
+
+## Colors and layout
+
+All in `style.css`. The colors are near the top: search for `--paper`. The first place it's set is light mode
+and the next two are dark mode, so change a color in all three. Plant colors are the ones named `petal`, `stem` and `leaf`.
+
+## Behind the scenes
+
+| What it does | File |
+|---|---|
+| Which toy each chapter uses, and the chapter names | `js/core/chapters.js` (search `CHX`) |
+| Turns your notes files into questions | `js/core/notes-reader.js` |
+| Reads `settings.txt` and `schedule.txt` | `js/core/settings-and-dates.js` |
+| How plants grow and which question comes next | `js/core/progress.js` |
+| Backup codes | `js/core/backup-codes.js` |
+| Loads a chapter's files | `js/core/load-chapters.js` |
+| The "new version is ready" bar | `js/core/updates.js` |
+| Offline saving | `js/core/offline.js` and `sw.js` |
+| Math display, rounding, other small tools | `js/core/helpers.js` |
+| Which web address opens which page, and starting the app | `js/core/router.js` |
+
+**After changing anything in `js/` or `style.css`, change `APP_VERSION` in `index.html`** so phones pick it up.

@@ -8,9 +8,11 @@ a step by step kinematics solver, and quick review sessions built for a phone: a
 one plant per section, and a fully bloomed garden unlocks a rocket launch pad where
 students predict a flight with real kinematics. Nothing is behind a paywall.
 
-The app opens on a chapter list for all 15 chapters of the course. Chapters 1 through 6 are
-written so far; the others say "Coming soon" until their files are added.
+The app opens on a chapter list. All 15 chapters of Physics 1 are built, plus a first Physics 2
+chapter (Chapter 5); the other Physics 2 chapters say "Coming soon" until their files are added.
 Each chapter has its own address, like `https://physicsapp.github.io/#ch3`, and its own garden.
+
+**Looking for the code behind something you see in the app? Open [WHERE_THINGS_ARE.md](WHERE_THINGS_ARE.md).**
 
 ## What's in this folder
 
@@ -21,8 +23,16 @@ Each chapter has its own address, like `https://physicsapp.github.io/#ch3`, and 
 | `schedule.txt` | The class date for each section | **Yes** |
 | `book/chNN.json` | Content taken from the OpenStax book by the extraction script | No, regenerate it with the script |
 | `img/` | Figures from the book, resized | No |
-| `index.html` | The app itself | Only to change how the app works |
+| `js/toys/` | Each chapter's toy and minigame, one file per chapter | To change a toy or minigame |
+| `js/pages/` | One file per page of the app: garden, review, calculator, and so on | To change a page |
+| `js/drawings/` | Plants, chapter title drawings, graphs inside questions | To change those drawings |
+| `js/core/` | Behind the scenes: loading, saving progress, reading your notes | Rarely |
+| `style.css` | Colors, fonts, spacing | To change how everything looks |
+| `index.html` | The outer frame, the list of files above, and the version number | Change `APP_VERSION` when you change `js/` or `style.css` |
 | `tools/` | Scripts that read the OpenStax source files and build `book/chNN.json` | Only to add chapters |
+| `read/` | The whole book (Volume 1, all 17 chapters with end of chapter problems) for the book reader, made by `tools/fulltext.py` | No, regenerate it with the script |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and Home Screen install | Rarely |
+| `vendor/mathjax/`, `fonts/` | MathJax 3.2.2 and the fonts, kept on the site so the app works offline | No |
 
 ## Editing your content
 
@@ -66,6 +76,14 @@ press **Commit changes**. The live site updates within a few minutes.
 If you make a mistake, like an `Answer:` letter that doesn't match a choice, the app
 skips that block and lists the problem with its line number on the **About** page
 (the "i" button at the top).
+
+## Changing the app itself
+
+1. Find the file in [WHERE_THINGS_ARE.md](WHERE_THINGS_ARE.md) and change it.
+2. In `index.html`, change `APP_VERSION` to any new text, like today's date. Phones then show "A new version of the app is ready."
+3. If you add a new file in `js/`, also add its name to the `APP_FILES` list in `index.html`.
+
+Notes, settings and schedule edits don't need this. They show up without a new version.
 
 ## How the garden works
 
@@ -155,6 +173,20 @@ starts settings for one Physics 2 chapter.
   [CC BY NC SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
   Access for free at openstax.org. It may not be used commercially, and changes
   must be shared under the same license. See `CONTENT-LICENSE.md`.
-- **Code** (`index.html` and `tools/`) is under the MIT License. See `LICENSE`.
+- **Code** (`index.html`, `style.css`, `sw.js`, `js/` and `tools/`) is under the MIT License. See `LICENSE`.
 
 Freebody Physics is not affiliated with or endorsed by OpenStax or Rice University.
+
+
+## Offline and the book reader
+
+The app works with no signal. `sw.js` keeps a copy of every file the app opens, and a few seconds after the app
+starts online it also saves every chapter's book and notes files and their figures. Students can add the app to
+their Home Screen (Share, then Add to Home Screen on iPhone; Install app in Chrome on Android).
+
+The book reader (`#read`) has the full text of University Physics Volume 1. A chapter is saved on the phone when
+it's opened, and the reader's contents page has a button to save the whole book (about 16 MB). To rebuild it:
+
+```
+python3 -I tools/fulltext.py <path to osbooks-university-physics-bundle> read
+```

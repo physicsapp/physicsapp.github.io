@@ -1,0 +1,43 @@
+/* Small tools used everywhere: math typesetting (MathJax), rounding, saving to the phone. */
+"use strict";
+
+function typeset(el){
+  const go=()=>{try{window.MathJax.typesetClear&&window.MathJax.typesetClear([el]);return window.MathJax.typesetPromise([el]).then(()=>fitMath(el)).catch(()=>{});}catch(e){}};
+  if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise){window.MathJax.startup.promise.then(go);}
+  else{setTimeout(()=>typeset(el),150);}
+}
+/* A drill's Work line is one equation. If it's wider than the screen once typeset, fitMath swaps in
+   this stacked version: one "=" per line, lines lined up on the left, a new line at \Rightarrow and after ",\quad" or ",\ ". */
+function stackTex(t,first){
+  const rows=[];let row="",eq=false,d=0;
+  const end=()=>{rows.push(row.replace(/^(\\ |\s)+|(\\ |\s)+$/g,""));row="";eq=false;};
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(c==="\\"&&d===0&&t.startsWith("\\Rightarrow",i)){if(row.trim())end();row="\\Rightarrow";i+=10;continue;}
+    if(c===","&&d===0&&t.startsWith(",\\quad",i)){row+=",";end();i+=5;continue;}
+    if(c===","&&d===0&&t.startsWith(",\\ ",i)){row+=",";end();i+=2;continue;}
+    if(c==="\\"){row+=c+(t[i+1]||"");i++;continue;}
+    if(c==="{")d++;else if(c==="}")d--;
+    if(c==="="&&d===0){if(eq||first){end();row="\\quad= ";eq=true;}else{row+="=";eq=true;}continue;}
+    row+=c;
+  }
+  if(row.trim())end();
+  if(rows.filter(Boolean).length<2&&!first)return stackTex(t,true);
+  return "\\begin{aligned}"+rows.filter(Boolean).map(r=>"&"+r).join(" \\\\ ")+"\\end{aligned}";
+}
+function fitMath(el){if(el.querySelectorAll)el.querySelectorAll(".eqbox[data-stack]").forEach(b=>{const m=b.querySelector("mjx-container");const tex=b.dataset.stack;b.removeAttribute("data-stack");if(m&&m.scrollWidth>m.clientWidth+1){b.innerHTML="\\["+tex+"\\]";typeset(b);}});el.querySelectorAll("mjx-container:not([display])").forEach(m=>{const box=m.parentElement&&m.parentElement.closest(".rich,p,li,.card,.inshort,.fb,.opt,.ans,section");if(!box)return;const w=box.getBoundingClientRect().width;if(m.getBoundingClientRect().width>w-4)m.classList.add("wide");});}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem("fb:"+k));localStorage.setItem("fb:"+k,JSON.stringify(v));}catch(e){return null}}
+/* number formatting: 3 significant figures, like the book */
+function sig(x){
+  if(!isFinite(x))return "?";
+  if(x===0)return "0";
+  const a=Math.abs(x);
+  if(a>=1e5||a<1e-3){const [m,e]=x.toExponential(2).split("e");return m+"\\times10^{"+parseInt(e,10)+"}";}
+  if(a>=1000)return String(Math.round(Number(x.toPrecision(3))));
+  return x.toPrecision(3);
+}
+const sigText=x=>sig(x).replace("\\times10^{","×10^").replace("}","");
+const P=x=>"("+sig(x)+")";
+const r=(lo,hi,st)=>Math.round((lo+Math.floor(Math.random()*(Math.round((hi-lo)/st)+1))*st)*1000)/1000;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
