@@ -308,7 +308,7 @@ function poolQuestions(k) {
     C0 = { x: Ci.x - 0.7, y: Ci.y };
   const ch = [
     { a: 90 - th, ok: true },
-    { a: th, fb: "The two angles are equal only for a half ball hit at 45°. In general they add up to 90°." },
+    { a: th, fb: "The two angles are equal only when both are 45°. In general they add up to 90°." },
     { a: 45, fb: "The angles add up to 90°, but they split evenly only when the 8 ball leaves at 45°." },
     { a: 90, fb: "The cue ball goes off at 90° to the 8 ball's path, not to its own original path." },
   ];
