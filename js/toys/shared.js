@@ -23,22 +23,31 @@ function partPopup(T, idx, haveIn) {
     t.innerHTML = T.svg(h, "").trim();
     return t.content.firstElementChild;
   };
-  const a = mk(have),
-    b = mk(before),
-    bs = new Set([...b.children].map((e) => e.outerHTML));
-  let changed = 0;
-  [...a.children].forEach((e) => {
-    if (bs.has(e.outerHTML)) e.setAttribute("visibility", "hidden");
-    else changed++;
+  const art = mk(have),
+    was = [...mk(before).children],
+    same = (list) => new Set(list.map((e) => e.outerHTML)),
+    old = same(was),
+    now = same([...art.children]),
+    fresh = [...art.children].filter((e) => !old.has(e.outerHTML));
+  /* everything stays in one drawing, so a new part lands behind whatever is in front of it */
+  const wrap = (e, name) => {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", name);
+    e.before(g);
+    g.append(e);
+  };
+  was.forEach((e) => {
+    if (!fresh.length || now.has(e.outerHTML)) return;
+    fresh[0].before(e); /* the dashed outline, or whatever was there before, fades away */
+    wrap(e, "oldpart");
   });
-  a.removeAttribute("role");
-  a.setAttribute("aria-hidden", "true");
-  b.setAttribute("aria-label", `${Thing} with ${nHave} of ${nAll} parts`);
+  fresh.forEach((e) => wrap(e, "newpart"));
+  art.setAttribute("aria-label", `${Thing} with ${nHave} of ${nAll} parts`);
   const d = document.createElement("dialog");
   d.className = "partpop";
   d.setAttribute("aria-labelledby", "pp-h");
   d.innerHTML = `<p class="small muted" style="margin:0">${idx.length > 1 ? "Sections" : "Section"} ${idx.map((i) => SECS[i]).join(" and ")} bloomed</p>
-    <div class="toyart">${changed ? b.outerHTML + `<div class="newpart">${a.outerHTML}</div>` : T.svg(have, `${Thing} with ${nHave} of ${nAll} parts`)}</div>
+    <div class="toyart">${art.outerHTML}</div>
     <h2 id="pp-h">${done ? esc(T.ready) : `${idx.length > 1 ? "New parts" : "New part"}: ${esc(list)}`}</h2>
     <p class="small muted" style="margin:0">${done ? T.readyText : esc(T.count(nHave, nAll))}</p>
     <div class="pips" aria-hidden="true">${have.map((h, i) => `<span class="${h ? "on" : ""}${idx.includes(i) ? " new" : ""}"></span>`).join("")}</div>
@@ -47,7 +56,6 @@ function partPopup(T, idx, haveIn) {
         ? `<a class="btn" href="${H(T.route)}" id="pp-go">${esc(T.go)}</a><button class="linkbtn" id="pp-x">Later</button>`
         : `<button class="btn" id="pp-x">Continue</button><button class="linkbtn" id="pp-g">See my garden</button>`
     }`;
-  if (!changed && d.querySelector(".toyart svg")) d.querySelector(".toyart svg").removeAttribute("aria-hidden");
   document.body.appendChild(d);
   d.addEventListener("close", () => d.remove());
   d.querySelector("#pp-x").onclick = () => d.close();

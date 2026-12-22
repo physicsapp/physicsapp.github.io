@@ -21,20 +21,464 @@ TOYS.race = {
   wait: "Each plant that blooms adds a part. When all four bloom, you can race it.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. Drawn from back to front:
+   the ground, the rear wing, the driver, the body, the tires. Once all four are there, wind and exhaust. */
+const raceArt = {
+  ground: () => {
+    const t = sketch(97);
+    return (
+      t.line(
+        [
+          [3, 92.2],
+          [34, 91.7],
+          [70, 92.5],
+          [118, 92.1],
+        ],
+        1.15,
+        "ground",
+      ) +
+      t.lines(
+        Array.from({ length: 13 }, (_, i) => {
+          const x = 10 + i * 8.4 + t.random() * 2;
+          return [
+            [x, 93.6],
+            [x - 3.6, 97.6 + t.random()],
+          ];
+        }),
+        0.62,
+        "ground",
+      )
+    );
+  },
+  /* have = false gives the dashed outline of a part that isn't earned yet */
+  wing: (have) => {
+    const t = sketch(101),
+      plate = [
+        [0.6, 24.8, 1],
+        [14, 25.4],
+        [28.4, 27.4, 1],
+        [29.2, 33.4],
+        [28.2, 39.8, 1],
+        [16, 40.4],
+        [4.6, 40, 1],
+        [2, 32],
+      ],
+      top = [
+        [0.9, 25.2, 1],
+        [14, 25.8],
+        [28.2, 27.8, 1],
+        [28.9, 31.6, 1],
+        [15, 30.4],
+        [1.7, 30.2, 1],
+      ],
+      posts = [
+        [
+          [8.6, 40, 1],
+          [12, 40, 1],
+          [18.6, 57, 1],
+          [15, 57, 1],
+        ],
+        [
+          [19, 40, 1],
+          [22.4, 40, 1],
+          [28.6, 57, 1],
+          [25, 57, 1],
+        ],
+      ];
+    if (!have) return posts.map((p) => t.missing([p[0], [p[3][0] - 1.6, 53]], false)).join("") + t.missing(plate);
+    return (
+      posts.map((p) => t.shape(p, "metal", 0.95)).join("") +
+      t.shape(plate, "teal", 1.1) +
+      t.fill(top, "yellow", 0) +
+      t.line(
+        [
+          [1.7, 30.4],
+          [15, 30.6],
+          [28.8, 31.8],
+        ],
+        0.8,
+      ) +
+      t.line(plate, 1.1, "pen", true) +
+      t.line(
+        [
+          [7.4, 35.6],
+          [23.6, 36],
+        ],
+        1.5,
+        "page",
+      )
+    );
+  },
+  driver: (have) => {
+    const t = sketch(103),
+      helmet = [
+        [55.6, 40.4, 1],
+        [54.4, 33],
+        [57, 25.8],
+        [63, 21.6],
+        [70, 21.4],
+        [76, 25.4],
+        [78.2, 31.4],
+        [78, 39.8, 1],
+        [66, 41.8],
+      ],
+      visor = [
+        [66, 28.4, 1],
+        [72, 27.8],
+        [77.6, 28.6, 1],
+        [79.4, 32],
+        [78.8, 36.2, 1],
+        [72, 36.9],
+        [67, 36.2],
+        [65.2, 32],
+      ],
+      stripe = [
+        [62, 21.8, 1],
+        [66.4, 21.2, 1],
+        [64.6, 28, 1],
+        [61.4, 41.2, 1],
+        [57, 40.8, 1],
+        [59.4, 29, 1],
+      ],
+      chest = [
+        [51, 57],
+        [51.6, 48],
+        [56, 42.4],
+        [64, 41],
+        [72, 43],
+        [77, 49],
+        [78, 57],
+        [64, 59],
+      ],
+      sleeve = [
+        [60, 46.6],
+        [70, 44.8],
+        [80, 41.6],
+        [81.6, 45.8],
+        [71, 50.2],
+        [61, 51.6],
+      ],
+      steering = [
+        [89.4, 31.4],
+        [86, 40.6],
+        [82, 50.4],
+      ],
+      column = [
+        [86, 41.6],
+        [89, 45.6],
+        [92.4, 51.4],
+      ],
+      scarf = [
+        [58, 41.4],
+        [51, 40.6],
+        [45.4, 36.4],
+        [40.4, 36.6],
+        [34, 32.6, 1],
+        [36.2, 37.8, 1],
+        [32.8, 41, 1],
+        [39.6, 41.4],
+        [45, 42.2],
+        [51, 46],
+        [58, 46.4],
+      ];
+    if (!have) return t.missing(helmet) + t.missing(steering, false);
+    return (
+      t.shape(scarf, "yellow", 0.95) +
+      t.line(
+        [
+          [38, 38.8],
+          [44.6, 39.2],
+          [50, 43],
+        ],
+        0.6,
+      ) +
+      t.shape(chest, "blue") +
+      t.line(column, 3) +
+      t.line(column, 1.2, "metal") +
+      t.line(steering, 3.1) +
+      t.line(steering, 1.2, "tire") +
+      t.shape(sleeve, "blue", 0.95) +
+      t.shape(
+        [
+          [80.6, 41.4],
+          [83.4, 38.8],
+          [87, 39.2],
+          [88.6, 41.6],
+          [87, 44.8],
+          [83.4, 46.4],
+          [80.8, 45],
+        ],
+        "white",
+        0.9,
+        0.4,
+      ) +
+      t.lines(
+        [
+          [
+            [84.8, 41.2],
+            [88, 41.4],
+          ],
+          [
+            [84.6, 43.2],
+            [87.4, 43.6],
+          ],
+        ],
+        0.55,
+      ) +
+      t.shape(helmet, "yellow", 1.15) +
+      t.fill(stripe, "coral", 0.4) +
+      t.line(helmet, 1.15, "pen", true) +
+      t.shape(visor, "glass", 0.95) +
+      t.lines(
+        [
+          [
+            [68.6, 34.4],
+            [72, 30.2],
+          ],
+          [
+            [71.8, 34.8],
+            [74.6, 31.2],
+          ],
+        ],
+        0.8,
+        "page",
+      )
+    );
+  },
+  body: (have) => {
+    const t = sketch(107),
+      shell = [
+        [7, 66],
+        [10.6, 57.4],
+        [22, 53.4],
+        [37, 51],
+        [43, 43],
+        [50, 38.4],
+        [54, 42, 1],
+        [57, 51.6, 1],
+        [66, 53],
+        [76, 52, 1],
+        [83, 48.2],
+        [98, 51.2],
+        [110, 59],
+        [116.8, 68],
+        [115.4, 76, 1],
+        [108, 78.2],
+        [85, 78.6],
+        [60, 78.8],
+        [36, 78.6],
+        [16, 78.2, 1],
+        [9, 74],
+      ],
+      pipe = [
+        [4.4, 70.6, 1],
+        [2, 73, 1],
+        [2.4, 77, 1],
+        [5, 78, 1],
+        [20, 76.4, 1],
+        [20, 72.4, 1],
+      ],
+      band = [
+        [80.4, 50.6, 1],
+        [86.6, 48.8, 1],
+        [90.6, 58],
+        [92, 77.6, 1],
+        [84.6, 77.8, 1],
+        [84, 61],
+      ],
+      six = [
+        [68.4, 57.6],
+        [64.6, 58.9],
+        [62.9, 62.4],
+        [64.4, 65.6],
+        [67.6, 65],
+        [68, 62],
+        [65.6, 60.9],
+        [63.3, 62.4],
+      ];
+    if (!have) return t.missing(shell);
+    return (
+      t.shape(pipe, "metal", 0.9) +
+      t.shape(shell, "coral", 1.25) +
+      /* the white band, the nose and its vents */
+      t.fill(band, "page", 0) +
+      t.line(
+        [
+          [80.4, 50.2],
+          [84.2, 61],
+          [84.8, 78],
+        ],
+        0.62,
+      ) +
+      t.line(
+        [
+          [86.4, 49],
+          [90.8, 59],
+          [92, 78],
+        ],
+        0.62,
+      ) +
+      t.line(
+        [
+          [104, 54.8],
+          [106.4, 63],
+          [105.6, 77.8],
+        ],
+        0.8,
+      ) +
+      t.lines(
+        [
+          [
+            [109.6, 62],
+            [108.6, 74.6],
+          ],
+          [
+            [112.6, 64.8],
+            [111.8, 74.2],
+          ],
+        ],
+        0.7,
+      ) +
+      t.lines(
+        [
+          [
+            [95, 56],
+            [97.6, 60.6],
+          ],
+          [
+            [98.4, 56.6],
+            [101, 61.2],
+          ],
+        ],
+        0.75,
+      ) +
+      /* the seam along the side, the grille and the headrest */
+      t.line(
+        [
+          [9, 68.8],
+          [40, 70.4],
+          [80, 70.2],
+          [105.4, 69],
+        ],
+        0.75,
+      ) +
+      t.lines(
+        Array.from({ length: 9 }, (_, i) => [
+          [48 + i * 3.7, 77],
+          [50.2 + i * 3.7, 72],
+        ]),
+        0.62,
+      ) +
+      t.line(
+        [
+          [44.6, 47.4],
+          [47.4, 43.8],
+          [51, 42.4],
+        ],
+        0.75,
+      ) +
+      /* number 6, for Chapter 6 */
+      t.shape(sketch.ring(65.6, 61.6, 7.4, 10), "white", 0.95, 0.35) +
+      t.line(six, 1.3)
+    );
+  },
+  tires: (have) => {
+    const t = sketch(109),
+      tire = (x, y, r) => {
+        if (!have) return t.missing(sketch.ring(x, y, r, 12));
+        const at = (a, d) => [x + d * Math.cos(a), y + d * Math.sin(a)];
+        return (
+          t.shape(sketch.ring(x, y, r, 14), "tire", 1.35) +
+          t.lines(
+            Array.from({ length: 20 }, (_, k) => [
+              at((k * Math.PI) / 10 + 0.1, r * 0.72),
+              at((k * Math.PI) / 10 + 0.25, r * 0.95),
+            ]),
+            0.75,
+          ) +
+          t.shape(sketch.ring(x, y, r * 0.62, 11), "white", 1, 0.4) +
+          t.lines(
+            Array.from({ length: 8 }, (_, k) => [
+              at((k * Math.PI) / 4 + 0.24, 2),
+              at((k * Math.PI) / 4 + 0.36, r * 0.57),
+            ]),
+            0.68,
+          ) +
+          t.shape(sketch.ring(x, y, r * 0.17, 8), "yellow", 0.8, 0.3)
+        );
+      };
+    return tire(28, 75.6, 16.2) + tire(96, 78, 13.7);
+  },
+  moving: () => {
+    const t = sketch(113);
+    const puff = (x, y, r) =>
+      t.shape(
+        Array.from({ length: 5 }, (_, i) => {
+          const a = (i * 2 * Math.PI) / 5 + 0.35;
+          return [-1.15, -0.4, 0.4, 1.15].map((b, m) => [
+            x + r * 1.15 * (0.52 * Math.cos(a) + 0.62 * Math.cos(a + b)),
+            y + r * 0.9 * (0.52 * Math.sin(a) + 0.62 * Math.sin(a + b)),
+            m % 3 ? 0 : 1,
+          ]);
+        }).flat(),
+        "white",
+        0.8,
+        0.6,
+      );
+    return (
+      t.lines(
+        [
+          [
+            [2, 50],
+            [-9, 50.4],
+          ],
+          [
+            [3, 57],
+            [-5, 57.3],
+          ],
+          [
+            [6, 45],
+            [-13, 45.4],
+          ],
+        ],
+        1.05,
+        "ground",
+      ) +
+      puff(-3.4, 74.4, 2.5) +
+      puff(-9.6, 68.6, 3.9) +
+      t.lines(
+        [
+          [
+            [8, 88],
+            [1, 85],
+          ],
+          [
+            [7, 90],
+            [-3, 89.4],
+          ],
+          [
+            [84, 90.4],
+            [78, 88.2],
+          ],
+        ],
+        0.9,
+        "ground",
+      )
+    );
+  },
+};
 function raceToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}"><g transform="translate(0 -26)">
-    ${P(3, "M4 92 h26 v7 h-26 Z M15 99 h4 v18 h-4 Z", "var(--muted)")}
-    ${P(2, "M65 95 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M81 104 l7 -7 l2 2 l-7 7 Z", "var(--petal-2)")}
-    ${P(0, "M8 134 L14 118 L50 112 L62 102 L86 102 L94 114 L114 122 L114 134 Z", "var(--petal-1)")}
-    ${P(1, "M19 136 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z M83 136 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z", "var(--ink)")}
-    ${on(1) ? `<circle cx="30" cy="136" r="4" fill="var(--muted)"/><circle cx="94" cy="136" r="4" fill="var(--muted)"/>` : ""}
-    <path d="M4 147 h112" stroke="var(--rule)" stroke-width="1.5"/>
-  </g></svg>`;
+  const [body, tires, driver, wing] = have,
+    layers = [
+      raceArt.ground(),
+      raceArt.wing(wing),
+      raceArt.driver(driver),
+      raceArt.body(body),
+      raceArt.tires(tires),
+      ...(have.every(Boolean) ? [raceArt.moving()] : []),
+    ];
+  return `<svg class="wide" viewBox="-15 17 136 84" role="img" aria-label="${esc(label)}">${layers.map((g) => `<g>${g}</g>`).join("")}</svg>`;
 }
 /* ---------- Chapter 6: race car ----------
    g = 10 m/s² as in the Ch 6 notes. Top view in meters, same scale both ways. The track: a straight going up (x = r),
