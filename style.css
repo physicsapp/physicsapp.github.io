@@ -16,7 +16,7 @@
 :root{
   --paper:#f5f7f9; --card:#ffffff; --ink:#15202e; --muted:#5b6878; --rule:#d9e0e7;
   --grid:rgba(32,96,140,.09); --accent:#0d6e7a; --accent-ink:#ffffff; --accent-soft:#e1f0f1;
-  --eq-bg:#eef3f7; --good:#1f7a3f; --good-soft:#e3f3e8; --bad:#b3261e; --bad-soft:#fbe7e5;
+  --eq-bg:#eef3f7; --key-fn:#dfe6ec; --key-num:#ffffff; --good:#1f7a3f; --good-soft:#e3f3e8; --bad:#b3261e; --bad-soft:#fbe7e5;
   --font-display:"Archivo","Arial Narrow",Arial,sans-serif;
   --font-body:"Source Sans 3","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -35,7 +35,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
   --grid:rgba(120,190,230,.07); --accent:#4cc0c8; --accent-ink:#0b1a1d; --accent-soft:#16343a;
-  --eq-bg:#1d2833; --good:#6fd394; --good-soft:#173525; --bad:#ff8a80; --bad-soft:#3a1c1a; --grid-line:rgba(228,234,240,.08);
+  --eq-bg:#1d2833; --key-fn:#1b2631; --key-num:#2a3744; --good:#6fd394; --good-soft:#173525; --bad:#ff8a80; --bad-soft:#3a1c1a; --grid-line:rgba(228,234,240,.08);
   --pot:#3d4955; --pot-shade:#2f3a45; --soil:#4d3d2f; --soil-seed:#8a704c; --stem:#6aae64; --turf:#3d6438; --leaf:#74bd6c; --leaf2:#93d185;
   --petal-1:#ff8a73; --petal-2:#f5bf4a; --petal-3:#a98bf0; --petal-4:#f07ab0; --petal-5:#5fb2ee; --petal-6:#ffa25c; --center:#f6d860;
   --art-page:#f3f5f6; --art-pen:#0c1219; --art-ground:#8494a5; --art-coral:#ff806a; --art-coral-back:#e0475a; --art-red:#f25a52;
@@ -48,7 +48,7 @@
 :root[data-theme="dark"]{
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
   --grid:rgba(120,190,230,.07); --accent:#4cc0c8; --accent-ink:#0b1a1d; --accent-soft:#16343a;
-  --eq-bg:#1d2833; --good:#6fd394; --good-soft:#173525; --bad:#ff8a80; --bad-soft:#3a1c1a; --grid-line:rgba(228,234,240,.08);
+  --eq-bg:#1d2833; --key-fn:#1b2631; --key-num:#2a3744; --good:#6fd394; --good-soft:#173525; --bad:#ff8a80; --bad-soft:#3a1c1a; --grid-line:rgba(228,234,240,.08);
   --pot:#3d4955; --pot-shade:#2f3a45; --soil:#4d3d2f; --soil-seed:#8a704c; --stem:#6aae64; --turf:#3d6438; --leaf:#74bd6c; --leaf2:#93d185;
   --petal-1:#ff8a73; --petal-2:#f5bf4a; --petal-3:#a98bf0; --petal-4:#f07ab0; --petal-5:#5fb2ee; --petal-6:#ffa25c; --center:#f6d860;
   --art-page:#f3f5f6; --art-pen:#0c1219; --art-ground:#8494a5; --art-coral:#ff806a; --art-coral-back:#e0475a; --art-red:#f25a52;
@@ -192,40 +192,72 @@ a.chip[aria-current="page"]{background:var(--ink);color:var(--paper);border-colo
 .note{font-size:.9rem;padding:10px 12px;border-radius:10px;background:var(--eq-bg)}
 .note.err{background:var(--bad-soft);color:var(--bad)}
 
-/* calculator */
-.calchead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.angseg{width:124px;flex:none}
-.calcbox{display:flex;flex-direction:column;gap:10px}
-.calcdisp{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px 14px 8px}
-.calcdisp:focus-within{border-color:var(--accent)}
-.cx{width:100%;border:0;background:transparent;font-family:var(--font-mono);font-size:1.3rem;color:var(--ink);text-align:right;outline:none;padding:6px 0}
-.cres{min-height:62px;text-align:right;display:flex;flex-direction:column;gap:2px}
-.cres .cval{font-family:var(--font-mono);font-size:1.05rem;color:var(--muted);overflow-wrap:anywhere}
-.cres .cval.big{font-size:1.55rem;color:var(--ink);font-weight:500}
-.c3{font-size:.8rem;color:var(--muted);font-family:var(--font-mono)}
-.cerr{color:var(--bad);font-size:.88rem}
-.cmode{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left}
-.prefixes{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
-.pk{min-height:42px;border:1px solid var(--rule);background:var(--card);color:var(--accent);border-radius:10px;font-family:var(--font-mono);font-size:1rem;font-weight:600;cursor:pointer;padding:0}
-.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.key{min-height:50px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font-family:var(--font-mono);font-size:1.15rem;cursor:pointer;box-shadow:inset 0 0 0 1px var(--rule);padding:0;touch-action:manipulation}
-.key.fn,.key.fnk{background:var(--eq-bg);font-size:.95rem}
-.key.op{background:var(--eq-bg)}
-.key.sci{font-size:.95rem}
-.key.eq{background:var(--accent);color:var(--accent-ink);box-shadow:none;font-weight:600}
-.key[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.key:active,.pk:active,.crow:active{transform:scale(.97)}
-.cpnote{margin:2px 0}
-.clist{display:flex;flex-direction:column;gap:8px}
-.crow{display:grid;grid-template-columns:56px 1fr;column-gap:10px;row-gap:2px;align-items:baseline;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:48px;width:100%}
-.crow .sym{grid-row:span 2;font-family:var(--font-mono);font-weight:600;color:var(--accent);font-size:1rem}
-.crow .cname{font-weight:600;font-size:.92rem}
-.crow .cnote{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
-.crow .cval{font-family:var(--font-mono);font-size:.88rem;color:var(--muted)}
-.crow .u{font-family:var(--font-body,inherit)}
-.hrow{grid-template-columns:1fr}
-.hrow .hx{font-family:var(--font-mono);font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
-.hrow .cval{color:var(--ink);font-size:1rem}
+/* calculator
+   The page never scrolls. .calcpage fills whatever is left between the top bar and the tab bar, and 1cqh is 1% of its height.
+   --k is the height of a number key: the space left after the display (88px), the page line (30px) and the gaps, split
+   between 5 number rows and 3 function rows. --fk is the height of a function key. */
+body:has(.calcpage){height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  padding-bottom:var(--tabbar-h);display:flex;flex-direction:column}
+body:has(.calcpage) .top{flex:none}
+body:has(.calcpage) main{flex:1;min-height:0;width:100%;max-width:560px;padding:6px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+/* the "new version" bar would cover the = key, so here it goes at the top */
+body:has(.calcpage) .updbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 6px)}
+.calcpage{flex:1;min-height:330px;container-type:size}
+.calcbox{--g:5px;--k:clamp(28px,calc((100cqh - 130px - 7*var(--g))/7.34),64px);--fk:calc(var(--k)*.78);height:100cqh;display:flex;flex-direction:column;gap:var(--g)}
+.calcdisp{flex:1 1 88px;min-height:88px;display:flex;flex-direction:column;padding:4px 6px 0}
+.cpast{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-flow:column-reverse wrap;font-family:var(--font-mono);font-size:14px;color:var(--muted)}
+.cpast div{flex:none;width:100%;height:26px;line-height:26px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx{flex:none;width:100%;height:30px;border:0;border-radius:0;background:transparent;font-family:var(--font-mono);font-size:20px;line-height:30px;color:var(--ink);text-align:right;outline:none;padding:0}
+.cres{flex:none;height:34px;display:flex;align-items:center;justify-content:flex-end;text-align:right;font-family:var(--font-mono);font-size:20px;line-height:1.1;color:var(--muted);white-space:nowrap}
+.cres.big{font-size:29px;color:var(--ink);font-weight:500}
+.cres.long{font-size:18px}.cres.big.long{font-size:22px}
+.cres.cerr{color:var(--bad);font-family:var(--font-body);font-size:15px;white-space:normal}
+.cfoot{flex:none;height:20px;display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:20px;color:var(--muted);white-space:nowrap}
+.cmode{font-family:var(--font-display);font-weight:700;font-size:13px}
+.c3{font-family:var(--font-mono)}
+.cpages{flex:none;height:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:1px}
+.cpages button{position:relative;border:0;padding:0;border-radius:10px;background:none;font-weight:600;font-size:15px;line-height:1;color:var(--muted);cursor:pointer;touch-action:manipulation}
+.cpages button::after{content:"";position:absolute;inset:-7px 0 -2px}
+.cpages button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.cfn{flex:none;height:calc(3*var(--fk) + 2*var(--g));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--g)}
+.cfn.prefixes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cnum{flex:none;height:calc(5*var(--k) + 4*var(--g));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--g)}
+.key{border:0;border-radius:99px;background:var(--key-num);color:var(--ink);font-family:var(--font-mono);font-size:clamp(17px,calc(var(--k)*.44),25px);line-height:1;cursor:pointer;box-shadow:inset 0 0 0 1px var(--rule);padding:0;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cfn .key,.key.gray{background:var(--key-fn);box-shadow:none;font-size:clamp(14px,calc(var(--k)*.33),17px)}
+.cfn .key.long{font-size:clamp(13px,calc(var(--k)*.3),15px);letter-spacing:-.04em}
+.key.op{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.key.eq{font-weight:500}
+.key svg{width:24px;height:24px}
+.pk{border:0;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-family:var(--font-mono);font-size:20px;font-weight:500;line-height:1.1;cursor:pointer;padding:0;touch-action:manipulation}
+.pk small{display:block;font-family:var(--font-body);font-size:13px;font-weight:400;line-height:1.2;color:var(--ink)}
+.pk,.crow,.cpages button{-webkit-tap-highlight-color:transparent}
+.key:active,.pk:active,.crow:active{filter:brightness(.88)}
+/* Constants and History cover the keys, and are exactly as tall as them so nothing moves */
+.clist{flex:none;height:calc(3*var(--fk) + 5*var(--k) + 7*var(--g));overflow-y:auto;overscroll-behavior:contain;display:grid;gap:var(--g);align-content:start;grid-auto-rows:minmax(44px,max-content)}
+.clist.consts{align-content:stretch;grid-auto-rows:minmax(36px,1fr)}
+.clist p{padding:8px 6px}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:8px;align-items:center;text-align:left;background:var(--key-num);border:0;box-shadow:inset 0 0 0 1px var(--rule);border-radius:12px;padding:2px 12px;color:var(--ink);font:inherit;font-size:15px;line-height:1.15;cursor:pointer;width:100%}
+.crow .sym{font-family:var(--font-mono);font-weight:500;color:var(--accent);font-size:16px;white-space:nowrap}
+.crow .sym sub{font-size:11px;line-height:0}
+.crow .cnote{display:block;font-size:13px;color:var(--muted)}
+.crow .cval{font-size:14px;color:var(--muted);text-align:right}
+.hrow{grid-template-columns:minmax(0,1fr) auto}
+.hrow .hx{font-family:var(--font-mono);font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .cval{font-family:var(--font-mono);font-size:16px;color:var(--ink)}
+/* short phones: the top bar makes room for the keys (it's still on every other tab) */
+@media (max-height:600px){body:has(.calcpage) .top{display:none}.calcbox{--g:4px}}
+/* phone on its side: functions on the left, numbers on the right */
+@media (orientation:landscape) and (max-height:500px){
+  body:has(.calcpage) main{max-width:900px}
+  .calcpage{min-height:200px}
+  .calcbox{--k:clamp(24px,calc((100cqh - 53px - 5*var(--g))/5),56px);--fk:calc((5*var(--k) + var(--g) - 31px)/3);display:grid;grid-template:50px 31px auto/minmax(0,6fr) minmax(0,5fr);align-content:end;column-gap:10px}
+  .calcdisp{grid-column:1/-1;min-height:0;padding:0 6px;display:grid;grid-template:30px 20px/minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+  .cpast{display:none}.cx{text-align:left}.cres{height:30px}.cres.big{font-size:26px}.cfoot{grid-column:1/-1}
+  .cfn{grid-area:3/1}.cnum{grid-area:2/2/4/3}
+  .clist{grid-area:3/1/4/3;height:calc(5*var(--k) + 3*var(--g) - 31px)}
+}
+/* phones older than iOS 16 don't know cqh: work from the whole screen's height instead */
+@supports not (container-type:size){.calcbox{--k:clamp(28px,calc((100vh - 300px)/7.34),64px);height:auto;flex:1}}
 
 /* practice */
 .opts{display:flex;flex-direction:column;gap:8px}

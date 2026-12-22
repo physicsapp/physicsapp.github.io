@@ -3,10 +3,10 @@
 
 /* ---------- calculator ----------
    A small parser of its own (never eval). Expressions use the same symbols shown on the keys:
-   + − × ÷ ^ ² ⁻¹ √ π e ( ) sin cos tan sin⁻¹ cos⁻¹ tan⁻¹ ln log Ans.
+   + − × ÷ ^ ² ³ ⁻¹ ! √ π e ( ) sin cos tan sin⁻¹ cos⁻¹ tan⁻¹ ln log Ans.
    A number written as 6.67×10^−11 is read as ONE number, like the EE key on a handheld calculator,
    so 1÷2×10^3 is 1 divided by 2000. Missing closing parentheses are added at the end. */
-const CALC = { deg: true, inv: false, ans: 0, hist: [], panel: "keys", expr: "", pos: 0, shown: null };
+const CALC = { deg: true, ans: 0, hist: [], panel: "fn", expr: "", pos: 0, shown: null };
 (function () {
   const s = store("calc");
   if (s) {
@@ -286,7 +286,8 @@ function calcEval(src, deg) {
     const t = eat();
     if (!t) throw calcErr("The expression ends too soon.");
     if (t.t === "num") return t.v;
-    if (t.t === "fn") return fn(t.v, unary());
+    /* sin(30)² is (sin 30)², so parentheses end what the function applies to */
+    if (t.t === "fn") return fn(t.v, isOp(peek(), "(") ? primary() : unary());
     if (isOp(t, "(")) {
       if (isOp(peek(), ")")) throw calcErr("Empty parentheses.");
       const v = expr();
@@ -395,89 +396,86 @@ const PREFIX = [
   ["M", 6, "mega"],
   ["G", 9, "giga"],
 ];
-const KEYS = [
-  [
-    ["deg", "DEG", "Switch between degrees and radians", "fn"],
-    ["inv", "inv", "Inverse functions", "fn"],
-    ["π", "π", "Pi"],
-    ["e", "e", "Euler's number e"],
-    ["⁻¹", "x⁻¹", "Reciprocal"],
-  ],
-  [
-    ["sin(", "sin", "Sine", "fnk"],
-    ["cos(", "cos", "Cosine", "fnk"],
-    ["tan(", "tan", "Tangent", "fnk"],
-    ["ln(", "ln", "Natural log", "fnk"],
-    ["log(", "log", "Log base 10", "fnk"],
-  ],
-  [
-    ["(", "(", "Open parenthesis"],
-    [")", ")", "Close parenthesis"],
-    ["²", "x²", "Square"],
-    ["^", "xʸ", "Power"],
-    ["√(", "√", "Square root"],
-  ],
-  [
-    ["7", "7"],
-    ["8", "8"],
-    ["9", "9"],
-    ["bs", "⌫", "Backspace", "op"],
-    ["ac", "AC", "Clear", "op"],
-  ],
-  [
-    ["4", "4"],
-    ["5", "5"],
-    ["6", "6"],
-    ["×", "×", "Times", "op"],
-    ["÷", "÷", "Divide", "op"],
-  ],
-  [
-    ["1", "1"],
-    ["2", "2"],
-    ["3", "3"],
-    ["+", "+", "Plus", "op"],
-    ["−", "−", "Minus", "op"],
-  ],
-  [
-    ["0", "0"],
-    [".", ".", "Decimal point"],
-    ["×10^", "×10ⁿ", "Times ten to the power", "sci"],
-    ["Ans", "Ans", "Last answer"],
-    ["=", "=", "Equals", "eq"],
-  ],
+/* The function keys, laid out like the iPhone's: three rows of six. Every function in the second row has its inverse
+   right under it in the third, so there's no inv key: sin⁻¹, cos⁻¹ and tan⁻¹ for finding an angle, eˣ for ln, 10ˣ for log.
+   Each key is [what it types, label, name read aloud, look]. */
+const KEYS_FN = [
+  ["(", "(", "Open parenthesis"],
+  [")", ")", "Close parenthesis"],
+  ["²", "x²", "Square"],
+  ["^", "xʸ", "Power"],
+  ["√(", "√", "Square root"],
+  ["⁻¹", "x⁻¹", "Reciprocal"],
+  ["deg", "DEG", "Switch between degrees and radians"],
+  ["sin(", "sin", "Sine"],
+  ["cos(", "cos", "Cosine"],
+  ["tan(", "tan", "Tangent"],
+  ["ln(", "ln", "Natural log"],
+  ["log(", "log", "Log base 10"],
+  ["π", "π", "Pi"],
+  ["sin⁻¹(", "sin⁻¹", "Inverse sine"],
+  ["cos⁻¹(", "cos⁻¹", "Inverse cosine"],
+  ["tan⁻¹(", "tan⁻¹", "Inverse tangent"],
+  ["e^(", "eˣ", "e to the power"],
+  ["10^(", "10ˣ", "Ten to the power"],
 ];
-const INVK = {
-  "sin(": ["sin⁻¹(", "sin⁻¹"],
-  "cos(": ["cos⁻¹(", "cos⁻¹"],
-  "tan(": ["tan⁻¹(", "tan⁻¹"],
-  "ln(": ["e^(", "eˣ"],
-  "log(": ["10^(", "10ˣ"],
-};
+const BACKSPACE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.5 5H21v14H8.5L2.5 12zM11.5 9l5.5 6M17 9l-5.5 6"/></svg>`;
+/* the number pad: five rows of four */
+const KEYS_NUM = [
+  ["bs", BACKSPACE, "Backspace", "gray"],
+  ["ac", "AC", "Clear", "gray"],
+  ["×10^", "×10ⁿ", "Times ten to the power", "gray"],
+  ["÷", "÷", "Divide", "op"],
+  ["7", "7"],
+  ["8", "8"],
+  ["9", "9"],
+  ["×", "×", "Times", "op"],
+  ["4", "4"],
+  ["5", "5"],
+  ["6", "6"],
+  ["−", "−", "Minus", "op"],
+  ["1", "1"],
+  ["2", "2"],
+  ["3", "3"],
+  ["+", "+", "Plus", "op"],
+  ["Ans", "Ans", "Last answer", "gray"],
+  ["0", "0"],
+  [".", ".", "Decimal point"],
+  ["=", "=", "Equals", "op eq"],
+];
+/* the line above the keys: which page shows */
+const CALC_PAGES = [
+  ["fn", "Functions"],
+  ["pre", "Prefixes"],
+  ["consts", "Constants"],
+  ["hist", "History"],
+];
+const calcSup = (n) =>
+  String(n)
+    .split("")
+    .map((c) => SUPD[c])
+    .join("");
+/* Everything has to fit on one screen, so the page never scrolls: the keys' height is worked out from the space that's
+   left (--k in style.css, under "calculator"), and past answers fill any extra space on tall phones. */
 function renderCalc() {
   crumb.textContent = "Calculator";
   main.innerHTML = `
-  <header class="calchead"><div><div class="eyebrow">SI units only</div><h1>Calculator</h1></div>
-    <div class="seg angseg" role="group" aria-label="Angle unit"><button type="button" data-ang="deg" aria-pressed="${CALC.deg}">DEG</button><button type="button" data-ang="rad" aria-pressed="${!CALC.deg}">RAD</button></div></header>
-  <section class="calcbox" aria-label="Calculator">
+  <div class="calcpage">
+  <section class="calcbox" id="calcbox" aria-label="Calculator">
     <div class="calcdisp">
+      <div class="cpast" id="cpast" aria-hidden="true"></div>
       <input id="cx" class="cx" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Expression" placeholder="0" value="${esc(CALC.expr)}">
       <div class="cres" id="cres" aria-live="polite"></div>
+      <div class="cfoot"><span class="cmode" id="cmode"></span><span class="c3" id="c3"></span></div>
     </div>
-    <div class="prefixes" role="group" aria-label="SI prefixes">
-      ${PREFIX.map(
-        ([s, n, w]) =>
-          `<button type="button" class="pk" data-pre="${n}" aria-label="${w}, times ten to the ${n}" title="${w} ×10${String(
-            n,
-          )
-            .split("")
-            .map((c) => SUPD[c])
-            .join("")}">${s}</button>`,
-      ).join("")}
+    <div class="cpages" role="group" aria-label="Show">
+      ${CALC_PAGES.map(([p, t]) => `<button type="button" data-panel="${p}">${t}</button>`).join("")}
     </div>
-    <div class="seg calcseg" role="group" aria-label="Show">
-      <button type="button" data-panel="keys" aria-pressed="true">Keys</button><button type="button" data-panel="consts" aria-pressed="false">Constants</button><button type="button" data-panel="hist" aria-pressed="false">History</button></div>
-    <div id="cpanel"></div>
-  </section>`;
+    <div class="cfn" id="cfn"></div>
+    <div class="cnum" id="cnum"></div>
+    <div class="clist" id="clist" hidden></div>
+  </section>
+  </div>`;
   const cx = document.getElementById("cx");
   CALC.pos = Math.min(CALC.pos || CALC.expr.length, CALC.expr.length);
   const keepPos = () => {
@@ -505,70 +503,59 @@ function renderCalc() {
       calcPress("ac");
     }
   });
-  main.querySelectorAll("[data-ang]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        CALC.deg = b.dataset.ang === "deg";
-        saveCalc();
-        main
-          .querySelectorAll("[data-ang]")
-          .forEach((x) => x.setAttribute("aria-pressed", x.dataset.ang === (CALC.deg ? "deg" : "rad")));
-        calcDrawKeys();
-        calcPreview();
-      }),
-  );
-  main.querySelectorAll("[data-pre]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const n = +b.dataset.pre,
-          e = n < 0 ? "−" + -n : String(n);
-        /* glued to a number it reads as 4.5×10^3; with nothing before it, as 10^3 */
-        const before = CALC.expr.slice(0, Math.min(CALC.pos, CALC.expr.length));
-        calcInsert(CALC.shown !== null || /[0-9.)πe²³¹s]$/.test(before) ? "×10^" + e : "10^" + e);
-      }),
-  );
   main.querySelectorAll("[data-panel]").forEach((b) => (b.onclick = () => calcPanel(b.dataset.panel)));
-  calcPanel(CALC.panel || "keys");
+  calcPanel(CALC.panel);
   calcPreview();
 }
+const calcKey = ([k, l, a, look]) =>
+  `<button type="button" class="key${look ? " " + look : ""}${/⁻¹$/.test(l) && l.length > 3 ? " long" : ""}" data-k="${esc(k)}" aria-label="${esc(a || l)}">${l}</button>`;
+/* Functions and Prefixes sit above the number pad. Constants and History are lists, so they cover the pad until one is tapped. */
 function calcPanel(p) {
+  if (!CALC_PAGES.some(([x]) => x === p)) p = "fn";
   CALC.panel = p;
   main.querySelectorAll("[data-panel]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.panel === p));
-  const el = document.getElementById("cpanel");
-  if (p === "keys") {
-    el.innerHTML = `<div class="keypad" id="keypad"></div>`;
+  const fn = document.getElementById("cfn"),
+    num = document.getElementById("cnum"),
+    list = document.getElementById("clist"),
+    isList = p === "consts" || p === "hist";
+  fn.hidden = num.hidden = isList;
+  list.hidden = !isList;
+  if (!isList) {
     calcDrawKeys();
     return;
   }
+  list.className = "clist " + p;
+  list.scrollTop = 0;
   if (p === "consts") {
-    el.innerHTML = `<p class="small muted cpnote">Tap a constant to put its value in the expression.</p><div class="clist">${CONSTS.map((c, i) =>
-      c.p2 && !P2ON ? "" : `<button type="button" class="crow" data-c="${i}">
+    list.innerHTML = CONSTS.map((c, i) =>
+      c.p2 && !P2ON
+        ? ""
+        : `<button type="button" class="crow" data-c="${i}">
       <span class="sym">${c.tex || esc(c.k)}</span><span class="cname">${esc(c.name)}${c.note ? `<span class="cnote">${esc(c.note)}</span>` : ""}</span>
       <span class="cval">${calcShowTxt(c.txt)} <span class="u">${esc(c.unit)}</span></span></button>`,
-    ).join("")}</div>`;
-    el.querySelectorAll("[data-c]").forEach(
+    ).join("");
+    list.querySelectorAll("[data-c]").forEach(
       (b) =>
         (b.onclick = () => {
-          calcInsert(CONSTS[+b.dataset.c].txt);
-          calcPanel("keys");
+          calcInsertValue(CONSTS[+b.dataset.c].txt);
+          calcPanel("fn");
         }),
     );
     return;
   }
-  el.innerHTML = CALC.hist.length
-    ? `<p class="small muted cpnote">Tap a result to use it again.</p><div class="clist">${CALC.hist
+  list.innerHTML = CALC.hist.length
+    ? CALC.hist
         .map(
           (h, i) => `<button type="button" class="crow hrow" data-h="${i}">
-      <span class="hx">${esc(h.x)}</span><span class="cval">= ${calcFmt(h.v)}</span></button>`,
+      <span class="hx">${esc(h.x)}</span><span class="cval">${calcFmt(h.v)}</span></button>`,
         )
-        .join("")}</div>
-      <button type="button" class="linkbtn" id="hclear">Clear history</button>`
-    : `<p class="small muted cpnote">Results you work out show up here.</p>`;
-  el.querySelectorAll("[data-h]").forEach(
+        .join("") + `<button type="button" class="linkbtn" id="hclear">Clear history</button>`
+    : `<p class="small muted">Results you work out show up here. Tap one to use it again.</p>`;
+  list.querySelectorAll("[data-h]").forEach(
     (b) =>
       (b.onclick = () => {
-        calcInsert(calcInsertText(CALC.hist[+b.dataset.h].v));
-        calcPanel("keys");
+        calcInsertValue(calcInsertText(CALC.hist[+b.dataset.h].v));
+        calcPanel("fn");
       }),
   );
   const hc = document.getElementById("hclear");
@@ -577,31 +564,38 @@ function calcPanel(p) {
       CALC.hist = [];
       saveCalc();
       calcPanel("hist");
+      calcPreview();
     };
 }
 function calcDrawKeys() {
-  const kp = document.getElementById("keypad");
-  if (!kp) return;
-  kp.innerHTML = KEYS.flat()
-    .map(([k, l, a, cls]) => {
-      let key = k,
-        lab = l;
-      if (CALC.inv && INVK[k]) {
-        key = INVK[k][0];
-        lab = INVK[k][1];
-      }
-      if (k === "deg") lab = CALC.deg ? "DEG" : "RAD";
-      const pressed = k === "inv" ? ` aria-pressed="${CALC.inv}"` : "";
-      const al =
-        k === "deg"
-          ? `Angles in ${CALC.deg ? "degrees" : "radians"}, tap to switch`
-          : CALC.inv && INVK[k]
-            ? lab
-            : a || l;
-      return `<button type="button" class="key${cls ? " " + cls : ""}" data-k="${esc(key)}"${pressed} aria-label="${esc(al)}">${lab}</button>`;
-    })
-    .join("");
-  kp.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => calcPress(b.dataset.k)));
+  const fn = document.getElementById("cfn"),
+    num = document.getElementById("cnum");
+  if (!fn || CALC.panel === "consts" || CALC.panel === "hist") return;
+  const pre = CALC.panel === "pre";
+  fn.className = "cfn" + (pre ? " prefixes" : "");
+  fn.innerHTML = pre
+    ? PREFIX.map(
+        ([s, n, w]) =>
+          `<button type="button" class="pk" data-pre="${n}" aria-label="${w}, times ten to the ${n}">${s}<small>${w} 10${calcSup(n)}</small></button>`,
+      ).join("")
+    : KEYS_FN.map((key) => {
+        const k = key[0];
+        if (k === "deg")
+          return calcKey([k, CALC.deg ? "DEG" : "RAD", `Angles in ${CALC.deg ? "degrees" : "radians"}, tap to switch`]);
+        return calcKey(key);
+      }).join("");
+  num.innerHTML = KEYS_NUM.map((key) => calcKey(key)).join("");
+  main.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => calcPress(b.dataset.k)));
+  fn.querySelectorAll("[data-pre]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const n = +b.dataset.pre,
+          e = n < 0 ? "−" + -n : String(n);
+        /* glued to a number it reads as 4.5×10^3; with nothing before it, as 10^3 */
+        calcInsert(CALC.shown !== null || calcAfterValue() ? "×10^" + e : "10^" + e);
+        calcPanel("fn");
+      }),
+  );
 }
 const CALC_TOKENS = [
   "sin⁻¹(",
@@ -624,16 +618,8 @@ function calcPress(k) {
   if (k === "deg") {
     CALC.deg = !CALC.deg;
     saveCalc();
-    main
-      .querySelectorAll("[data-ang]")
-      .forEach((x) => x.setAttribute("aria-pressed", x.dataset.ang === (CALC.deg ? "deg" : "rad")));
     calcDrawKeys();
     calcPreview();
-    return;
-  }
-  if (k === "inv") {
-    CALC.inv = !CALC.inv;
-    calcDrawKeys();
     return;
   }
   if (k === "ac") {
@@ -674,11 +660,13 @@ function calcPress(k) {
     CALC.shown = null;
     cx.value = CALC.expr;
   }
-  if (CALC.inv && /[(]$/.test(k)) {
-    CALC.inv = false;
-    calcDrawKeys();
-  }
   calcInsert(k);
+}
+/* is there a number (or a closing parenthesis, π, ...) right before the cursor? */
+const calcAfterValue = () => /[0-9.)πe²³¹s!]$/.test(CALC.expr.slice(0, Math.min(CALC.pos, CALC.expr.length)));
+/* a constant or an old answer: right after a number it multiplies, so 5 then g is 5×9.80 */
+function calcInsertValue(t) {
+  calcInsert((CALC.shown === null && calcAfterValue() ? "×" : "") + t);
 }
 function calcInsert(t) {
   const cx = document.getElementById("cx");
@@ -699,40 +687,36 @@ function calcInsert(t) {
   if (document.activeElement !== cx) cx.scrollLeft = cx.scrollWidth;
   calcPreview();
 }
-function calcResultHTML(v, big) {
-  const three = calcFmt(v, 3, true),
-    full = calcFmt(v);
-  return `<div class="cval ${big ? "big" : ""}">= ${full}</div>${three !== full && v !== 0 ? `<div class="c3">3 sig figs: ${three}</div>` : ""}`;
-}
 function calcPreview() {
   const out = document.getElementById("cres");
   if (!out) return;
-  if (CALC.shown !== null) {
-    out.innerHTML = calcResultHTML(CALC.shown, true) + `<div class="cmode">${CALC.deg ? "Degrees" : "Radians"}</div>`;
-    return;
-  }
-  let v = null,
+  const done = CALC.shown !== null;
+  let v = CALC.shown,
     err = "";
-  try {
-    v = calcEval(CALC.expr, CALC.deg);
-  } catch (e) {
-    if (e.calc) err = e.message;
-    else err = "Check the expression.";
-  }
-  out.innerHTML =
-    (v != null
-      ? calcResultHTML(v, false)
-      : err
-        ? `<div class="cerr">${esc(err)}</div>`
-        : `<div class="c3">&nbsp;</div>`) + `<div class="cmode">${CALC.deg ? "Degrees" : "Radians"}</div>`;
+  if (!done)
+    try {
+      v = calcEval(CALC.expr, CALC.deg);
+    } catch (e) {
+      err = e.calc ? e.message : "Check the expression.";
+    }
+  const full = v == null ? "" : calcFmt(v),
+    three = v == null ? "" : calcFmt(v, 3, true);
+  out.className = "cres" + (err ? " cerr" : done ? " big" : "") + (full.length > 17 ? " long" : "");
+  out.textContent = err || (full && !done ? "= " + full : full);
+  document.getElementById("c3").textContent = v && three !== full ? "3 sig figs: " + three : "";
+  document.getElementById("cmode").textContent = CALC.deg ? "DEG" : "RAD";
+  /* earlier results, newest at the bottom; the one on show isn't repeated */
+  document.getElementById("cpast").innerHTML = CALC.hist
+    .slice(done && CALC.hist[0] && CALC.hist[0].x === CALC.expr ? 1 : 0)
+    .map((h) => `<div>${esc(h.x)} = ${calcFmt(h.v)}</div>`)
+    .join("");
 }
 function calcEquals() {
-  const out = document.getElementById("cres");
   let v;
   try {
     v = calcEval(CALC.expr, CALC.deg);
   } catch (e) {
-    out.innerHTML = `<div class="cerr">${esc(e.calc ? e.message : "Check the expression.")}</div><div class="cmode">${CALC.deg ? "Degrees" : "Radians"}</div>`;
+    calcPreview();
     return;
   }
   if (v == null) return;
