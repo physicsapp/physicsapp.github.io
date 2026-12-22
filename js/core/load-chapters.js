@@ -2,77 +2,164 @@
 "use strict";
 
 /* ---------- chapter menu and loading ---------- */
-const CACHE={};
-let SETUP=null;
+const CACHE = {};
+let SETUP = null;
 /* chapters whose book file is on the site: checked once per visit */
-let READY=null,READY_V=null;
-function probeReady(){
-  if(READY)return READY;
-  READY=Promise.all(CHAPTERS.map(([n])=>CACHE[n]?Promise.resolve([n,true]):
-    fetch(bookFile(n),{method:"HEAD",cache:"no-cache"}).then(r=>[n,r.ok]).catch(()=>[n,null])))
-    .then(l=>(READY_V=Object.fromEntries(l)));
+let READY = null,
+  READY_V = null;
+function probeReady() {
+  if (READY) return READY;
+  READY = Promise.all(
+    CHAPTERS.map(([n]) =>
+      CACHE[n]
+        ? Promise.resolve([n, true])
+        : fetch(bookFile(n), { method: "HEAD", cache: "no-cache" })
+            .then((r) => [n, r.ok])
+            .catch(() => [n, null]),
+    ),
+  ).then((l) => (READY_V = Object.fromEntries(l)));
   return READY;
 }
-function loadSetup(){
-  if(SETUP)return SETUP;
-  const soft=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.text():null).catch(()=>null);
-  SETUP=Promise.all([soft("settings.txt"),soft("schedule.txt")]).then(([st,sc])=>{
-    if(st!=null){HAVE_SETTINGS=true;parseSettings(st);}
-    if(sc!=null){HAVE_SCHED=true;parseSchedule(sc);}
-    CFG_BASE={...CFG};if(CH)applyChCfg();});
+function loadSetup() {
+  if (SETUP) return SETUP;
+  const soft = (u) =>
+    fetch(u, { cache: "no-cache" })
+      .then((r) => (r.ok ? r.text() : null))
+      .catch(() => null);
+  SETUP = Promise.all([soft("settings.txt"), soft("schedule.txt")]).then(([st, sc]) => {
+    if (st != null) {
+      HAVE_SETTINGS = true;
+      parseSettings(st);
+    }
+    if (sc != null) {
+      HAVE_SCHED = true;
+      parseSchedule(sc);
+    }
+    CFG_BASE = { ...CFG };
+    if (CH) applyChCfg();
+  });
   return SETUP;
 }
 /* returns "ok", "missing" (no book file yet), or "error" (the site couldn't be reached) */
-async function fetchChapter(n){
-  if(CACHE[n])return "ok";
-  const opt={cache:"no-cache"};let b,nt;
-  try{[b,nt]=await Promise.all([fetch(bookFile(n),opt),fetch(notesFile(n),opt).catch(()=>null)]);}catch(e){return "error";}
-  if(b.status===404)return "missing";
-  if(!b.ok)return "error";
-  let d;try{d=await b.json();}catch(e){CACHE[n]={bad:`${bookFile(n)} has a mistake in it (${e.message}). A single backslash in that file breaks it; every backslash there must be doubled.`};return "ok";}
-  const secs=d.sections.map(x=>x.num);
-  let r={sum:{},items:[],eqs:{},exs:{},errs:[`${notesFile(n)} could not be loaded, so summaries and review items are missing.`]};
-  const txt=nt&&nt.ok?await nt.text().catch(()=>null):null;
-  if(CACHE[n])return "ok";
-  if(txt!==null){const keepSecs=SECS;SECS=secs;try{r=parseNotes(txt);}finally{SECS=keepSecs;}}
-  CACHE[n]={D:d,secs,sum:r.sum,items:r.items,errs:r.errs,eqs:r.eqs||{},exs:r.exs||{}};
-  const meta=store("chapters")||{};meta[n]={secs:secs.length};store("chapters",meta);
+async function fetchChapter(n) {
+  if (CACHE[n]) return "ok";
+  const opt = { cache: "no-cache" };
+  let b, nt;
+  try {
+    [b, nt] = await Promise.all([fetch(bookFile(n), opt), fetch(notesFile(n), opt).catch(() => null)]);
+  } catch (e) {
+    return "error";
+  }
+  if (b.status === 404) return "missing";
+  if (!b.ok) return "error";
+  let d;
+  try {
+    d = await b.json();
+  } catch (e) {
+    CACHE[n] = {
+      bad: `${bookFile(n)} has a mistake in it (${e.message}). A single backslash in that file breaks it; every backslash there must be doubled.`,
+    };
+    return "ok";
+  }
+  const secs = d.sections.map((x) => x.num);
+  let r = {
+    sum: {},
+    items: [],
+    eqs: {},
+    exs: {},
+    errs: [`${notesFile(n)} could not be loaded, so summaries and review items are missing.`],
+  };
+  const txt = nt && nt.ok ? await nt.text().catch(() => null) : null;
+  if (CACHE[n]) return "ok";
+  if (txt !== null) {
+    const keepSecs = SECS;
+    SECS = secs;
+    try {
+      r = parseNotes(txt);
+    } finally {
+      SECS = keepSecs;
+    }
+  }
+  CACHE[n] = { D: d, secs, sum: r.sum, items: r.items, errs: r.errs, eqs: r.eqs || {}, exs: r.exs || {} };
+  const meta = store("chapters") || {};
+  meta[n] = { secs: secs.length };
+  store("chapters", meta);
   return "ok";
 }
-const CHMEM={};
-function useChapter(n){
-  if(CH===n)return;
-  const c=CACHE[n],CH0=CH;
-  CH=n;D=c.D;S=D.sections;SECS=c.secs;SUMMARY=c.sum;ITEMS=c.items;NOTE_ERRS=c.errs;EQS=c.eqs||{};EXS=c.exs||{};
-  if(CH0)CHMEM[CH0]={SESS,GSEL,LP};
-  PKEY="progress-ch"+n;SKEY="session-ch"+n;PROG=loadProg();
-  const kept=CHMEM[n];
-  if(kept){SESS=kept.SESS;GSEL=kept.GSEL;LP=kept.LP;}else{SESS=loadSess();GSEL=-1;LP={k:0,m:null,pick:null,state:"pick",raf:0};}
-  store("last-chapter",n);setBook(bookOf(n));
+const CHMEM = {};
+function useChapter(n) {
+  if (CH === n) return;
+  const c = CACHE[n],
+    CH0 = CH;
+  CH = n;
+  D = c.D;
+  S = D.sections;
+  SECS = c.secs;
+  SUMMARY = c.sum;
+  ITEMS = c.items;
+  NOTE_ERRS = c.errs;
+  EQS = c.eqs || {};
+  EXS = c.exs || {};
+  if (CH0) CHMEM[CH0] = { SESS, GSEL, LP: GAME };
+  PKEY = "progress-ch" + n;
+  SKEY = "session-ch" + n;
+  PROG = loadProg();
+  const kept = CHMEM[n];
+  if (kept) {
+    SESS = kept.SESS;
+    GSEL = kept.GSEL;
+    GAME = kept.LP;
+  } else {
+    SESS = loadSess();
+    GSEL = -1;
+    GAME = { k: 0, m: null, pick: null, state: "pick", raf: 0 };
+  }
+  store("last-chapter", n);
+  setBook(bookOf(n));
   applyChCfg();
   setTabLinks();
 }
-function setTabLinks(){
-  const t={learn:TABM.learn||(CH?H(""):"#chapters"),equations:TABM.equations||"#equations",calc:TABM.calc||"#calc",review:TABM.review||"#review"};
-  document.querySelectorAll(".tabs a").forEach(a=>{if(t[a.dataset.tab])a.setAttribute("href",t[a.dataset.tab]);});
+function setTabLinks() {
+  const t = {
+    learn: TABM.learn || (CH ? H("") : "#chapters"),
+    equations: TABM.equations || "#equations",
+    calc: TABM.calc || "#calc",
+    review: TABM.review || "#review",
+  };
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    if (t[a.dataset.tab]) a.setAttribute("href", t[a.dataset.tab]);
+  });
 }
-function chTitle(n){const c=CHAPTERS.find(x=>x[0]===n);return c?c[1]:"";}
-function chName(n){return (n>P2?"Physics 2 Chapter ":"Chapter ")+cn(n);}
-const bookChs=()=>CHAPTERS.filter(c=>bookOf(c[0])===BOOKSEL);
-function chStart(n){
-  if(!CFG.showDates||n>P2)return "";
-  let best=null;
-  for(const k of Object.keys(SCHED)){if(k!=="ch"+n&&!k.startsWith(n+"."))continue;for(const d of SCHED[k])if(!best||d.mo*40+d.dy<best.mo*40+best.dy)best=d;}
-  return best?`${WD[new Date(CFG.year,best.mo-1,best.dy).getDay()]} ${best.mo}/${best.dy}`:"";
+function chTitle(n) {
+  const c = CHAPTERS.find((x) => x[0] === n);
+  return c ? c[1] : "";
 }
-function chGrowth(n){
-  const p=store("progress-ch"+n),meta=(store("chapters")||{})[n];
-  if(!p||!p.grow)return "";
-  const b=Object.values(p.grow).filter(v=>v>=bloomFor(n)).length;
-  if(meta&&meta.secs)return b===meta.secs?"Every plant in bloom":b?`${b} of ${meta.secs} plants in bloom`:"Garden started";
-  return b?plural(b,"plant")+" in bloom":"Garden started";
+function chName(n) {
+  return (n > P2 ? "Physics 2 Chapter " : "Chapter ") + cn(n);
 }
-function loadFail(what){
-  if(navigator.onLine===false){main.innerHTML=`<p class="note err">You're offline, and this chapter (${esc(what)}) isn't saved on this phone yet. Open it once with a connection and it will work offline after that.</p>`;return;}
-  main.innerHTML=`<p class="note err">The chapter content (${esc(what)}) didn't load. If you opened index.html straight from your computer, open it through a web address instead, such as GitHub Pages. Otherwise check your connection and reload.</p>`;
+const bookChs = () => CHAPTERS.filter((c) => bookOf(c[0]) === BOOKSEL);
+function chStart(n) {
+  if (!CFG.showDates || n > P2) return "";
+  let best = null;
+  for (const k of Object.keys(SCHED)) {
+    if (k !== "ch" + n && !k.startsWith(n + ".")) continue;
+    for (const d of SCHED[k]) if (!best || d.mo * 40 + d.dy < best.mo * 40 + best.dy) best = d;
+  }
+  return best ? `${WD[new Date(CFG.year, best.mo - 1, best.dy).getDay()]} ${best.mo}/${best.dy}` : "";
+}
+function chGrowth(n) {
+  const p = store("progress-ch" + n),
+    meta = (store("chapters") || {})[n];
+  if (!p || !p.grow) return "";
+  const b = Object.values(p.grow).filter((v) => v >= bloomFor(n)).length;
+  if (meta && meta.secs)
+    return b === meta.secs ? "Every plant in bloom" : b ? `${b} of ${meta.secs} plants in bloom` : "Garden started";
+  return b ? plural(b, "plant") + " in bloom" : "Garden started";
+}
+function loadFail(what) {
+  if (navigator.onLine === false) {
+    main.innerHTML = `<p class="note err">You're offline, and this chapter (${esc(what)}) isn't saved on this phone yet. Open it once with a connection and it will work offline after that.</p>`;
+    return;
+  }
+  main.innerHTML = `<p class="note err">The chapter content (${esc(what)}) didn't load. If you opened index.html straight from your computer, open it through a web address instead, such as GitHub Pages. Otherwise check your connection and reload.</p>`;
 }
