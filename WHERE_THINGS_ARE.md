@@ -49,9 +49,12 @@ The "New part" popup is `partPopup` in the same file.
 | What you see | File | Search for |
 |---|---|---|
 | The small drawing at the top of a chapter page | `js/drawings/title-drawings.js` | `Chapter 7` and so on (Chapter 3 is `heroGraph`) |
+| Each kind of flower, open and as a bud | `js/drawings/flowers.js` | its name, like `sunflower` |
+| Which flower a section grows | `js/drawings/plants.js` | `flowerFor` |
 | A plant in a pot, seed to bloom | `js/drawings/plants.js` | `plantSVG` |
 | Growth stage names (Sprout, Leafy, Budding) | `js/drawings/plants.js` | `stageName` |
-| The small plants and grass in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `plotSVG` |
+| The small plants, grass, signs and fence in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `signArt`, `fenceArt` |
+| The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape` |
 | Graphs inside review questions | `js/drawings/question-graphs.js` | `graphSVG` |
 
 ## Pages
@@ -73,7 +76,8 @@ The "New part" popup is `partPopup` in the same file.
 ## Colors and layout
 
 All in `style.css`. The colors are near the top: search for `--paper`. The first place it's set is light mode
-and the next two are dark mode, so change a color in all three. Plant colors are the ones named `petal`, `stem` and `leaf`.
+and the next two are dark mode, so change a color in all three. Colors that start
+with `art` are for the redrawn pictures, so far the plants. The older drawings still use `petal`, `stem` and `leaf`.
 
 ## Behind the scenes
 
