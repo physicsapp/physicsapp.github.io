@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathml2tex import to_tex  # noqa: E402
+from photos import is_credited, may_include  # noqa: E402
 
 C = "{http://cnx.rice.edu/cnxml}"
 M = "{http://www.w3.org/1998/Math/MathML}"
@@ -124,23 +125,21 @@ def render_list(el, ctx):
     return f"<{tg}{typ}>{items}</{tg}>"
 
 
-def credit_free(caption):
-    return "credit" not in caption.lower()
-
-
 def render_figure(el, ctx):
     img = el.find(f".//{C}image")
     media = el.find(f".//{C}media")
     cap_el = el.find(f"{C}caption")
     cap = inline(cap_el, ctx) if cap_el is not None else ""
     cap_plain = "".join(cap_el.itertext()) if cap_el is not None else ""
-    if img is None or not credit_free(cap_plain):
-        # third party photo: leave it out, its license differs from the book's
+    if img is None:
         return ""
     src = os.path.basename(img.get("src", ""))
+    if not may_include(cap_plain, src):
+        return ""
     ctx.figs_used.append(src)
-    alt = esc(media.get("alt", "")) if media is not None else ""
-    return (f"<figure><img src='img/{src}' alt=\"{alt}\" loading='lazy'>"
+    alt = html.escape(media.get("alt", "")) if media is not None else ""
+    cls = " class='photo'" if is_credited(cap_plain) else ""
+    return (f"<figure{cls}><img src='img/{src}' alt=\"{alt}\" loading='lazy'>"
             + (f"<figcaption>{cap}</figcaption>" if cap else "") + "</figure>")
 
 

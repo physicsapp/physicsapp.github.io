@@ -186,8 +186,11 @@ starts online it also saves every chapter's book and notes files and their figur
 their Home Screen (Share, then Add to Home Screen on iPhone; Install app in Chrome on Android).
 
 The book reader (`#read`) has the full text of University Physics Volume 1. A chapter is saved on the phone when
-it's opened, and the reader's contents page has a button to save the whole book (about 16 MB). To rebuild it:
+it's opened, and the reader's contents page has a button to save the whole book (about 18 MB). To rebuild it:
 
 ```
 python3 -I tools/fulltext.py <path to osbooks-university-physics-bundle> read
 ```
+
+Credited photos are included with their credit lines. `tools/photos.py` decides which ones stay out because they may
+not be openly licensed; the app has to stay noncommercial for the rest to be allowed.
