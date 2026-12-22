@@ -98,7 +98,7 @@ def conv(el):
                 return r"\mathbf{" + s + "}"
             if el.get("mathvariant") == "normal":
                 return r"\mathrm{" + s + "}"
-            return s
+            return _esc_text(s)  # a bare % would hide the rest of the line
         if all(c in GREEK for c in s):
             return _sym(s)
         return r"\mathrm{" + _esc_text(s) + "}"
@@ -121,6 +121,8 @@ def conv(el):
             return {"<": r"\lt ", ">": r"\gt "}.get(s, s)
         if s in FUNCS:
             return "\\" + s + " "
+        if " " in s and any(c.isalpha() for c in s):  # words, like "below the horizon."
+            return r"\text{ " + _esc_text(s) + "}"
         return _sym(s)
     if t == "mtext":
         s = _text(el)

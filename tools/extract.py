@@ -154,6 +154,16 @@ def render_media(el, ctx):
     return f"<figure><img src='img/{src}' alt=\"{alt}\" loading='lazy'></figure>"
 
 
+def render_table(el, ctx):
+    rows = []
+    for part, cell in (("thead", "th"), ("tbody", "td")):
+        for p in el.iter(f"{C}{part}"):
+            for row in p.findall(f"{C}row"):
+                rows.append("<tr>" + "".join(f"<{cell}>{inline(e, ctx)}</{cell}>"
+                                             for e in row.findall(f"{C}entry")) + "</tr>")
+    return "<div class='tablewrap'><table>" + "".join(rows) + "</table></div>"
+
+
 def block(el, ctx):
     t = tag(el)
     if t == "media":
@@ -169,7 +179,7 @@ def block(el, ctx):
     if t == "note":
         return "".join(block(c, ctx) for c in el)
     if t == "table":
-        return ""
+        return render_table(el, ctx)
     return inline(el, ctx)
 
 

@@ -11,7 +11,7 @@
   {
    "name": "Percent uncertainty",
    "sec": "1.6",
-   "tex": "\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100%"
+   "tex": "\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100\\%"
   }
  ],
  "sections": [
@@ -277,7 +277,7 @@
     "Determine the uncertainty of the result of a computation involving quantities with given uncertainties."
    ],
    "callouts": [
-    "\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100%"
+    "\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100\\%"
    ],
    "examples": [
     {
@@ -289,11 +289,11 @@
       },
       {
        "label": "Strategy",
-       "html": "<p>First, observe that the average value of the bag’s weight, <i>A</i>, is 5.1 lb. The uncertainty in this value, \\(\\delta A,\\) is 0.3 lb. We can use the following equation to determine the percent uncertainty of the weight:</p><div class='eq'>\\[\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100%.\\]</div>"
+       "html": "<p>First, observe that the average value of the bag’s weight, <i>A</i>, is 5.1 lb. The uncertainty in this value, \\(\\delta A,\\) is 0.3 lb. We can use the following equation to determine the percent uncertainty of the weight:</p><div class='eq'>\\[\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100\\%.\\]</div>"
       },
       {
        "label": "Solution",
-       "html": "<p>Substitute the values into the equation:</p><div class='eq'>\\[\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100%=\\frac{0.3\\, \\text{lb}}{5.1\\, \\text{lb}}\\, \\times \\, 100%=5.9%\\approx 6%.\\]</div>"
+       "html": "<p>Substitute the values into the equation:</p><div class='eq'>\\[\\text{Percent uncertainty}=\\frac{\\delta A}{A}\\, \\times \\, 100\\%=\\frac{0.3\\, \\text{lb}}{5.1\\, \\text{lb}}\\, \\times \\, 100\\%=5.9\\%\\approx 6\\%.\\]</div>"
       },
       {
        "label": "Significance",
