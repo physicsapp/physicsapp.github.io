@@ -408,7 +408,8 @@ function miniFlower(m, x, y, r, F) {
   return (
     (M.back ? m.blob(ringOf(r * 1.08, 0.5), M.back) : "") +
     m.blob(ringOf(r, 0), F.color) +
-    m.ball(x, y, r * (M.eyeSize || 0.32), M.eye || "center")
+    m.ball(x, y, r * (M.eyeSize || 0.32), M.eye || "center") +
+    (M.pupil ? m.speck(x, y, r * 0.2, M.pupil) : "")
   );
 }
 function miniPlant(x, y, f, i, s, F) {
