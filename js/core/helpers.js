@@ -1,6 +1,16 @@
 /* Small tools used everywhere: math typesetting (MathJax), rounding, saving to the phone. */
 "use strict";
 
+/* Book diagrams are drawn up to 1.5 times their own size, so small ones are easy to read but not blurry. A diagram that would get
+   taller than 600 px is enlarged less, or not at all. Photos keep their own size, and nothing is wider than the page (style.css). */
+function sizeDiagram(img) {
+  const w = img.naturalWidth,
+    h = img.naturalHeight;
+  if (!w || !h || !img.closest("figure") || img.closest(".photo")) return;
+  img.style.width = Math.round(w * Math.min(1.5, Math.max(1, 600 / h))) + "px";
+}
+document.addEventListener("load", (e) => e.target instanceof HTMLImageElement && sizeDiagram(e.target), true);
+
 function typeset(el) {
   const go = () => {
     try {
