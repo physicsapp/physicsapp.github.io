@@ -51,6 +51,6 @@ function renderSection(i) {
     ${i > 0 ? `<a href="${H(S[i - 1].num)}"><span>${S[i - 1].num}</span>${esc(S[i - 1].title)}</a>` : `<a href="${H("")}"><span>Chapter ${cn(CH)}</span>All sections</a>`}
     ${i < S.length - 1 ? `<a class="next" href="${H(S[i + 1].num)}"><span>${S[i + 1].num}</span>${esc(S[i + 1].title)}</a>` : `<a class="next" href="${H("review")}"><span>Next</span>Your garden</a>`}
   </nav>
-  ${attrib()}`;
+  ${bookLine(bookOf(CH))}`;
   document.getElementById("goReview").onclick = () => startSession(s.num, false);
 }

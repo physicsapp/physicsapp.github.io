@@ -10,7 +10,7 @@ let READY = null,
 function probeReady() {
   if (READY) return READY;
   READY = Promise.all(
-    CHAPTERS.map(([n]) =>
+    shownChs().map(([n]) =>
       CACHE[n]
         ? Promise.resolve([n, true])
         : fetch(bookFile(n), { method: "HEAD", cache: "no-cache" })
@@ -34,6 +34,12 @@ function loadSetup() {
     if (sc != null) {
       HAVE_SCHED = true;
       parseSchedule(sc);
+    }
+    if (!P2ON) {
+      /* a phone that last had Physics 2 open goes to Physics 1, and its tabs forget the Physics 2 pages (progress stays saved) */
+      if (BOOKSEL !== 1) setBook(1);
+      for (const t of Object.keys(TABM)) if (+(String(TABM[t]).match(/^#ch(\d+)/) || [])[1] > P2) delete TABM[t];
+      setTabLinks();
     }
     CFG_BASE = { ...CFG };
     if (CH) applyChCfg();

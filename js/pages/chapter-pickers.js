@@ -58,5 +58,3 @@ function pickRow(n, href, meta, cur) {
     <span class="t">${esc(chTitle(n))}${meta ? `<span class="meta" style="display:block">${meta}</span>` : ""}</span>
     <span class="chev" aria-hidden="true">›</span></a>`;
 }
-const PICK_ATTRIB_ = () =>
-  `<p class="attrib">Adapted from <a href="${volUrl(BOOKSEL)}" target="_blank" rel="noopener">University Physics Volume ${BOOKSEL}</a> by OpenStax, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY NC SA 4.0</a>. Access for free at openstax.org. <a href="#about">About this app</a></p>`;

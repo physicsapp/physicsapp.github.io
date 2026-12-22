@@ -163,7 +163,7 @@ figcaption{font-size:.85rem;color:var(--muted)}
 .pager a span{display:block;font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
 .pager a.next{text-align:right}
 
-.attrib{font-size:.8rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
+.attrib{font-size:.72rem;line-height:1.4;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;overflow-wrap:anywhere}.attrib a{color:inherit}
 
 /* segmented + chips */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--eq-bg);border-radius:12px;padding:4px;gap:4px}

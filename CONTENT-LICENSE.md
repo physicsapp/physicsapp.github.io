@@ -8,7 +8,7 @@ Senior contributing authors: Samuel J. Ling, Jeff Sanny, and William Moebs
 Publisher: OpenStax, Rice University
 Book page: https://openstax.org/details/books/university-physics-volume-1
 Source files: https://github.com/openstax/osbooks-university-physics-bundle
-Access for free at openstax.org.
+Access for free at https://openstax.org/books/university-physics-volume-1/pages/1-introduction
 
 It is licensed under the Creative Commons Attribution NonCommercial ShareAlike 4.0
 International License: https://creativecommons.org/licenses/by-nc-sa/4.0/

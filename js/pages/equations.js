@@ -57,7 +57,7 @@ function renderEquations() {
     .join("")}
   </div>
   <p class="muted small" id="eqnone" hidden>No equation matches that search.</p>
-  ${attrib()}`;
+  ${bookLine(bookOf(CH))}`;
   const q = document.getElementById("eqq");
   q.addEventListener("input", () => {
     const v = q.value.trim().toLowerCase();
@@ -103,7 +103,7 @@ async function renderEqPicker(my) {
       .map((n) => pickRow(n, `#ch${n}/equations`, B[n] ? plural(B[n].length, "key equation") : "", false))
       .join("")}
   </nav>
-  ${PICK_ATTRIB_()}`;
+  ${bookLine(BOOKSEL)}`;
   const q = document.getElementById("eqall"),
     hits = document.getElementById("eqhits"),
     chs = document.getElementById("eqchs");
