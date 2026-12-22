@@ -77,7 +77,8 @@ function probePhysics(v0, h0, r) {
   const at = (t) => {
     if (t < t0) return { y: top - v0 * t, v: -v0, burn: false };
     const u = Math.min(t - t0, tImp);
-    if (u < ts) return { y: Math.max(0, h0 - v0 * u + 0.5 * a * u * u), v: -v0 + a * u, burn: true };
+    if (u < ts || kind === "crash") /* a crash keeps its speed to the ground */
+      return { y: Math.max(0, h0 - v0 * u + 0.5 * a * u * u), v: -v0 + a * u, burn: true };
     const w = u - ts;
     return { y: Math.max(0, hs - 0.5 * MARS_G * w * w), v: -MARS_G * w, burn: false };
   };

@@ -483,7 +483,7 @@ function carAnimation(t, F, m) {
     const sc = Math.min(640, (H - 110) / 0.27),
       Lp = m.L * sc,
       s = 22,
-      py = 64,
+      py = 78,
       xa = W * 0.3,
       xb = W * 0.72;
     /* windshield frame and mirror */
@@ -559,12 +559,12 @@ function carAnimation(t, F, m) {
   ctx.stroke();
   ctx.fillStyle = col("--muted");
   ctx.textAlign = "right";
-  ctx.fillText(`${Math.round(Amax * 100)} cm`, gx0 - 3, gt + 4);
+  ctx.fillText(`${Math.round(Amax * 100)}`, gx0 - 3, gt + 4);
   ctx.fillText("0", gx0 - 3, gb);
   ctx.textAlign = "right";
   ctx.fillText("speed", gx1, gb + 11);
   ctx.textAlign = "left";
-  ctx.fillText("bounce", gx0 + 6, gt + 4);
+  ctx.fillText("bounce (cm)", gx0 + 6, gt + 4);
   const curve = (z, cl, dash) => {
     ctx.strokeStyle = col(cl);
     ctx.lineWidth = 1.8;
@@ -606,7 +606,7 @@ function carAnimation(t, F, m) {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.textAlign = xg > W * 0.6 ? "right" : "left";
-      ctx.fillText(c.t, xg + (xg > W * 0.6 ? -4 : 4), gt + 34);
+      clearLabel(ctx, col, c.t, xg + (xg > W * 0.6 ? -4 : 4), gb - 34);
     }
   }
   const gy = H - 36,

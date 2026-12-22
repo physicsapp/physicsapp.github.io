@@ -99,6 +99,19 @@ function startCanvas() {
     col = (n) => cs.getPropertyValue(n).trim() || "#888";
   return { ctx, W, H, col };
 }
+/* a label with a soft edge in the background color, so it stays readable where it crosses a line or a path */
+function clearLabel(ctx, col, text, x, y) {
+  const color = ctx.fillStyle;
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = col("--card");
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 function dedupe(cs) {
   const seen = new Set();

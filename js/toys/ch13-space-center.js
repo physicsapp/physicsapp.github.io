@@ -1053,7 +1053,7 @@ function spaceAnimation(t, F, m) {
     ctx.fillStyle = col("--good");
     ctx.textAlign = "left";
     const [lx, ly] = P(m.r0, -Math.PI / 4);
-    ctx.fillText("stationary orbit", Math.min(lx + 4, W - 120), ly + 12);
+    clearLabel(ctx, col, "stationary orbit", Math.min(lx + 4, W - 120), ly + 12);
   }
   ctx.fillStyle = col("--muted");
   ctx.textAlign = "center";
