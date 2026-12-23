@@ -92,13 +92,13 @@ async function fetchChapter(n) {
   return "ok";
 }
 /* While something loads, the page already on screen stays up, so a quick load doesn't flash. The message shows right away only
-   when the screen is still empty (the app just opened), and after half a second on a slow connection. Returns a function to
-   call once the load is over. */
-function sayLoading(text, my) {
+   when the screen is still empty (the app just opened), or after "empty" milliseconds, and after half a second on a slow
+   connection. Returns a function to call once the load is over. */
+function sayLoading(text, my, empty = 0) {
   const show = () => {
     if (my === ROUTE_N) main.innerHTML = `<p class="muted">${text}</p>`;
   };
-  const wait = main.firstChild ? setTimeout(show, 500) : show();
+  const wait = main.firstChild ? setTimeout(show, 500) : empty ? setTimeout(show, empty) : show();
   return () => clearTimeout(wait);
 }
 const CHMEM = {};

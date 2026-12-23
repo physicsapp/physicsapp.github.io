@@ -93,6 +93,7 @@ with `art` are for the redrawn pictures, so far the plants. The older drawings s
 | Reads `settings.txt` and `schedule.txt` | `js/core/settings-and-dates.js` |
 | How plants grow and which question comes next | `js/core/progress.js` |
 | Backup codes | `js/core/backup-codes.js` |
+| What loads first when the app opens | `index.html` (search `APP_FILES` and `CODE`) |
 | Loads a chapter's files | `js/core/load-chapters.js` |
 | The "new version is ready" bar | `js/core/updates.js` |
 | Offline saving | `js/core/offline.js` and `sw.js` |

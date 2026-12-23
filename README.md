@@ -82,7 +82,8 @@ skips that block and lists the problem with its line number on the **About** pag
 
 1. Find the file in [WHERE_THINGS_ARE.md](WHERE_THINGS_ARE.md) and change it.
 2. In `index.html`, change `APP_VERSION` to any new text, like today's date. Phones then show "A new version of the app is ready."
-3. If you add a new file in `js/`, also add its name to the `APP_FILES` list in `index.html`.
+3. If you add a new file in `js/`, also add its name to the `APP_FILES` list in `index.html`. A new page goes in
+   part 2 of the list and a new toy in part 3. Part 1 is what the first visit waits for, so keep it short.
 
 Notes, settings and schedule edits don't need this. They show up without a new version.
 
