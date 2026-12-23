@@ -8,20 +8,18 @@ function secTitle(sec) {
 function startCard() {
   const nx = nextSec(),
     allBloom = SECS.every((s) => secFrac(s) >= BLOOM);
-  const practice = `<button class="btn quiet" id="practice">Practice anyway (doesn't grow plants)</button>`;
   const P = pausedSess();
   if (P && !P.endless)
     return `<button class="btn big" id="resume">${resumeLabel(P)} · question ${P.i + 1} of ${P.queue.length}</button>
     <p class="small muted">You stopped partway through, and your spot is saved. Tapping a different plant starts that section instead.</p>`;
+  if (allBloom) return ""; /* endless review and tapping a plant cover practice */
   if (dayCapped())
     return `<h2>That's today's ${CFG.perDay === 1 ? "review" : plural(CFG.perDay, "review")}</h2>
-    <p class="muted small">Come back tomorrow to keep growing. Practice is always open.</p>${practice}`;
+    <p class="muted small">Come back tomorrow to keep growing, or tap a plant to practice it.</p>`;
   if (nx)
     return `<button class="btn big" id="go">Grow ${nx.sec} · ${plural(nx.n, "question")}</button>
     <p class="small muted">${esc(secTitle(nx.sec))}: ${secCount(nx.sec)} of ${CFG.toBloom} right answers so far. About ${Math.max(1, Math.round(nx.n * 0.4))} minutes.</p>`;
-  if (allBloom)
-    return `<h2>Every plant is in bloom</h2><p class="muted small">Practice any time to keep it fresh.</p>${practice}`;
-  return `<h2>All caught up for today</h2><p class="muted small">You've answered every question that can still grow a plant today. Come back tomorrow, or tap a plant to practice it.</p>${practice}`;
+  return `<h2>All caught up for today</h2><p class="muted small">You've answered every question that can still grow a plant today. Come back tomorrow, or tap a plant to practice it.</p>`;
 }
 function howGrow() {
   const per = CFG.perReview,
@@ -42,6 +40,7 @@ function renderGarden() {
     nHave = have.filter(Boolean).length,
     T = toy(),
     nAll = have.length;
+  const start = startCard();
   const cols = nAll <= 3 ? nAll : nAll === 4 ? 2 : 3;
   main.innerHTML = `
   ${chSwitch("review")}
@@ -55,7 +54,7 @@ function renderGarden() {
     }).join("")}
   </section>
   ${GSEL >= 0 ? potDetail(GSEL) : ""}
-  <section class="card stack startcard">${startCard()}</section>
+  ${start ? `<section class="card stack startcard">${start}</section>` : ""}
   ${endlessCard()}
   ${
     T
@@ -96,8 +95,6 @@ function renderGarden() {
   if (go) go.onclick = () => startSession(nx.sec, false);
   const rs = document.getElementById("resume");
   if (rs) rs.onclick = resumeSess;
-  const pr = document.getElementById("practice");
-  if (pr) pr.onclick = () => startSession(null, true);
   const en = document.getElementById("endless");
   if (en) en.onclick = startEndless;
   const pv = document.getElementById("pvoff");
