@@ -5,7 +5,8 @@
    sw.js (the service worker) keeps a copy of every file the app opens. In the background, a few seconds after the app
    starts with a connection, warmOffline also saves every chapter's book and notes files and their figures, plus
    settings.txt and schedule.txt, so every chapter works offline even before it's opened. It runs at most every 12 hours
-   (fb:warm), and again whenever APP_VERSION changes. The book reader's text (read/) is saved only when opened or saved;
+   (fb:warm), and again whenever APP_VERSION changes. It asks with ?check=saved, which sw.js leaves alone, so it always gets
+   the site's copy, however slow the connection is. The book reader's text (read/) is saved only when opened or saved;
    for chapters that are, refreshBook gets their text again if it changed on the site, and any photos added since. */
 async function warmOffline() {
   if (!window.caches || !window.isSecureContext || navigator.onLine === false) return;
@@ -15,7 +16,7 @@ async function warmOffline() {
     const c = await caches.open(OFF);
     const keep = async (u, fresh) => {
       if (!fresh && (await c.match(u))) return null;
-      const r = await fetch(u, { cache: "no-cache" });
+      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "check=saved", { cache: "no-cache" });
       if (r.ok) {
         await c.put(u, r.clone());
         return r;
@@ -25,6 +26,8 @@ async function warmOffline() {
     /* the app's own files (index.html, style.css, js/) are saved by sw.js, always as one matching set */
     if (navigator.serviceWorker && navigator.serviceWorker.controller)
       await fetch("./", { cache: "no-cache" }).catch(() => {});
+    /* and checked here against the site, but only while the site has this same version, so two versions never mix */
+    if ((await latestVersion()) === APP_VERSION) for (const f of APP_FILES) await keep(appFile(f), true).catch(() => {});
     for (const u of ["settings.txt", "schedule.txt", "manifest.webmanifest", "read/contents.json"])
       await keep(u, true).catch(() => {});
     await loadSetup(); /* so a hidden Physics 2 isn't downloaded */

@@ -263,8 +263,16 @@ function boot() {
   setTabLinks();
   wireTabs();
   route();
-  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
-  setTimeout(warmOffline, 4000);
+  /* saving for offline use waits until everything on this page is in (20 seconds at most), so it doesn't slow the page down */
+  const loaded = new Promise((ok) => {
+    if (document.readyState === "complete") ok();
+    window.addEventListener("load", ok);
+    setTimeout(ok, 20000);
+  });
+  loaded.then(() => {
+    if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+    setTimeout(warmOffline, 4000);
+  });
   window.__fb = {
     calcEval,
     calcFmt,

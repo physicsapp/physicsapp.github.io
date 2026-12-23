@@ -4,13 +4,20 @@
      their version (APP_VERSION); a new index.html is only kept once every file it lists has been saved too, so the app
      never opens offline with half of an update.
    - Pages and text files (index.html, settings.txt, schedule.txt, book, notes): the site first, so edits show up
-     right away; the saved copy only when there's no connection (or the site takes over 4 seconds to answer).
+     right away; the saved copy when there's no connection or the site takes longer than WAIT to answer. After one slow
+     answer, the next files don't wait at all for a little while (SLOW_FOR). The site's copy is still saved when it arrives,
+     so an edit missed on a slow connection shows up the next time the page is opened.
    - Pictures and the book reader (img/, read/): the saved copy first, then a quiet refresh from the site.
-   - MathJax, fonts and icons never change at the same address, so the saved copy is always used.
+   - MathJax, fonts, icons and the app's own files (their address has ?v=version) never change at the same address, so the
+     saved copy is always used. js/core/offline.js checks the app's own files against the site now and then, just in case.
    The app (js/core/offline.js) also saves every chapter and its figures in the background, and the book reader's
    "Save" buttons save whole chapters of the book. Nothing here sends anything anywhere.
    If you change this file, change SW_VERSION too so phones pick up the new copy. */
-const SW_VERSION = "12/21e";
+const SW_VERSION = "12/23f";
+const WAIT = 500;           // milliseconds to wait for the site when there is a saved copy
+const WAIT_UPDATE = 4000;   // the same, right after the student taps Update
+const SLOW_FOR = 15000;     // after a slow answer, how long to go straight to the saved copies
+let slowUntil = 0;
 const CACHE = "freebody";
 const CORE = [
   "manifest.webmanifest", "vendor/mathjax/tex-svg.js",
@@ -39,14 +46,15 @@ function appFiles(html) {
 /* save an index.html together with all its files; if any file can't be reached, the older saved set stays as it is */
 async function saveApp(r) {
   const c = await caches.open(CACHE), html = await r.clone().text(), files = appFiles(html);
+  const old = await c.match(keyOf("index.html")), oldHtml = old ? await old.text() : "";
+  if (oldHtml === html) return;                         // nothing new, and its files were saved together with it
   await Promise.all(files.map(async f => {
     if (await c.match(f)) return;
     const x = await fetch(f);
     if (!x.ok) throw new Error(f);
     await c.put(f, x);
   }));
-  const old = await c.match(keyOf("index.html"));
-  const before = old ? appFiles(await old.text()) : [];
+  const before = appFiles(oldHtml);
   await c.put(keyOf("index.html"), r.clone());
   await c.put(keyOf("./"), r.clone());
   /* tidy up: keep this version and the one before it (a page may still be open on it) */
@@ -58,7 +66,7 @@ async function saveApp(r) {
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u =>
-    fetch(u, { cache: "reload" }).then(r => { if (r.ok) return c.put(keyOf(u), r); }).catch(() => {})
+    fetch(u, { cache: "no-cache" }).then(r => { if (r.ok) return c.put(keyOf(u), r); }).catch(() => {})
   ).concat(fetch("./", { cache: "reload" }).then(r => { if (r.ok) return saveApp(r); }).catch(() => {}))
   )).then(() => self.skipWaiting()));
 });
@@ -81,12 +89,20 @@ async function keep(req, r) {
 }
 function siteFirst(e) {
   const req = e.request;
-  const net = fetch(req);
+  const update = req.mode === "navigate" ? new URL(req.url).searchParams.has("v") : req.cache === "reload"; // see js/core/updates.js
+  const net = fetch(req), start = Date.now();
+  let answered = false;
+  net.then(() => { answered = true; }, () => { answered = true; });
   e.waitUntil(net.then(r => keep(req, r.clone())).catch(() => {}));
   return saved(req).then(have => {
     if (!have) return net;
-    const slow = new Promise(res => setTimeout(() => res(have), 4000));
-    return Promise.race([net.catch(() => have), slow]);
+    if (req.mode !== "navigate" && !update && !answered && Date.now() < slowUntil) return have;   // opening the app always asks the site
+    const slow = new Promise(res => setTimeout(() => {
+      if (!answered) slowUntil = Date.now() + SLOW_FOR;
+      res(have);
+    }, update ? WAIT_UPDATE : WAIT));
+    const quick = net.then(r => { if (Date.now() - start < WAIT) slowUntil = 0; return r; }, () => have);
+    return Promise.race([quick, slow]);
   });
 }
 function savedFirst(e, refresh) {
@@ -105,13 +121,13 @@ self.addEventListener("fetch", e => {
   if (url.origin !== self.location.origin) return;
   if (url.searchParams.has("check")) return;            // the app's "is there a new version?" check must reach the site
   if (url.pathname.endsWith("/sw.js")) return;
-  if (req.method === "HEAD") {                          // "is this chapter on the site?" works offline for saved chapters
-    e.respondWith(fetch(req).catch(() => saved(req).then(h => h ? new Response(null, { status: 200 }) : Response.error())));
+  if (req.method === "HEAD") {                          // "is this chapter on the site?" is yes at once for saved chapters
+    e.respondWith(saved(req).then(h => h ? new Response(null, { status: 200 }) : fetch(req)));
     return;
   }
   if (req.method !== "GET") return;
   const p = url.pathname;
-  if (/\/(vendor|fonts|icons)\//.test(p)) e.respondWith(savedFirst(e, false));
+  if (/\/(vendor|fonts|icons)\//.test(p) || (isAppFile(p) && url.searchParams.has("v"))) e.respondWith(savedFirst(e, false));
   else if (isAppFile(p) || /\/(img|read)\//.test(p) || /\.(jpe?g|png|webp|gif|svg)$/i.test(p)) e.respondWith(savedFirst(e, true));
   else e.respondWith(siteFirst(e));
 });
