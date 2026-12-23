@@ -2,24 +2,7 @@
 "use strict";
 
 /* ---------- the whole garden: every chapter's plants in one field (Review picker) ---------- */
-let BIGCOLS = +store("bigcols") === 3 ? 3 : 5,
-  FSEL = 0;
-function pickCard(r) {
-  const n = FSEL;
-  if (!n) return `<p class="muted" style="margin:0">Tap a plot to pick a chapter.</p>`;
-  const ok = r[n] !== false,
-    st = chStart(n);
-  const meta = [ok ? chGrowth(n) || "Not started yet" : "Coming soon", st ? `In class from ${st}` : ""]
-    .filter(Boolean)
-    .join(" · ");
-  return `<div class="eyebrow">Chapter ${cn(n)}</div><h2>${esc(chTitle(n))}</h2>
-    <p class="small muted" style="margin:0">${meta}</p>
-    ${
-      ok
-        ? `<a class="btn" id="fieldgo" href="#ch${n}/review" style="width:max-content">Open this garden</a>`
-        : `<a class="btn quiet" id="fieldgo" href="#ch${n}" style="width:max-content">See the chapter page</a>`
-    }`;
-}
+let BIGCOLS = +store("bigcols") === 3 ? 3 : 5;
 function chFracs(n) {
   const meta = (store("chapters") || {})[n],
     c = CACHE[n];
@@ -37,13 +20,13 @@ function fieldHTML(r) {
     const ok = r[n] !== false,
       fr = ok ? chFracs(n) : null;
     if (!ok)
-      return `<button type="button" class="plot soon" data-n="${n}" aria-pressed="${FSEL === n}" aria-label="Chapter ${cn(n)}, ${esc(t)}, coming soon">${plotSVG(n, null, `Chapter ${cn(n)} plot, empty`)}<span class="plotlbl">soon</span></button>`;
+      return `<a class="plot soon" href="#ch${n}" aria-label="Chapter ${cn(n)}, ${esc(t)}, coming soon">${plotSVG(n, null, `Chapter ${cn(n)} plot, empty`)}<span class="plotlbl">soon</span></a>`;
     const k = fr ? fr.length : 0,
       b = fr ? fr.filter((f) => f >= BLOOM).length : 0;
     tot += k;
     bl += b;
     const txt = fr ? (BIGCOLS === 3 ? `${b} of ${k}` : `${b}/${k}`) : "";
-    return `<button type="button" class="plot" data-n="${n}" aria-pressed="${FSEL === n}" aria-label="Chapter ${cn(n)}, ${esc(t)}${fr ? `, ${b} of ${k} plants in bloom` : ""}">${plotSVG(n, fr || [], `Chapter ${cn(n)} plot`)}<span class="plotlbl">${txt || "&nbsp;"}</span></button>`;
+    return `<a class="plot" href="#ch${n}/review" aria-label="Chapter ${cn(n)}, ${esc(t)}${fr ? `, ${b} of ${k} plants in bloom` : ""}">${plotSVG(n, fr || [], `Chapter ${cn(n)} plot`)}<span class="plotlbl">${txt || "&nbsp;"}</span></a>`;
   });
   return { cells: cells.join(""), tot, bl };
 }
@@ -53,7 +36,6 @@ function fieldSection(r) {
     <div class="fieldhead"><div><h2>The whole garden</h2><p class="small muted" id="fieldsum">${f.tot ? `${f.bl} of ${plural(f.tot, "flower")} in bloom` : ""}</p></div>
       <div class="seg" role="group" aria-label="Garden layout"><button type="button" data-cols="5" aria-pressed="${BIGCOLS === 5}">5 across</button><button type="button" data-cols="3" aria-pressed="${BIGCOLS === 3}">3 across</button></div></div>
     <div class="paper field" id="fieldgrid" style="grid-template-columns:repeat(${BIGCOLS},minmax(0,1fr))">${f.cells}</div>
-    <section class="card stack" id="fieldpick" aria-live="polite">${pickCard(r)}</section>
   </section>`;
 }
 /* scroll so all of el (with its button) sits above the fixed tab bar; scrollIntoView "nearest" left it under the bar on phones */
@@ -77,32 +59,7 @@ function wireField(r, my) {
     g.innerHTML = f.cells;
     const s = document.getElementById("fieldsum");
     if (s) s.textContent = f.tot ? `${f.bl} of ${plural(f.tot, "flower")} in bloom` : "";
-    wirePlots();
   };
-  const wireGo = () => {
-    const go = document.getElementById("fieldgo");
-    if (go)
-      go.addEventListener("click", () => {
-        FSEL = 0;
-      });
-  };
-  const wirePlots = () =>
-    main.querySelectorAll(".plot").forEach(
-      (b) =>
-        (b.onclick = () => {
-          const n = +b.dataset.n;
-          FSEL = FSEL === n ? 0 : n;
-          main.querySelectorAll(".plot").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.n === FSEL));
-          const c = document.getElementById("fieldpick");
-          if (c) {
-            c.innerHTML = pickCard(r);
-            wireGo();
-            if (FSEL) requestAnimationFrame(() => showAbove(c));
-          }
-        }),
-    );
-  wirePlots();
-  wireGo();
   main.querySelectorAll("[data-cols]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -140,11 +97,10 @@ async function renderReviewPicker(my) {
   crumb.textContent = "Review";
   const l = pickOrder(r),
     last = +store("last-chapter");
-  if (FSEL && bookOf(FSEL) !== BOOKSEL) FSEL = 0;
   main.innerHTML = `
   ${bookSwitch("review")}
   <header class="stack"><div class="eyebrow">Review${BOOKSEL === 2 ? " · Physics 2" : ""}</div><h1>Pick a garden</h1>
-    <p class="muted">Each chapter has its own garden. Quick reviews of a chapter grow its plants. Tap a plot, then open its garden.</p></header>
+    <p class="muted">Each chapter has its own garden. Quick reviews of a chapter grow its plants. Tap a garden to open it.</p></header>
   ${l.length ? fieldSection(r) : `<p class="note">No chapters could be found. Check your connection and reload.</p>`}
   <a class="btn quiet" href="#chapters" style="width:max-content">All chapters</a>`;
   wireField(r, my);
