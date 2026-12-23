@@ -33,7 +33,7 @@ Each chapter has one file with everything about its toy.
 | 9 | Pool table | `js/toys/ch09-pool-table.js` | `poolToy` | `poolAnimation` | `poolQuestions` |
 | 10 | Ferris wheel | `js/toys/ch10-ferris-wheel.js` | `ferrisToy` | `ferrisAnimation` | `ferrisQuestions` |
 | 11 | Merry go round | `js/toys/ch11-merry-go-round.js` | `merryToy` | `merryAnimation` | `merryQuestions` |
-| 12 | none yet | | | | |
+| 12 | Book stack | `js/toys/ch12-books.js` | `booksToy` | `booksAnimation` | `booksQuestions` |
 | 13 | Space center | `js/toys/ch13-space-center.js` | `spaceToy` | `spaceAnimation` | `spaceQuestions` |
 | 14 | Backyard | `js/toys/ch14-backyard.js` | `backyardToy` | `backyardAnimation` | `backyardQuestions` |
 | 15 | Car | `js/toys/ch15-car.js` | `carToy` | `carAnimation` | `carQuestions` |
@@ -41,6 +41,9 @@ Each chapter has one file with everything about its toy.
 Inside each file the names follow the same pattern. For the Ferris wheel: `ferrisToy` is the drawing, `ferrisQuestions`
 the questions and feedback, `ferrisPhysics` the simulation, `ferrisTolerance` how close counts as right, and
 `ferrisAnimation` what plays on screen.
+
+Chapter 12 also has free stacking, which opens after its three questions: `booksFree`. The list of books, with their sizes and
+masses, is `BOOKS_SHELF`.
 
 The page around every minigame (question, choices, launch button) is `renderGame` in `js/toys/shared.js`.
 The "New part" popup is `partPopup` in the same file.
