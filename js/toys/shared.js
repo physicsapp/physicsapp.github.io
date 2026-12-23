@@ -140,7 +140,9 @@ function dedupe(cs) {
 }
 let GAME = { k: 0, m: null, pick: null, state: "pick", raf: 0 };
 /* Every toy's minigame works the same way: pick a mission, pick a prediction or a command, run it, see the result.
-   Each toy gives a game object: title, names, make(k), sim(m) returning {tEnd,...}, draw(t,F,m), outcome(F,m), and button words. */
+   Each toy gives a game object: title, names, make(k), sim(m) returning {tEnd,...}, draw(t,F,m), outcome(F,m), and button words.
+   Two extras: svg: true gives draw an SVG instead of a canvas, and free: {name, go, open} adds free play that opens once every
+   mission has been played (k is then "free"). */
 function renderGame() {
   const T = toy(),
     G = T.game;
@@ -153,32 +155,37 @@ function renderGame() {
     <section class="card rocketcard">${T.svg(have, `${T.thing[0].toUpperCase() + T.thing.slice(1)} parts collected`)}<div class="stack"><p>${G.notReady}</p><a class="btn" href="${H("review")}" style="width:max-content">Back to your garden</a></div></section>`;
     return;
   }
-  const M = PROG.missions || {};
+  const M = PROG.missions || {},
+    freeOpen = !!G.free && G.names.every((_, k) => M[k] && M[k].flown);
+  if (GAME.k === "free") {
+    if (freeOpen) return G.free.open();
+    GAME.k = 0;
+  }
   if (!GAME.m) GAME.m = G.make(GAME.k);
   const m = GAME.m,
     flown = GAME.state !== "pick";
   main.innerHTML = `
   <header class="stack"><div class="eyebrow">${T.eyebrow}</div><h1>${G.title}</h1>${G.intro ? `<p class="muted">${G.intro}</p>` : ""}</header>
   <div class="chips" role="group" aria-label="Missions">
-    ${G.names
+    ${freeOpen ? `<button class="chip" data-k="free" aria-pressed="false">${G.free.name}</button>` : ""}${G.names
       .map((n, k) => {
         const open = k === 0 || (M[k - 1] && M[k - 1].flown);
         return `<button class="chip" data-k="${k}" aria-pressed="${GAME.k === k}" ${open ? "" : "disabled"}>${k + 1}. ${n}${M[k] && M[k].star ? " ★" : ""}</button>`;
       })
-      .join("")}
+      .join("")}${G.free && !freeOpen ? `<button class="chip" disabled>${G.free.name}</button>` : ""}
   </div>
   <section class="card stack">
     <p class="qtext">${m.q}</p>
     <div class="opts">${m.choices.map((c, j) => `<button class="opt${flown ? (c.ok ? " right" : GAME.pick === j ? " wrong" : "") : GAME.pick === j ? " chosen" : ""}" data-j="${j}" ${flown ? "disabled" : ""} aria-pressed="${GAME.pick === j}">${esc(c.t)}</button>`).join("")}</div>
     ${GAME.state === "pick" ? `<button class="btn big" id="launch" ${GAME.pick == null ? "disabled" : ""}>${GAME.pick == null ? G.pickFirst : G.go}</button>` : ""}
   </section>
-  <div class="flightwrap paper"><canvas id="cv" aria-label="${G.cvLabel}" role="img"></canvas></div>
+  <div class="flightwrap paper">${G.svg ? `<svg id="cv" viewBox="0 0 180 170" preserveAspectRatio="xMidYMax meet" aria-label="${G.cvLabel}" role="img"></svg>` : `<canvas id="cv" aria-label="${G.cvLabel}" role="img"></canvas>`}</div>
   <div id="lres" aria-live="polite">${GAME.state === "done" ? gameResult() : ""}</div>
   <a class="btn quiet" href="${H("review")}" style="width:max-content">Back to your garden</a>`;
   main.querySelectorAll("[data-k]").forEach(
     (b) =>
       (b.onclick = () => {
-        GAME = { k: +b.dataset.k, m: null, pick: null, state: "pick", raf: 0 };
+        GAME = { k: b.dataset.k === "free" ? "free" : +b.dataset.k, m: null, pick: null, state: "pick", raf: 0 };
         renderGame();
         typeset(main);
       }),
@@ -203,7 +210,7 @@ function renderGame() {
   const nx = document.getElementById("nextm");
   if (nx)
     nx.onclick = () => {
-      GAME = { k: GAME.k + 1, m: null, pick: null, state: "pick", raf: 0 };
+      GAME = { k: GAME.k < G.names.length - 1 ? GAME.k + 1 : "free", m: null, pick: null, state: "pick", raf: 0 };
       renderGame();
       typeset(main);
     };
@@ -225,7 +232,7 @@ function gameResult() {
     c = m.choices[GAME.pick],
     F = G.sim(m);
   return `<div class="fb ${c.ok ? "good" : "bad"}"><b>${c.ok ? G.right : "Not this time."} ${G.outcome(F, m)}</b>${c.ok ? "" : `<p>${esc(c.fb || "")}</p>`}<div class="eqbox">\\[${m.work}\\]</div>${m.after ? `<p>${m.after}</p>` : ""}</div>
-  <div class="row" style="margin-top:10px"><button class="btn quiet" id="again">${G.again}</button>${GAME.k < G.names.length - 1 ? `<button class="btn" id="nextm">Next mission</button>` : ""}</div>`;
+  <div class="row" style="margin-top:10px"><button class="btn quiet" id="again">${G.again}</button>${GAME.k < G.names.length - 1 ? `<button class="btn" id="nextm">Next mission</button>` : G.free ? `<button class="btn" id="nextm">${G.free.go}</button>` : ""}</div>`;
 }
 function runGame() {
   const G = toy().game,

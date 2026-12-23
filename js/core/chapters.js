@@ -239,7 +239,7 @@ const CHAPTER_EXTRAS = {
     toy: "mgr",
     eqHint: "Search, for example “rolling” or “precession”",
   },
-  12: { eqHint: "Search, for example “torque” or “stress”" },
+  12: { toy: "books", eqHint: "Search, for example “torque” or “stress”" },
   13: { toy: "space", eqHint: "Search, for example “orbit” or “escape”" },
   14: {
     eqSec: ["14.1", "14.1", "14.1", "14.1", "14.2", "14.3", "14.5", "14.5", "14.5", "14.6", "14.7", "14.7", "14.7"],
