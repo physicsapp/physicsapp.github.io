@@ -238,7 +238,7 @@ const coasterArt = {
     if (!have)
       return t.missing(body) + t.missing(at(sketch.ring(-9, -17, 5.6, 9))) + t.missing(at(sketch.ring(6, -17, 5.6, 9)));
     /* a rider: one arm up, a head, hair and a big smile. d: which arm, -1 or 1 */
-    const rider = (x, y, d, shirt, hair) => {
+    const rider = (x, y, d, shirt, skin, hair) => {
       const arm = at([
         [x + d * 4, y + 9],
         [x + d * 7.6, y + 4],
@@ -259,7 +259,7 @@ const coasterArt = {
           1,
           0.4,
         ) +
-        t.shape(at(sketch.ring(x, y, 5.8, 10)), "cream", 1.1, 0.3) +
+        t.shape(at(sketch.ring(x, y, 5.8, 10)), skin, 1.1, 0.3) +
         t.shape(
           at([
             [x - 6.2, y + 1, 1],
@@ -293,8 +293,8 @@ const coasterArt = {
       );
     };
     return (
-      rider(-9, -17, -1, "yellow", "seedhead") +
-      rider(6, -17, 1, "teal", "orange") +
+      rider(-9, -17, -1, "yellow", "skin-brown", "hair-dark") +
+      rider(6, -17, 1, "teal", "skin-light", "hair-brown") +
       t.shape(body, "purple", 1.25) +
       t.line(
         at([
