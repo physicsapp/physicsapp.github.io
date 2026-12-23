@@ -21,19 +21,304 @@ TOYS.curling = {
   wait: "Each plant that blooms adds a part. When all four bloom, you can throw a stone.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. The view is from behind the stone, down the ice. Once all four are there, the
+   stone slides and the broom sweeps. */
+const curlingArt = {
+  ice: (have) => {
+    const t = sketch(359),
+      top = sketch.corners(
+        [
+          [31, 46],
+          [89, 46],
+          [119, 147],
+          [1, 147],
+        ],
+        3,
+      ),
+      side = sketch.corners(
+        [
+          [1, 147],
+          [119, 147],
+          [118, 155],
+          [2, 155],
+        ],
+        1.6,
+      );
+    if (!have)
+      return t.missing(
+        sketch.corners(
+          [
+            [31, 46],
+            [89, 46],
+            [119, 147],
+            [118, 155],
+            [2, 155],
+            [1, 147],
+          ],
+          3,
+        ),
+      );
+    return (
+      t.shape(side, "blue", 1.15) +
+      t.shape(top, "white", 1.2) +
+      /* shiny streaks */
+      t.lines(
+        [
+          [
+            [19, 104],
+            [25, 84],
+          ],
+          [
+            [14.6, 118],
+            [17, 110],
+          ],
+          [
+            [107, 136],
+            [104, 125],
+          ],
+        ],
+        1.5,
+        "page",
+      )
+    );
+  },
+  house: (have) => {
+    const t = sketch(367),
+      ring = (r, n) => sketch.ring(60, 69, r, n, r * 0.52);
+    if (!have) return t.missing(ring(28, 14)) + t.missing(ring(18, 12)) + t.missing(ring(9.4, 9));
+    return (
+      t.shape(ring(28, 16), "sky", 1.1) +
+      t.shape(ring(19.4, 13), "page", 0.9, 0) +
+      t.shape(ring(11, 11), "red", 0.95, 0.4) +
+      t.shape(ring(4, 8), "page", 0.8, 0)
+    );
+  },
+  stone: (have) => {
+    const t = sketch(373),
+      body = [
+        [17.6, 122],
+        [19.6, 114.6],
+        [27, 110.6],
+        [46, 109.4],
+        [65, 110.6],
+        [72.4, 114.6],
+        [74.4, 122],
+        [72.6, 130.4],
+        [65, 135.4],
+        [46, 137],
+        [27, 135.4],
+        [19.4, 130.4],
+      ],
+      grip = [
+        [36.4, 111],
+        [35.6, 104],
+        [38.4, 99.6],
+        [45, 98.4],
+        [54, 98.6],
+        [61, 100.6],
+      ];
+    if (!have) return t.missing(body) + t.missing(grip, false);
+    return (
+      t.shape(body, "metal", 1.3) +
+      /* the lighter band around the middle */
+      t.fill(
+        [
+          [18.4, 119.6, 1],
+          [46, 122.4],
+          [73.6, 119.6, 1],
+          [73.8, 127, 1],
+          [46, 130.4],
+          [18.2, 127, 1],
+        ],
+        "white",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [18.2, 119.4],
+            [31, 121.6],
+            [46, 122.4],
+            [61, 121.6],
+            [73.8, 119.4],
+          ],
+          [
+            [18.4, 127.2],
+            [31, 129.6],
+            [46, 130.4],
+            [61, 129.6],
+            [73.6, 127.2],
+          ],
+        ],
+        0.85,
+      ) +
+      t.line(body, 1.25, "pen", true) +
+      [
+        [25.4, 116],
+        [32, 118],
+        [66, 115.6],
+        [58.6, 118],
+        [28, 132],
+        [64.4, 131.8],
+        [38, 133.6],
+        [54, 133.8],
+      ]
+        .map(([x, y]) => t.dot(x, y, 0.6))
+        .join("") +
+      /* the plate under the handle, then the handle */
+      t.shape(sketch.ring(46, 111, 15, 11, 3.4), "yellow", 1, 0.5) +
+      t.line(grip, 6.6) +
+      t.line(grip, 4.3, "coral") +
+      t.line(
+        [
+          [43, 97.4],
+          [54, 97.4],
+        ],
+        1,
+        "page",
+      ) +
+      /* number 7, for Chapter 7 */
+      t.shape(sketch.ring(46, 126, 7.4, 10, 7), "page", 0.95, 0) +
+      t.line(
+        [
+          [43, 122.6, 1],
+          [49.2, 122.4, 1],
+          [45.4, 130],
+        ],
+        1.4,
+      )
+    );
+  },
+  broom: (have) => {
+    const t = sketch(379),
+      stick = [
+        [92, 104],
+        [101, 67],
+        [110, 30],
+      ],
+      head = sketch.place(
+        sketch.corners(
+          [
+            [-13, -4],
+            [13, -4],
+            [14, 3.4],
+            [-14, 3.4],
+          ],
+          2,
+        ),
+        91,
+        107,
+        7,
+      );
+    if (!have)
+      return (
+        t.missing(
+          [
+            [93, 100],
+            [110, 30],
+          ],
+          false,
+        ) + t.missing(head)
+      );
+    return (
+      t.shape(
+        sketch.place(
+          sketch.corners(
+            [
+              [-13, 2],
+              [13, 2],
+              [12, 8],
+              [-12, 8],
+            ],
+            1.4,
+          ),
+          91,
+          107,
+          7,
+        ),
+        "yellow",
+        1,
+      ) +
+      t.lines(
+        [-8, -3, 2, 7].map((x) =>
+          sketch.place(
+            [
+              [x, 4],
+              [x - 0.2, 7],
+            ],
+            91,
+            107,
+            7,
+          ),
+        ),
+        0.7,
+      ) +
+      t.shape(sketch.beam(stick[0], stick[2], 4.6), "wood", 1.1) +
+      t.shape(sketch.beam([106, 46.4], [110, 30], 5.8), "purple", 1.05) +
+      t.shape(head, "purple", 1.15) +
+      t.shape(sketch.ring(92, 102.8, 3.4, 8), "metal", 0.9, 0.4)
+    );
+  },
+  moving: () => {
+    const t = sketch(383);
+    return (
+      t.lines(
+        [
+          [
+            [27, 139],
+            [26, 143.4],
+          ],
+          [
+            [40, 140.2],
+            [39.6, 144.4],
+          ],
+          [
+            [53, 140.2],
+            [53.4, 144.4],
+          ],
+          [
+            [66, 139],
+            [67, 143.2],
+          ],
+        ],
+        0.95,
+      ) +
+      t.lines(
+        [
+          [
+            [80, 94],
+            [76, 90],
+          ],
+          [
+            [87, 92.6],
+            [85.6, 87],
+          ],
+          [
+            [74.6, 100.4],
+            [70, 99],
+          ],
+        ],
+        0.95,
+      )
+    );
+  },
+};
 function curlingToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const ring = (r, fill) =>
-    `<circle cx="60" cy="44" r="${r}" ${on(1) ? `fill="${fill}"` : 'fill="none"'} stroke="${on(1) ? "var(--ink)" : "var(--rule)"}" stroke-width="${on(1) ? 0.8 : 1.5}" ${on(1) ? "" : 'stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    <rect x="30" y="8" width="60" height="160" rx="2" ${on(0) ? 'fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.2"' : off}/>
-    ${on(0) ? '<line x1="30" y1="112" x2="90" y2="112" stroke="var(--muted)" stroke-dasharray="3 3"/>' : ""}
-    ${ring(24, "var(--petal-5)")}${ring(16, "var(--paper)")}${ring(8, "var(--petal-1)")}${ring(2.5, "var(--paper)")}
-    ${on(2) ? '<circle cx="60" cy="140" r="9" fill="#8d949b" stroke="var(--ink)" stroke-width="1.2"/><rect x="56" y="134" width="8" height="12" rx="2" fill="var(--accent)" stroke="var(--ink)" stroke-width=".8"/>' : `<circle cx="60" cy="140" r="9" ${off}/>`}
-    ${on(3) ? '<path d="M100 172 L84 96" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round"/><path d="M100 172 L84 96" stroke="#c9a46a" stroke-width="2" stroke-linecap="round"/><rect x="74" y="86" width="20" height="9" rx="2" transform="rotate(-12 84 90)" fill="var(--petal-1)" stroke="var(--ink)" stroke-width="1"/>' : `<path d="M100 172 L84 96" ${off}/>`}
-  </svg>`;
+  const [ice, house, stone, broom] = have;
+  return toyPicture(
+    [
+      curlingArt.ice(ice),
+      curlingArt.house(house),
+      curlingArt.broom(broom),
+      curlingArt.stone(stone),
+      have.every(Boolean) && curlingArt.moving(),
+    ],
+    label,
+    "-3 25 126 134",
+    true,
+  );
 }
 /* ---------- Chapter 7: curling ----------
    Top view of the sheet, x along the ice in meters from the release point, g = 10 m/s². A 20 kg stone glides with a

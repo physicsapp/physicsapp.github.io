@@ -21,22 +21,376 @@ TOYS.coaster = {
   wait: "Each plant that blooms adds a part. When all five bloom, you can ride it.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all five are there, a flag, clouds and speed lines. */
+const coasterArt = {
+  ground: () => {
+    const t = sketch(389);
+    return t.line(
+      [
+        [1, 121.6],
+        [46, 121],
+        [94, 122],
+        [139, 121.4],
+      ],
+      1.15,
+      "ground",
+    );
+  },
+  hill: (have) => {
+    const t = sketch(397),
+      rail = [
+        [5, 117],
+        [13, 92],
+        [21, 66],
+        [25.4, 48],
+        [29.8, 36.8],
+        [38, 34.6],
+      ];
+    if (!have)
+      return (
+        t.missing(rail, false) +
+        t.missing(
+          [
+            [30, 120],
+            [30, 42],
+          ],
+          false,
+        )
+      );
+    const post = (x, y) =>
+      t.rod(
+        [
+          [x, 120],
+          [x + 0.2, (y + 120) / 2],
+          [x, y],
+        ],
+        "wood",
+        4.4,
+      );
+    return (
+      t.lines(
+        [
+          [
+            [18, 118],
+            [30, 100],
+          ],
+          [
+            [18, 100],
+            [30, 118],
+          ],
+          [
+            [21, 90],
+            [30, 74],
+          ],
+          [
+            [21, 76],
+            [30, 92],
+          ],
+        ],
+        0.95,
+        "ground",
+      ) +
+      post(18, 77) +
+      post(31, 40) +
+      t.rod(rail, "coral", 5) +
+      /* the chain that pulls the car up */
+      t.lines(
+        [0, 1, 2, 3, 4, 5].map((i) =>
+          sketch.place(
+            [
+              [-3.6, 0],
+              [3.6, 0],
+            ],
+            9 + i * 3.6,
+            105 - i * 11.6,
+            17,
+          ),
+        ),
+        0.95,
+      )
+    );
+  },
+  track: (have) => {
+    const t = sketch(401),
+      rail = [
+        [38, 34.6],
+        [46, 36.2],
+        [51.4, 45],
+        [56.6, 66],
+        [62, 88],
+        [68, 100],
+        [78, 104],
+        [100, 104.2],
+        [120, 104],
+        [136, 104.2],
+      ];
+    if (!have) return t.missing(rail, false);
+    const post = (x, y) =>
+      t.rod(
+        [
+          [x, 120],
+          [x + 0.2, (y + 120) / 2],
+          [x, y],
+        ],
+        "wood",
+        4.4,
+      );
+    return (
+      t.lines(
+        [
+          [
+            [47, 118],
+            [59, 98],
+          ],
+          [
+            [47, 98],
+            [59, 118],
+          ],
+        ],
+        0.95,
+        "ground",
+      ) +
+      post(46.6, 42) +
+      post(59, 78) +
+      post(76, 105) +
+      post(97, 106) +
+      post(118, 106) +
+      post(133, 106) +
+      t.rod(rail, "coral", 5)
+    );
+  },
+  loop: (have) => {
+    const t = sketch(409),
+      rail = [
+        [78, 104],
+        [92, 102.6],
+        [108, 95],
+        [115, 80],
+        [111, 63],
+        [97, 55],
+        [83, 63],
+        [79, 80],
+        [86, 95],
+        [102, 102.6],
+        [114, 104],
+      ];
+    if (!have) return t.missing(rail, false);
+    return t.rod(rail, "teal", 5);
+  },
+  brakes: (have) => {
+    const t = sketch(419),
+      bar = sketch.corners(
+        [
+          [117, 99.4],
+          [137, 99.4],
+          [137, 108.8],
+          [117, 108.8],
+        ],
+        1.8,
+      );
+    if (!have) return t.missing(bar);
+    return (
+      t.shape(bar, "yellow", 1.1) +
+      [120, 125.6, 131.2]
+        .map((x) =>
+          t.fill(
+            [
+              [x + 2.4, 100.2, 1],
+              [x + 5, 100.2, 1],
+              [x + 2, 108, 1],
+              [x - 0.6, 108, 1],
+            ],
+            "pen",
+            0,
+          ),
+        )
+        .join("") +
+      t.line(bar, 1.1, "pen", true)
+    );
+  },
+  /* where the lift hill and the track meet at the top */
+  join: () =>
+    sketch(420).line(
+      [
+        [35, 35.4],
+        [38, 34.6],
+        [41, 34.9],
+      ],
+      2.3,
+      "coral",
+    ),
+  car: (have) => {
+    const t = sketch(421),
+      at = (p) => sketch.place(p, 39.4, 28.4, 7),
+      body = at([
+        [-19, -11, 1],
+        [-10, -9.6],
+        [0, -9.4],
+        [8, -9.4],
+        [14, -7.8],
+        [20, -2, 1],
+        [18.4, 3, 1],
+        [-17.6, 3, 1],
+        [-19.8, -4],
+      ]);
+    if (!have)
+      return t.missing(body) + t.missing(at(sketch.ring(-9, -17, 5.6, 9))) + t.missing(at(sketch.ring(6, -17, 5.6, 9)));
+    /* a rider: one arm up, a head, hair and a big smile. d: which arm, -1 or 1 */
+    const rider = (x, y, d, shirt, hair) => {
+      const arm = at([
+        [x + d * 4, y + 9],
+        [x + d * 7.6, y + 4],
+        [x + d * 9.6, y - 5],
+      ]);
+      return (
+        t.line(arm, 3.8) +
+        t.line(arm, 1.9, shirt) +
+        t.shape(
+          at([
+            [x - 5.4, y + 12, 1],
+            [x - 4.8, y + 6],
+            [x, y + 4.4],
+            [x + 4.8, y + 6],
+            [x + 5.4, y + 12, 1],
+          ]),
+          shirt,
+          1,
+          0.4,
+        ) +
+        t.shape(at(sketch.ring(x, y, 5.8, 10)), "cream", 1.1, 0.3) +
+        t.shape(
+          at([
+            [x - 6.2, y + 1, 1],
+            [x - 5.8, y - 4.4],
+            [x, y - 7.4],
+            [x + 5.4, y - 5],
+            [x + 6, y - 2, 1],
+            [x + 1, y - 3.4],
+            [x - 3.4, y - 2.6],
+          ]),
+          hair,
+          0.95,
+          0.2,
+        ) +
+        at([
+          [x - 0.6, y - 0.6],
+          [x + 3.4, y - 0.6],
+        ])
+          .map(([u, v]) => t.dot(u, v, 0.8))
+          .join("") +
+        t.shape(
+          at([
+            [x - 1, y + 1.8, 1],
+            [x + 3.8, y + 1.8, 1],
+            [x + 1.4, y + 4.4],
+          ]),
+          "red",
+          0.6,
+          0,
+        )
+      );
+    };
+    return (
+      rider(-9, -17, -1, "yellow", "seedhead") +
+      rider(6, -17, 1, "teal", "orange") +
+      t.shape(body, "purple", 1.25) +
+      t.line(
+        at([
+          [-19, -0.4],
+          [0, -0.4],
+          [19, -0.6],
+        ]),
+        0.7,
+      ) +
+      t.shape(at(sketch.ring(-9, 3.8, 2.9, 8)), "metal", 1, 0.3) +
+      t.shape(at(sketch.ring(9, 3.8, 2.9, 8)), "metal", 1, 0.3) +
+      /* number 8, for Chapter 8 */
+      t.line(
+        at([
+          [-1, -5],
+          [-2.7, -6.4],
+          [-1, -7.9],
+          [0.7, -6.4],
+          [-1, -5],
+          [-2.9, -3.3],
+          [-1, -1.7],
+          [0.9, -3.3],
+        ]),
+        1.1,
+        "page",
+        true,
+      )
+    );
+  },
+  extras: () => {
+    const t = sketch(431),
+      cloud = (x, y, s) =>
+        t.shape(
+          sketch.place(
+            [
+              [-10, 4, 1],
+              [-12, 0],
+              [-8, -3.6],
+              [-4, -3],
+              [-1, -7],
+              [5, -6],
+              [7, -2],
+              [11.6, -1],
+              [11, 4, 1],
+              [0, 4.4],
+            ],
+            x,
+            y,
+            0,
+            s,
+          ),
+          "sky",
+          0.95,
+          0.6,
+        );
+    return (
+      cloud(90, 22, 1) +
+      cloud(122, 37, 0.72) +
+      t.lines(
+        [
+          [
+            [4, 10],
+            [12, 11],
+          ],
+          [
+            [1, 17],
+            [13, 18.4],
+          ],
+          [
+            [5, 24.4],
+            [13, 25.4],
+          ],
+        ],
+        1,
+        "ground",
+      )
+    );
+  },
+};
 function coasterToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d, w) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="${w || 2.6}" stroke-linecap="round" stroke-linejoin="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${L(0, "M34 62 C46 62 50 150 64 150 H116 M52 164 V122 M64 164 V150")}
-    ${L(1, "M8 164 L34 62 M14 164 V141 M22 164 V110 M30 164 V78")}${on(1) ? `<path d="M12 150 l3 1 M16 134 l3 1 M20 118 l3 1 M24 102 l3 1 M28 86 l3 1" stroke="var(--muted)" stroke-width="1.4"/>` : ""}
-    ${L(3, "M86 150 A20 20 0 0 1 86 110 A20 20 0 0 1 86 150", 2.4)}
-    ${P(2, "M27 50 h14 v8 h-14 Z", "var(--petal-1)")}${on(2) ? `<circle cx="34" cy="47" r="2.6" fill="var(--ink)"/><circle cx="30" cy="59" r="1.8" fill="var(--ink)"/><circle cx="38" cy="59" r="1.8" fill="var(--ink)"/>` : ""}
-    ${P(4, "M98 145 h16 v5 h-16 Z", "var(--petal-6)")}
-    <path d="M4 164 h112" stroke="var(--rule)" stroke-width="1.5"/>
-  </svg>`;
+  const [track, hill, car, loop, brakes] = have;
+  return toyPicture(
+    [
+      coasterArt.ground(),
+      coasterArt.hill(hill),
+      coasterArt.track(track),
+      coasterArt.loop(loop),
+      coasterArt.brakes(brakes),
+      track && hill && coasterArt.join(),
+      coasterArt.car(car),
+      have.every(Boolean) && coasterArt.extras(),
+    ],
+    label,
+    "-1 -5 142 130",
+    true,
+  );
 }
 /* ---------- Chapter 8: roller coaster ----------
    Side view in meters, same scale on both axes, g = 10 m/s² as in the Ch 8 notes. No friction except the brakes.
