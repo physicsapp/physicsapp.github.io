@@ -46,10 +46,19 @@ function wireInstall() {
     };
 }
 async function renderMenu(my) {
-  const loaded = sayLoading("Loading chapters…", my);
-  const ready = await probeReady();
-  loaded();
-  if (my !== ROUTE_N) return;
+  let ready = READY_V;
+  if (!ready && BOOKSEL === 1) {
+    /* Physics 1 is complete, so the list shows right away. If a chapter's file does turn out to be missing, it's drawn again */
+    ready = {};
+    probeReady().then((r) => {
+      if (my === ROUTE_N && bookChs().some(([n]) => r[n] === false)) renderMenu(my);
+    });
+  } else if (!ready) {
+    const loaded = sayLoading("Loading chapters…", my);
+    ready = await probeReady();
+    loaded();
+    if (my !== ROUTE_N) return;
+  }
   crumb.textContent = "Chapters";
   main.innerHTML = `
   ${bookSwitch("")}

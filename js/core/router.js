@@ -1,4 +1,5 @@
-/* Decides which page shows for each web address, runs the tab bar, and starts the app. Must load last. */
+/* Decides which page shows for each web address, runs the tab bar, and starts the app. The last file of part 1 in index.html:
+   the files after it may still be on their way, so anything from them is used only after CODE.pages or CODE.toy(). */
 "use strict";
 
 /* ---------- router ---------- */
@@ -109,7 +110,7 @@ function wireTabs() {
   );
   const keep = () => {
     snapView0();
-    saveCalc();
+    if (typeof saveCalc === "function") saveCalc();
   };
   window.addEventListener("pagehide", keep);
   document.addEventListener("visibilitychange", () => {
@@ -122,6 +123,20 @@ function snapView0() {
   if (h == null) return;
   snapView();
   LASTHASH = h;
+}
+/* waits for a part of the code (see CODE in index.html). False if it didn't load, or if another page was opened meanwhile */
+async function codeIn(part, my) {
+  const loaded = sayLoading("Loading…", my, 300);
+  let ok = true;
+  try {
+    await part;
+  } catch (e) {
+    ok = false;
+  }
+  loaded();
+  if (my !== ROUTE_N) return false;
+  if (!ok) codeMissing();
+  return ok;
 }
 let ROUTE_N = 0;
 async function route() {
@@ -167,6 +182,8 @@ async function route() {
     if (my === ROUTE_N) done();
     return;
   }
+  /* every page from here on is drawn by part 2 of the code */
+  if (!(await codeIn(CODE.pages, my))) return;
   if (h === "equations") {
     setTab("equations");
     await renderEqPicker(my);
@@ -233,6 +250,8 @@ async function route() {
     }
   }
   if (CH) setBook(bookOf(CH));
+  /* the garden, reviews, minigames and the About page show the chapter's toy */
+  if (sub && sub !== "equations" && !/^\d/.test(sub) && !(await codeIn(CODE.toy(CH), my))) return;
   if (sub === "about") {
     renderAbout();
     setTab("");
@@ -269,10 +288,14 @@ function boot() {
     window.addEventListener("load", ok);
     setTimeout(ok, 20000);
   });
-  loaded.then(() => {
+  Promise.all([loaded, CODE.pages.catch(() => {})]).then(() => {
     if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
-    setTimeout(warmOffline, 4000);
+    if (typeof warmOffline === "function") setTimeout(warmOffline, 4000);
   });
+  CODE.all.then(testHooks, () => {});
+}
+/* for tests: the app's inner workings, by name. The students never see this */
+function testHooks() {
   window.__fb = {
     calcEval,
     calcFmt,

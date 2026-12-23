@@ -29,6 +29,38 @@ function holdPictures() {
   });
 }
 
+/* While MathJax is still on its way (a first visit on a slow connection), each equation is a soft gray box instead of its
+   raw code. Once MathJax is in, freeMath puts the page back exactly as it was, and the equations are drawn. */
+const TEX = /(\\\([^]*?\\\)|\\\[[^]*?\\\])/;
+function holdMath(el) {
+  const texts = [],
+    walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const t = walk.currentNode;
+    if (TEX.test(t.data) && !t.parentElement.closest(".eqwait,svg")) texts.push(t);
+  }
+  for (const t of texts)
+    t.replaceWith(
+      ...t.data.split(TEX).map((part, i) => {
+        if (i % 2 === 0) return part;
+        const box = document.createElement("span"),
+          size = part.slice(2, -2).replace(/\\[a-z]+/gi, "x").replace(/[\\{}^_&\s]/g, "").length;
+        box.className = part[1] === "[" ? "eqwait big" : "eqwait";
+        box.style.width = Math.max(1, Math.min(18, size * 0.55)) + "em";
+        box.setAttribute("aria-label", "equation, still loading");
+        box.setAttribute("role", "img");
+        box.textContent = part;
+        return box;
+      }),
+    );
+}
+function freeMath(el) {
+  el.querySelectorAll(".eqwait").forEach((box) => {
+    const p = box.parentNode;
+    box.replaceWith(box.textContent);
+    p.normalize();
+  });
+}
 /* returns a promise that is done once the math is drawn. Once MathJax has loaded, that is before the page is shown. */
 function typeset(el) {
   const go = () => {
@@ -42,7 +74,11 @@ function typeset(el) {
   if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
     return window.MathJax.startup.promise.then(go);
   }
-  return new Promise((ok) => setTimeout(() => ok(typeset(el)), 150));
+  holdMath(el);
+  return CODE.math.then(() => {
+    freeMath(el);
+    return typeset(el);
+  });
 }
 /* A drill's Work line is one equation. If it's wider than the screen once typeset, fitMath swaps in
    this stacked version: one "=" per line, lines lined up on the left, a new line at \Rightarrow and after ",\quad" or ",\ ". */
