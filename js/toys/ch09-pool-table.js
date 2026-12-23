@@ -23,191 +23,139 @@ TOYS.billiards = {
 
 /* ---------- the toy ----------
    Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
-   outline of a part that isn't earned yet. Once all seven are there, the cue stick takes its shot. */
+   outline of a part that isn't earned yet. The table is seen from straight above, like in the minigame, and turned a little.
+   Points are measured from the middle of the table; at() turns them and puts them on the page. */
 const poolArt = {
+  at: (pts) => sketch.place(pts, 60, 60, -7),
+  /* a box w by h around the middle, with round corners */
+  box: (w, h, r) =>
+    [
+      [1, 1, 0],
+      [-1, 1, 90],
+      [-1, -1, 180],
+      [1, -1, 270],
+    ].flatMap(([sx, sy, turn]) =>
+      [0, 45, 90].map((a) => {
+        const b = ((turn + a) * Math.PI) / 180;
+        return [sx * (w / 2 - r) + r * Math.cos(b), sy * (h / 2 - r) + r * Math.sin(b), a === 45 ? 0 : 1];
+      }),
+    ),
   bed: (have) => {
     const t = sketch(439),
-      cloth = sketch.corners(
-        [
-          [27, 50.6],
-          [93, 50.6],
-          [106, 73],
-          [14, 73],
-        ],
-        2,
-      ),
-      apron = sketch.corners(
-        [
-          [7, 80],
-          [113, 80],
-          [110.4, 94],
-          [9.6, 94],
-        ],
-        2,
-      ),
-      rug = sketch.corners(
-        [
-          [17, 105],
-          [103, 105],
-          [120, 139.6],
-          [0, 139.6],
-        ],
-        3,
-      ),
-      /* a turned leg from y0 down to the floor at y1. s: its size, smaller for the two at the back */
-      leg = (x, y0, y1, s) => {
-        const h = y1 - y0;
-        return [
-          [x - 6 * s, y0, 1],
-          [x + 6 * s, y0, 1],
-          [x + 5.4 * s, y0 + h * 0.3],
-          [x + 3.4 * s, y0 + h * 0.46],
-          [x + 3.8 * s, y0 + h * 0.7],
-          [x + 5 * s, y1, 1],
-          [x - 5 * s, y1, 1],
-          [x - 3.8 * s, y0 + h * 0.7],
-          [x - 3.4 * s, y0 + h * 0.46],
-          [x - 5.4 * s, y0 + h * 0.3],
-        ];
-      },
-      back = [29, 91].map((x) => leg(x, 88, 115, 0.74)),
-      front = [19, 101].map((x) => leg(x, 90, 132.6, 1));
-    if (!have) return t.missing(cloth) + t.missing(apron) + [...back, ...front].map((p) => t.missing(p)).join("");
+      cloth = poolArt.at(poolArt.box(108, 56, 2));
+    if (!have) return t.missing(cloth);
     return (
-      t.shape(rug, "lilac", 1.1) +
+      t.shape(cloth, "leaf", 1.1) +
+      /* the line the cue ball starts behind */
       t.line(
-        sketch.corners(
-          [
-            [21, 108.4],
-            [99, 108.4],
-            [112.6, 135.8],
-            [7.4, 135.8],
-          ],
-          2,
-        ),
-        1,
-        "page",
-        true,
-      ) +
-      back.map((p) => t.shape(p, "clay", 1.05)).join("") +
-      front.map((p) => t.shape(p, "clay", 1.15)).join("") +
-      t.lines(
-        [19, 101].map((x) => [
-          [x - 3.8, 109],
-          [x + 3.8, 109],
+        poolArt.at([
+          [-27, -27],
+          [-27.2, 0],
+          [-27, 27],
         ]),
         0.8,
-      ) +
-      t.shape(apron, "clay", 1.2) +
-      t.lines(
-        [
-          [
-            [15, 90],
-            [34, 90.3],
-          ],
-          [
-            [86, 90.3],
-            [105, 90],
-          ],
-        ],
-        0.7,
-      ) +
-      /* number 9, for Chapter 9 */
-      t.shape(sketch.ring(60, 87.4, 6.6, 10, 6), "yellow", 1, 0.4) +
-      t.line(
-        [
-          [62.4, 85.2],
-          [60.3, 87.3],
-          [57.8, 85.9],
-          [58.7, 83.5],
-          [61.4, 83.3],
-          [62.5, 85.4],
-          [62, 88.2],
-          [60.6, 91.2],
-        ],
-        1.2,
-      ) +
-      t.shape(cloth, "leaf", 1.1)
+        "page",
+      )
     );
   },
   rails: (have) => {
     const t = sketch(443),
-      outer = [
-        [19.6, 44],
-        [100.4, 44],
-        [117, 81],
-        [3, 81],
-      ],
-      inner = [
-        [27, 50.6],
-        [93, 50.6],
-        [106, 73],
-        [14, 73],
-      ];
-    if (!have) return t.missing(sketch.corners(outer, 4)) + t.missing(sketch.corners(inner, 2));
-    /* four boards, then one line around the outside and one around the inside */
-    const boards = outer.map((p, i) =>
-      [p, outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]].map(([x, y]) => [x, y, 1]),
-    );
+      outer = poolArt.box(130, 78, 9),
+      inner = poolArt.box(108, 56, 2),
+      plate = poolArt.at(
+        sketch.corners(
+          [
+            [-34, 29.8],
+            [-20, 29.8],
+            [-20, 37],
+            [-34, 37],
+          ],
+          1.6,
+        ),
+      );
+    if (!have) return t.missing(poolArt.at(outer)) + t.missing(poolArt.at(inner));
+    /* the wood is one frame: around the outside, then back around the inside */
+    const frame = (dx, dy) =>
+      poolArt.at([...outer, outer[0], inner[0], ...[...inner].reverse()]).map(([x, y]) => [x + dx, y + dy, 1]);
     return (
-      boards.map((p) => t.fill(sketch.corners(p, 0.6), "page", 0)).join("") +
-      boards.map((p) => t.fill(sketch.corners(p, 0.6), "orange", 0.3)).join("") +
-      t.lines(
-        outer.map((p, i) => [p, inner[i]]),
-        0.7,
-      ) +
-      t.line(sketch.corners(outer, 3), 1.2, "pen", true) +
-      t.line(sketch.corners(inner, 1.4), 1.05, "pen", true) +
+      t.fill(frame(0, 0), "page", 0) +
+      t.fill(frame(0.9, 0.7), "orange", 0) +
+      t.line(poolArt.at(outer), 1.3, "pen", true) +
+      t.line(poolArt.at(inner), 1.05, "pen", true) +
       /* the little diamonds players aim with */
-      [
-        [43, 47.2],
-        [77, 47.2],
-        [35, 77],
-        [81, 77],
-        [15.8, 62],
-        [104.2, 62],
-      ]
-        .map(([x, y]) => t.dot(x, y, 1, "page"))
-        .join("")
+      poolArt
+        .at([
+          [-40, -33.5],
+          [-27, -33.5],
+          [-14, -33.5],
+          [14, -33.5],
+          [27, -33.5],
+          [40, -33.5],
+          [14, 33.5],
+          [27, 33.5],
+          [40, 33.5],
+          [-59.5, -13],
+          [-59.5, 0],
+          [59.5, -13],
+          [59.5, 13],
+        ])
+        .map(([x, y]) => t.dot(x, y, 1.05, "page"))
+        .join("") +
+      /* number 9, for Chapter 9 */
+      t.shape(plate, "yellow", 0.95, 0.4) +
+      t.line(
+        poolArt.at([
+          [-25.5, 32.2],
+          [-27, 33.5],
+          [-28.6, 32.6],
+          [-28, 31.2],
+          [-26.2, 31],
+          [-25.4, 32.3],
+          [-25.7, 34.2],
+          [-26.6, 35.8],
+        ]),
+        1.1,
+      )
     );
   },
   pockets: (have) => {
     const t = sketch(449);
-    return [
-      [24.4, 48, 0.72],
-      [60, 47.4, 0.72],
-      [95.6, 48, 0.72],
-      [9.6, 76.2, 0.96],
-      [60, 76.8, 0.96],
-      [110.4, 76.2, 0.96],
-    ]
-      .map(([x, y, s]) =>
+    return poolArt
+      .at([
+        [-54, -28],
+        [0, -30],
+        [54, -28],
+        [-54, 28],
+        [0, 30],
+        [54, 28],
+      ])
+      .map(([x, y]) =>
         have
-          ? t.shape(sketch.ring(x, y, 7 * s, 9, 4.6 * s), "metal", 1, 0.3) +
-            t.fill(sketch.ring(x, y + 0.3, 4.6 * s, 8, 2.7 * s), "pen", 0)
-          : t.missing(sketch.ring(x, y, 7 * s, 9, 4.6 * s)),
+          ? t.shape(sketch.ring(x, y, 7, 10), "metal", 1.05, 0.3) + t.fill(sketch.ring(x, y, 4.7, 9), "pen", 0)
+          : t.missing(sketch.ring(x, y, 7, 10)),
       )
       .join("");
   },
   eight: (have) => {
     const t = sketch(457),
-      ball = sketch.ring(82, 58.6, 6.4, 11);
+      [x, y] = poolArt.at([[23, -8]])[0],
+      ball = sketch.ring(x, y, 8, 11);
     if (!have) return t.missing(ball);
     return (
       t.shape(ball, "pen", 1.1, 0) +
-      t.fill(sketch.ring(82.3, 58.3, 3.9, 9), "page", 0) +
+      t.fill(sketch.ring(x + 0.4, y - 0.3, 4.9, 9), "page", 0) +
       t.line(
         [
-          [82.3, 58.2],
-          [81.1, 57],
-          [82.3, 55.9],
-          [83.5, 57],
-          [82.3, 58.2],
-          [80.9, 59.5],
-          [82.3, 60.8],
-          [83.7, 59.5],
-        ],
-        0.9,
+          [0, 0],
+          [-1.5, -1.4],
+          [0, -2.9],
+          [1.5, -1.4],
+          [0, 0],
+          [-1.8, 1.6],
+          [0, 3.2],
+          [1.8, 1.6],
+        ].map(([u, v]) => [x + 0.4 + u, y - 0.4 + v]),
+        1,
         "pen",
         true,
       )
@@ -215,24 +163,25 @@ const poolArt = {
   },
   cue: (have) => {
     const t = sketch(461),
-      ball = sketch.ring(46, 63.4, 7.4, 11);
+      [x, y] = poolArt.at([[-15, 3]])[0],
+      ball = sketch.ring(x, y, 8, 11);
     if (!have) return t.missing(ball);
     return (
       t.shape(ball, "white", 1.2, 0.5) +
       t.line(
         [
-          [41.6, 61.8],
-          [43, 59.2],
-          [45.2, 58],
+          [x - 4.7, y - 1.6],
+          [x - 3.2, y - 4.4],
+          [x - 0.8, y - 5.6],
         ],
         1.1,
         "page",
       ) +
       t.line(
         [
-          [51.2, 65],
-          [49.6, 67.6],
-          [47, 68.7],
+          [x + 5.5, y + 1.8],
+          [x + 3.7, y + 4.6],
+          [x + 0.9, y + 5.7],
         ],
         0.6,
       )
@@ -240,55 +189,27 @@ const poolArt = {
   },
   chalk: (have) => {
     const t = sketch(463),
-      top = [
-        [88, 70.6, 1],
-        [91, 68, 1],
-        [98.6, 68, 1],
-        [96.4, 70.6, 1],
-      ],
-      front = sketch.corners(
-        [
-          [88, 70.6],
-          [96.4, 70.6],
-          [96.4, 78.4],
-          [88, 78.4],
-        ],
-        1,
-      ),
-      side = sketch.corners(
-        [
-          [96.4, 70.6],
-          [98.6, 68],
-          [98.6, 75.6],
-          [96.4, 78.4],
-        ],
-        0.8,
-      );
-    if (!have)
-      return t.missing(
+      box = sketch.place(
         sketch.corners(
           [
-            [88, 70.6],
-            [91, 68],
-            [98.6, 68],
-            [98.6, 75.6],
-            [96.4, 78.4],
-            [88, 78.4],
+            [-3.9, -3.9],
+            [3.9, -3.9],
+            [3.9, 3.9],
+            [-3.9, 3.9],
           ],
-          1,
+          1.2,
         ),
+        ...poolArt.at([[59.6, 0.4]])[0].slice(0, 2),
+        12,
       );
-    return (
-      t.shape(side, "blue", 1, 0) +
-      t.shape(front, "blue", 1.05, 0) +
-      t.shape(top, "white", 0.95, 0) +
-      t.fill(sketch.ring(93.4, 69.3, 2.2, 7, 0.7), "sky-back", 0)
-    );
+    if (!have) return t.missing(box);
+    const [x, y] = poolArt.at([[59.6, 0.4]])[0];
+    return t.shape(box, "blue", 1.05, 0.4) + t.shape(sketch.ring(x, y, 2, 8), "sky-back", 0.75, 0);
   },
   stick: (have) => {
     const t = sketch(467),
-      /* s: 0 at the tip, 1 at the thick end */
-      on = (s) => [37.4 - 49 * s, 65 + 6 * s],
+      /* s: 0 at the tip, 1 at the thick end. It points through the cue ball at the 8 ball. */
+      on = (s) => poolArt.at([[-25.4 - 52 * s, 6 + 15 * s]])[0],
       part = (a, b, w, v) => {
         const p = sketch.beam(on(a), on(b), w),
           q = sketch.beam(on(a), on(b), v);
@@ -296,51 +217,45 @@ const poolArt = {
       };
     if (!have) return t.missing([on(0), on(1)], false);
     return (
-      t.shape(part(0, 1, 3, 6), "wood", 1.1) +
-      t.shape(part(0.62, 1, 4.9, 6.2), "purple", 1.05, 0.4) +
+      t.shape(part(0, 1, 3.2, 6.6), "wood", 1.15) +
+      t.shape(part(0.58, 1, 5.2, 6.8), "purple", 1.1, 0.4) +
       t.lines(
-        [
-          [0.7, 0.72],
-          [0.78, 0.8],
-        ].map(([a]) => {
+        [0.68, 0.76].map((a) => {
           const b = sketch.beam(on(a), on(a + 0.01), 5);
           return [b[0], b[3]];
         }),
-        0.9,
+        0.95,
         "page",
       ) +
-      t.shape(part(0, 0.07, 3, 3.2), "blue", 0.9, 0)
+      t.shape(part(0, 0.07, 3.2, 3.4), "blue", 0.9, 0)
     );
   },
   shot: () => {
     const t = sketch(479);
-    return (
-      t.lines(
+    return t.lines(
+      [
         [
-          [
-            [36.6, 59.4],
-            [33, 57.4],
-          ],
-          [
-            [39.8, 55.6],
-            [37.4, 52.8],
-          ],
+          [-4.4, -2.4],
+          [2.4, -4.4],
         ],
-        1.05,
-      ) +
-      t.lines(
         [
-          [
-            [56, 59.6],
-            [61.6, 58.6],
-          ],
-          [
-            [56.8, 64],
-            [64, 62.8],
-          ],
+          [-3.6, 2.6],
+          [5, 0],
         ],
-        1.05,
-      )
+        [
+          [-19.6, -7.6],
+          [-21.8, -11.6],
+        ],
+        [
+          [-24.6, -3.4],
+          [-29, -5.6],
+        ],
+        [
+          [-19, 13.4],
+          [-20.6, 17.4],
+        ],
+      ].map(poolArt.at),
+      1.05,
     );
   },
 };
@@ -358,7 +273,7 @@ function poolToy(have, label) {
       have.every(Boolean) && poolArt.shot(),
     ],
     label,
-    "-14 40 142 103",
+    "-20 10 150 100",
     true,
   );
 }

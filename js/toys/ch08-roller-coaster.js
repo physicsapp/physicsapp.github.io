@@ -238,13 +238,30 @@ const coasterArt = {
     if (!have)
       return t.missing(body) + t.missing(at(sketch.ring(-9, -17, 5.6, 9))) + t.missing(at(sketch.ring(6, -17, 5.6, 9)));
     /* a rider: one arm up, a head, hair and a big smile. d: which arm, -1 or 1 */
-    const rider = (x, y, d, shirt, skin, hair) => {
+    const rider = (x, y, d, shirt, skin, hair, long) => {
       const arm = at([
         [x + d * 4, y + 9],
         [x + d * 7.6, y + 4],
         [x + d * 9.6, y - 5],
       ]);
       return (
+        /* long hair goes behind everything else */
+        (long
+          ? t.shape(
+              at([
+                [x - 5.6, y - 4],
+                [x, y - 7.2],
+                [x + 5.6, y - 4],
+                [x + 7, y + 3],
+                [x + 7.6, y + 11, 1],
+                [x - 8, y + 10.6, 1],
+                [x - 7, y + 3],
+              ]),
+              hair,
+              1.05,
+              0.2,
+            )
+          : "") +
         t.line(arm, 3.8) +
         t.line(arm, 1.9, shirt) +
         t.shape(
@@ -260,20 +277,45 @@ const coasterArt = {
           0.4,
         ) +
         t.shape(at(sketch.ring(x, y, 5.8, 10)), skin, 1.1, 0.3) +
-        t.shape(
-          at([
-            [x - 6.2, y + 1, 1],
-            [x - 5.8, y - 4.4],
-            [x, y - 7.4],
-            [x + 5.4, y - 5],
-            [x + 6, y - 2, 1],
-            [x + 1, y - 3.4],
-            [x - 3.4, y - 2.6],
-          ]),
-          hair,
-          0.95,
-          0.2,
-        ) +
+        (long
+          ? t.shape(
+              at([
+                [x - 6.4, y + 2.6, 1],
+                [x - 6, y - 4],
+                [x, y - 7.4],
+                [x + 5.8, y - 4],
+                [x + 6.2, y + 2, 1],
+                [x + 4.2, y - 2.4],
+                [x + 0.6, y - 4.6, 1],
+                [x - 3.4, y - 2.6],
+              ]),
+              hair,
+              0.95,
+              0.2,
+            ) +
+            t.line(
+              at([
+                [x - 4, y - 4.7],
+                [x, y - 5.9],
+                [x + 3.9, y - 4.7],
+              ]),
+              1.5,
+              "pink",
+            )
+          : t.shape(
+              at([
+                [x - 6.2, y + 1, 1],
+                [x - 5.8, y - 4.4],
+                [x, y - 7.4],
+                [x + 5.4, y - 5],
+                [x + 6, y - 2, 1],
+                [x + 1, y - 3.4],
+                [x - 3.4, y - 2.6],
+              ]),
+              hair,
+              0.95,
+              0.2,
+            )) +
         at([
           [x - 0.6, y - 0.6],
           [x + 3.4, y - 0.6],
@@ -294,7 +336,7 @@ const coasterArt = {
     };
     return (
       rider(-9, -17, -1, "yellow", "skin-brown", "hair-dark") +
-      rider(6, -17, 1, "teal", "skin-light", "hair-brown") +
+      rider(7.6, -16.6, 1, "teal", "skin-tan", "hair-brown", true) +
       t.shape(body, "purple", 1.25) +
       t.line(
         at([
