@@ -3,14 +3,33 @@
 
 /* Book diagrams are drawn up to 1.5 times their own size, so small ones are easy to read but not blurry. A diagram that would get
    taller than 600 px is enlarged less, or not at all. Photos keep their own size, and nothing is wider than the page (style.css). */
-function sizeDiagram(img) {
-  const w = img.naturalWidth,
-    h = img.naturalHeight;
+function sizeDiagram(img, w = img.naturalWidth, h = img.naturalHeight) {
   if (!w || !h || !img.closest("figure") || img.closest(".photo")) return;
   img.style.width = Math.round(w * Math.min(1.5, Math.max(1, 600 / h))) + "px";
 }
-document.addEventListener("load", (e) => e.target instanceof HTMLImageElement && sizeDiagram(e.target), true);
+const PIC_SIZE = {}; /* every picture shown since the app was opened: its address and its own width and height */
+document.addEventListener(
+  "load",
+  (e) => {
+    const p = e.target;
+    if (!(p instanceof HTMLImageElement)) return;
+    PIC_SIZE[p.src] = [p.naturalWidth, p.naturalHeight];
+    sizeDiagram(p);
+  },
+  true,
+);
+/* A page that was open before keeps room for its pictures while they load, so the text under them doesn't jump. */
+function holdPictures() {
+  main.querySelectorAll("figure img").forEach((p) => {
+    const z = PIC_SIZE[p.src];
+    if (!z || !z[0] || p.naturalWidth) return;
+    p.width = z[0];
+    p.height = z[1];
+    sizeDiagram(p, z[0], z[1]);
+  });
+}
 
+/* returns a promise that is done once the math is drawn. Once MathJax has loaded, that is before the page is shown. */
 function typeset(el) {
   const go = () => {
     try {
@@ -21,10 +40,9 @@ function typeset(el) {
     } catch (e) {}
   };
   if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
-    window.MathJax.startup.promise.then(go);
-  } else {
-    setTimeout(() => typeset(el), 150);
+    return window.MathJax.startup.promise.then(go);
   }
+  return new Promise((ok) => setTimeout(() => ok(typeset(el)), 150));
 }
 /* A drill's Work line is one equation. If it's wider than the screen once typeset, fitMath swaps in
    this stacked version: one "=" per line, lines lined up on the left, a new line at \Rightarrow and after ",\quad" or ",\ ". */

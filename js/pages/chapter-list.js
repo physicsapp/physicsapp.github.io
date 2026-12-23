@@ -46,11 +46,11 @@ function wireInstall() {
     };
 }
 async function renderMenu(my) {
-  crumb.textContent = "Chapters";
-  const last = +store("last-chapter");
-  main.innerHTML = `<p class="muted">Loading chapters…</p>`;
+  const loaded = sayLoading("Loading chapters…", my);
   const ready = await probeReady();
+  loaded();
   if (my !== ROUTE_N) return;
+  crumb.textContent = "Chapters";
   main.innerHTML = `
   ${bookSwitch("")}
   <header class="stack"><div class="eyebrow">University Physics, Volume ${BOOKSEL}</div><h1>${BOOKSEL === 2 ? "Physics 2 chapters" : "Chapters"}</h1>

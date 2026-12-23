@@ -71,14 +71,15 @@ function renderEquations() {
   });
 }
 async function renderEqPicker(my) {
-  crumb.textContent = "Key equations";
-  main.innerHTML = `<p class="muted">Loading chapters…</p>`;
+  const loaded = sayLoading("Loading chapters…", my);
   const r = await probeReady();
   if (my !== ROUTE_N) return;
   const l = pickOrder(r),
     last = +store("last-chapter");
   await Promise.all(l.map(fetchChapter));
+  loaded();
   if (my !== ROUTE_N) return;
+  crumb.textContent = "Key equations";
   const B = {};
   l.forEach((n) => {
     if (CACHE[n] && CACHE[n].D) B[n] = sheetOf(n);
@@ -109,9 +110,9 @@ async function renderEqPicker(my) {
     chs = document.getElementById("eqchs");
   const MAX = 30;
   let tm = 0;
-  q.addEventListener("input", () => {
+  q.addEventListener("input", (e) => {
     clearTimeout(tm);
-    tm = setTimeout(() => {
+    const find = () => {
       const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       if (!words.length) {
         hits.hidden = true;
@@ -139,6 +140,9 @@ async function renderEqPicker(my) {
           )
           .join("");
       typeset(hits);
-    }, 200);
+    };
+    /* typing waits for a pause; coming back to the tab (restoreView) shows the results right away */
+    if (e.isTrusted) tm = setTimeout(find, 200);
+    else find();
   });
 }

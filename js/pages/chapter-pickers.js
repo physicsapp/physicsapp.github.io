@@ -17,11 +17,19 @@ function showCur(el) {
     box = el && el.querySelector(".chips");
   if (c && box) box.scrollLeft = c.offsetLeft - box.offsetLeft - box.clientWidth / 2 + c.offsetWidth / 2;
 }
+/* the tapped number turns dark right away, while its chapter is still loading */
+function markChip(h) {
+  const c = main.querySelector(`a.chip[href="#${CSS.escape(h)}"]`);
+  if (!c) return;
+  main.querySelectorAll("a.chip[aria-current]").forEach((x) => x.removeAttribute("aria-current"));
+  c.setAttribute("aria-current", "page");
+}
 function chSwitch(sub) {
   if (READY_V) {
     const h = chipsHTML(sub, READY_V);
     if (!h) return "";
-    setTimeout(() => showCur(main.querySelector(".chswitch")), 0);
+    /* right after the page is drawn but before it is shown, so the row never shows up at Chapter 1 first and then moves */
+    queueMicrotask(() => showCur(main.querySelector(".chswitch")));
     return `<nav class="chswitch" aria-label="Switch chapter">${h}</nav>`;
   }
   probeReady().then((r) => {

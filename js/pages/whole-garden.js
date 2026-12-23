@@ -133,10 +133,11 @@ function wireField(r, my) {
     });
 }
 async function renderReviewPicker(my) {
-  crumb.textContent = "Review";
-  main.innerHTML = `<p class="muted">Loading chapters…</p>`;
+  const loaded = sayLoading("Loading chapters…", my);
   const r = await probeReady();
+  loaded();
   if (my !== ROUTE_N) return;
+  crumb.textContent = "Review";
   const l = pickOrder(r),
     last = +store("last-chapter");
   if (FSEL && bookOf(FSEL) !== BOOKSEL) FSEL = 0;
