@@ -23,10 +23,10 @@ TOYS.billiards = {
 
 /* ---------- the toy ----------
    Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
-   outline of a part that isn't earned yet. The table is seen from straight above, like in the minigame, and turned a little.
-   Points are measured from the middle of the table; at() turns them and puts them on the page. */
+   outline of a part that isn't earned yet. The table is seen from straight above, like in the minigame.
+   Points are measured from the middle of the table; at() puts them on the page. */
 const poolArt = {
-  at: (pts) => sketch.place(pts, 60, 60, -7),
+  at: (pts) => sketch.place(pts, 60, 60),
   /* a box w by h around the middle, with round corners */
   box: (w, h, r) =>
     [
@@ -273,7 +273,7 @@ function poolToy(have, label) {
       have.every(Boolean) && poolArt.shot(),
     ],
     label,
-    "-20 10 150 100",
+    "-20 16 149 87",
     true,
   );
 }
