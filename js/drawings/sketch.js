@@ -149,6 +149,15 @@ const sketch = (() => {
       [p[0] - x, p[1] - y, 1],
     ];
   };
+  /* a box or board from its corners, straight sided with slightly rounded corners. r: how round. */
+  tools.corners = (pts, r = 2) =>
+    pts.flatMap((p, i) => {
+      const toward = (q) => {
+        const f = Math.min(0.4, r / Math.hypot(q[0] - p[0], q[1] - p[1]));
+        return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 1];
+      };
+      return [toward(pts[(i + pts.length - 1) % pts.length]), [p[0], p[1], 1], toward(pts[(i + 1) % pts.length])];
+    });
   tools.ring = (x, y, r, n = 9, ry = r) =>
     Array.from({ length: n }, (_, i) => {
       const a = (i * 2 * Math.PI) / n;

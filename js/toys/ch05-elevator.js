@@ -21,24 +21,484 @@ TOYS.elevator = {
   wait: "Each plant that blooms adds a part. When all seven bloom, you can ride it.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all seven are there, a cat steps on the scale and the car goes up. */
+const elevatorArt = {
+  shaft: (have) => {
+    const t = sketch(307),
+      wall = (x) =>
+        sketch.corners(
+          [
+            [x, 33],
+            [x + 9, 33],
+            [x + 9, 165],
+            [x, 165],
+          ],
+          2,
+        ),
+      slab = (a, b) =>
+        sketch.corners(
+          [
+            [a, 25.6],
+            [b, 25.6],
+            [b, 33.4],
+            [a, 33.4],
+          ],
+          1.6,
+        );
+    const ground = t.line(
+      [
+        [1, 165.6],
+        [40, 165],
+        [80, 166],
+        [119, 165.4],
+      ],
+      1.15,
+      "ground",
+    );
+    if (!have)
+      return t.missing(wall(17)) + t.missing(wall(86)) + t.missing(slab(12, 52)) + t.missing(slab(60, 100)) + ground;
+    /* the bricks in each wall */
+    const bricks = (x) =>
+      t.lines(
+        [44, 55, 66, 77, 88, 99, 110, 121, 132, 143, 154].map((y) => [
+          [x + 0.8, y],
+          [x + 8.2, y + 0.2],
+        ]),
+        0.6,
+      ) +
+      t.lines(
+        [38.4, 60.4, 82.4, 104.4, 126.4, 148.4].map((y) => [
+          [x + 4.6, y - 4.4],
+          [x + 4.4, y + 5],
+        ]),
+        0.6,
+      );
+    return (
+      /* the back wall, with a line at every floor */
+      t.fill(
+        sketch.corners(
+          [
+            [25, 29],
+            [87, 29],
+            [87, 165],
+            [25, 165],
+          ],
+          1,
+        ),
+        "white",
+        0,
+      ) +
+      t.lines(
+        [62, 106].map((y) => [
+          [26, y],
+          [56, y + 0.3],
+          [86, y],
+        ]),
+        0.75,
+      ) +
+      t.lines(
+        [
+          [
+            [32, 44],
+            [37, 44],
+          ],
+          [
+            [75, 50],
+            [80, 50],
+          ],
+          [
+            [33, 71],
+            [37.6, 71],
+          ],
+          [
+            [74, 74],
+            [80, 74],
+          ],
+          [
+            [29.4, 156],
+            [34, 156],
+          ],
+          [
+            [79, 158],
+            [83, 158],
+          ],
+        ],
+        0.75,
+        "white-back",
+      ) +
+      t.shape(wall(17), "clay", 1.15) +
+      t.shape(wall(86), "clay", 1.15) +
+      bricks(17) +
+      bricks(86) +
+      t.shape(slab(12, 52), "metal", 1.15) +
+      t.shape(slab(60, 100), "metal", 1.15) +
+      ground
+    );
+  },
+  motor: (have) => {
+    const t = sketch(311),
+      box = sketch.corners(
+        [
+          [73, 9],
+          [94, 9],
+          [94, 25.6],
+          [73, 25.6],
+        ],
+        2.6,
+      );
+    if (!have) return t.missing(sketch.ring(65, 15, 10, 11)) + t.missing(box);
+    return (
+      t.shape(box, "yellow", 1.15) +
+      t.lines(
+        [79, 83, 87].map((x) => [
+          [x, 13],
+          [x + 0.2, 21.6],
+        ]),
+        0.9,
+      ) +
+      t.shape(sketch.ring(65, 15.4, 10, 12, 9.8), "metal", 1.2) +
+      t.shape(sketch.ring(65, 15.4, 6.2, 9), "white", 0.8, 0.4) +
+      t.lines(
+        [0.4, 1.45, 2.5].map((a) => [
+          [65 - 5.4 * Math.cos(a), 15.4 - 5.4 * Math.sin(a)],
+          [65 + 5.4 * Math.cos(a), 15.4 + 5.4 * Math.sin(a)],
+        ]),
+        0.8,
+      ) +
+      t.shape(sketch.ring(65, 15.4, 2, 7), "coral", 0.8, 0.3)
+    );
+  },
+  cable: (have) => {
+    const t = sketch(313),
+      rope = [
+        [57, 17],
+        [56.2, 34],
+        [55.8, 54],
+        [56, 75],
+      ];
+    if (!have) return t.missing(rope, false);
+    return t.rod(rope, "white", 3);
+  },
+  car: (have) => {
+    const t = sketch(317),
+      box = sketch.corners(
+        [
+          [31, 82],
+          [81, 82],
+          [81, 147],
+          [31, 147],
+        ],
+        3,
+      ),
+      inside = sketch.corners(
+        [
+          [36.6, 98],
+          [75.4, 98],
+          [75.4, 142.4],
+          [36.6, 142.4],
+        ],
+        1.4,
+      );
+    if (!have)
+      return (
+        t.missing(box) +
+        t.missing(
+          [
+            [43, 82],
+            [56, 74],
+            [69, 82],
+          ],
+          false,
+        )
+      );
+    return (
+      t.rod(
+        [
+          [42.6, 82, 1],
+          [56, 73.6, 1],
+          [69.4, 82, 1],
+        ],
+        "metal",
+        2.9,
+      ) +
+      t.shape(sketch.ring(56, 74, 2.6, 7), "metal", 0.95, 0.4) +
+      t.shape(box, "coral", 1.25) +
+      t.shape(inside, "cream", 1) +
+      /* the handrail inside */
+      t.line(
+        [
+          [37.4, 122],
+          [56, 121.6],
+          [74.8, 122],
+        ],
+        0.8,
+      ) +
+      /* the sign over the doors: going up to floor 5, for Chapter 5 */
+      t.shape(
+        sketch.corners(
+          [
+            [44, 84.8],
+            [68, 84.8],
+            [68, 95.2],
+            [44, 95.2],
+          ],
+          1.8,
+        ),
+        "page",
+        0.9,
+        0,
+      ) +
+      t.line(
+        [
+          [62.6, 87, 1],
+          [58.8, 87, 1],
+          [58.5, 89.6],
+          [61.6, 89.6],
+          [62.6, 91.4],
+          [61, 93.2],
+          [58.2, 92.7],
+        ],
+        1.15,
+      ) +
+      t.shape(
+        [
+          [51.4, 87, 1],
+          [54.6, 92.8, 1],
+          [48.2, 92.8, 1],
+        ],
+        "leaf",
+        0.7,
+        0,
+      )
+    );
+  },
+  scale: (have) => {
+    const t = sketch(331),
+      box = sketch.corners(
+        [
+          [46.4, 136.6],
+          [65.6, 136.6],
+          [66.8, 142.4],
+          [45.2, 142.4],
+        ],
+        1.4,
+      );
+    if (!have) return t.missing(box);
+    return (
+      t.shape(box, "blue", 1.05) +
+      t.shape(sketch.ring(56, 139.6, 3, 8, 1.9), "page", 0.6, 0) +
+      t.line(
+        [
+          [56, 140.8],
+          [57, 138.6],
+        ],
+        0.6,
+      )
+    );
+  },
+  cat: () => {
+    const t = sketch(337),
+      body = [
+        [51, 136.4, 1],
+        [50, 129],
+        [51.6, 121.6],
+        [56, 119],
+        [60.4, 121.6],
+        [62, 129],
+        [61, 136.4, 1],
+        [56, 137],
+      ],
+      head = [
+        [49.4, 107.4, 1],
+        [53, 110.4],
+        [59, 110.4],
+        [62.6, 107.4, 1],
+        [63.6, 115],
+        [61.6, 120],
+        [56, 121.8],
+        [50.4, 120],
+        [48.4, 115],
+      ];
+    return (
+      t.line(
+        [
+          [60.6, 134.6],
+          [65, 133],
+          [65, 127],
+          [63.6, 125],
+        ],
+        2.7,
+      ) +
+      t.line(
+        [
+          [60.6, 134.6],
+          [65, 133],
+          [65, 127],
+          [63.6, 125],
+        ],
+        1.2,
+        "orange",
+      ) +
+      t.shape(body, "orange", 1) +
+      t.line(
+        [
+          [56, 131],
+          [56, 136],
+        ],
+        0.7,
+      ) +
+      t.shape(head, "orange", 1.05) +
+      t.dot(53.2, 115, 0.95) +
+      t.dot(58.8, 115, 0.95) +
+      t.line(
+        [
+          [54.4, 117.6],
+          [55.3, 118.5],
+          [56, 117.6],
+          [56.7, 118.5],
+          [57.6, 117.6],
+        ],
+        0.65,
+      ) +
+      t.lines(
+        [
+          [
+            [55, 110.8],
+            [55, 112.4],
+          ],
+          [
+            [57, 110.8],
+            [57, 112.4],
+          ],
+        ],
+        0.65,
+      )
+    );
+  },
+  doors: (have) => {
+    const t = sketch(347),
+      door = (a, b) =>
+        sketch.corners(
+          [
+            [a, 98],
+            [b, 98],
+            [b, 142.4],
+            [a, 142.4],
+          ],
+          1.2,
+        );
+    if (!have) return t.missing(door(36.6, 45)) + t.missing(door(67, 75.4));
+    return (
+      t.shape(door(36.6, 45), "teal", 1.1) +
+      t.shape(door(67, 75.4), "teal", 1.1) +
+      t.lines(
+        [
+          [
+            [42.8, 103],
+            [42.6, 137],
+          ],
+          [
+            [69.4, 103],
+            [69.6, 137],
+          ],
+        ],
+        0.7,
+      ) +
+      t.lines(
+        [
+          [
+            [39, 104],
+            [39, 112],
+          ],
+          [
+            [72.4, 104],
+            [72.4, 112],
+          ],
+        ],
+        1.1,
+        "page",
+      )
+    );
+  },
+  buttons: (have) => {
+    const t = sketch(349),
+      plate = sketch.corners(
+        [
+          [97, 101],
+          [113, 101],
+          [113, 131],
+          [97, 131],
+        ],
+        2.4,
+      );
+    if (!have) return t.missing(plate);
+    return (
+      t.shape(plate, "lilac", 1.15) +
+      t.shape(sketch.ring(105, 109.2, 5, 9), "yellow", 0.95, 0.4) +
+      t.shape(sketch.ring(105, 122.8, 5, 9), "page", 0.95, 0) +
+      t.line(
+        [
+          [102.6, 110.4, 1],
+          [105, 107.2, 1],
+          [107.4, 110.4, 1],
+        ],
+        1.2,
+      ) +
+      t.line(
+        [
+          [102.6, 121.6, 1],
+          [105, 124.8, 1],
+          [107.4, 121.6, 1],
+        ],
+        1.2,
+      )
+    );
+  },
+  moving: () => {
+    const t = sketch(353);
+    return t.lines(
+      [
+        [
+          [38, 151.6],
+          [38, 158],
+        ],
+        [
+          [50, 151.4],
+          [50, 161.4],
+        ],
+        [
+          [62, 151.4],
+          [62, 161],
+        ],
+        [
+          [74, 151.6],
+          [74, 157.6],
+        ],
+      ],
+      1,
+    );
+  },
+};
 function elevatorToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d, w) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="${w || 2.6}" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${L(0, "M28 20 V164 M92 20 V164 M28 20 H92 M28 62 h-6 M28 104 h-6 M28 146 h-6")}
-    ${P(1, "M50 12 h20 v8 h-20 Z M53 30 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z", "var(--muted)")}
-    ${L(2, "M60 37 V74", 1.8)}
-    ${P(3, "M36 74 h48 v62 h-48 Z", "var(--accent-soft)")}
-    ${P(4, "M39 79 h9 v54 h-9 Z M72 79 h9 v54 h-9 Z", "var(--petal-6)")}
-    ${P(5, "M98 108 h12 v22 h-12 Z", "var(--muted)")}${on(5) ? `<circle cx="104" cy="114" r="2.4" fill="var(--petal-2)"/><circle cx="104" cy="124" r="2.4" fill="var(--petal-2)"/>` : ""}
-    ${P(6, "M51 126 h18 v6 h-18 Z", "var(--petal-5)")}
-    <path d="M4 164 h112" stroke="var(--rule)" stroke-width="1.5"/>
-  </svg>`;
+  const [shaft, motor, cable, car, doors, buttons, scale] = have,
+    all = have.every(Boolean);
+  return toyPicture(
+    [
+      elevatorArt.shaft(shaft),
+      elevatorArt.cable(cable),
+      elevatorArt.motor(motor),
+      elevatorArt.car(car),
+      elevatorArt.scale(scale),
+      all && elevatorArt.cat(),
+      elevatorArt.doors(doors),
+      elevatorArt.buttons(buttons),
+      all && elevatorArt.moving(),
+    ],
+    label,
+    "-1 0 122 172",
+  );
 }
 /* ---------- Chapter 5: elevator ----------
    g = 10 m/s² as in the Ch 5 notes, up is positive. Every ride: 0.5 s at rest, 2 s speeding up at a, 1.5 s at steady speed,

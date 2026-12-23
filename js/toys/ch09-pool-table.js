@@ -21,7 +21,339 @@ TOYS.billiards = {
   wait: "Each plant that blooms adds a part. When all seven bloom, you can shoot pool.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all seven are there, the cue stick takes its shot. */
+const poolArt = {
+  ground: () =>
+    sketch(433).line(
+      [
+        [-9, 147.4],
+        [36, 146.8],
+        [84, 147.8],
+        [125, 147.2],
+      ],
+      1.15,
+      "ground",
+    ),
+  bed: (have) => {
+    const t = sketch(439),
+      cloth = sketch.corners(
+        [
+          [33, 50],
+          [87, 50],
+          [105, 95],
+          [15, 95],
+        ],
+        2,
+      ),
+      leg = (x) => [
+        [x - 6, 116, 1],
+        [x + 6, 116, 1],
+        [x + 5, 124],
+        [x + 3.4, 130],
+        [x + 4.4, 136],
+        [x + 5.4, 146.4, 1],
+        [x - 5.4, 146.4, 1],
+        [x - 4.4, 136],
+        [x - 3.4, 130],
+        [x - 5, 124],
+      ],
+      apron = sketch.corners(
+        [
+          [6, 104],
+          [114, 104],
+          [111, 120],
+          [9, 120],
+        ],
+        2,
+      );
+    if (!have) return t.missing(cloth) + t.missing(leg(20)) + t.missing(leg(100)) + t.missing(apron);
+    return (
+      t.shape(leg(20), "clay", 1.15) +
+      t.shape(leg(100), "clay", 1.15) +
+      t.lines(
+        [
+          [
+            [16, 130.4],
+            [24, 130.4],
+          ],
+          [
+            [96, 130.4],
+            [104, 130.4],
+          ],
+        ],
+        0.8,
+      ) +
+      t.shape(apron, "clay", 1.2) +
+      t.lines(
+        [
+          [
+            [14, 115.6],
+            [34, 116],
+          ],
+          [
+            [86, 116],
+            [106, 115.6],
+          ],
+        ],
+        0.7,
+      ) +
+      /* number 9, for Chapter 9 */
+      t.shape(sketch.ring(60, 112, 7.4, 10, 6.8), "yellow", 1, 0.4) +
+      t.line(
+        [
+          [62.7, 109.6],
+          [60.4, 112],
+          [57.6, 110.4],
+          [58.6, 107.7],
+          [61.6, 107.5],
+          [62.8, 109.8],
+          [62.3, 112.8],
+          [60.6, 116.3],
+        ],
+        1.25,
+      ) +
+      t.shape(cloth, "leaf", 1.1)
+    );
+  },
+  rails: (have) => {
+    const t = sketch(443),
+      outer = [
+        [24, 41],
+        [96, 41],
+        [118, 105],
+        [2, 105],
+      ],
+      inner = [
+        [33, 50],
+        [87, 50],
+        [105, 95],
+        [15, 95],
+      ];
+    if (!have) return t.missing(sketch.corners(outer, 4)) + t.missing(sketch.corners(inner, 2));
+    /* four boards, then one line around the outside and one around the inside */
+    const boards = outer.map((p, i) =>
+      [p, outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]].map(([x, y]) => [x, y, 1]),
+    );
+    return (
+      boards.map((p) => t.fill(sketch.corners(p, 0.6), "page", 0)).join("") +
+      boards.map((p) => t.fill(sketch.corners(p, 0.6), "orange", 0.3)).join("") +
+      t.lines(
+        outer.map((p, i) => [p, inner[i]]),
+        0.7,
+      ) +
+      t.line(sketch.corners(outer, 3), 1.2, "pen", true) +
+      t.line(sketch.corners(inner, 1.4), 1.05, "pen", true) +
+      /* the little diamonds players aim with */
+      [
+        [45, 45.4],
+        [75, 45.4],
+        [35, 100.2],
+        [83, 100.2],
+        [18.6, 73],
+        [101.4, 73],
+      ]
+        .map(([x, y]) => t.dot(x, y, 1, "page"))
+        .join("")
+    );
+  },
+  pockets: (have) => {
+    const t = sketch(449);
+    return [
+      [30, 47, 0.8],
+      [60, 46, 0.8],
+      [90, 47, 0.8],
+      [10.6, 98.4, 1.1],
+      [60, 99.4, 1.1],
+      [109.4, 98.4, 1.1],
+    ]
+      .map(([x, y, s]) =>
+        have
+          ? t.shape(sketch.ring(x, y, 7 * s, 9, 5.2 * s), "metal", 1, 0.3) +
+            t.fill(sketch.ring(x, y + 0.3, 4.6 * s, 8, 3.2 * s), "pen", 0)
+          : t.missing(sketch.ring(x, y, 7 * s, 9, 5.2 * s)),
+      )
+      .join("");
+  },
+  eight: (have) => {
+    const t = sketch(457),
+      ball = sketch.ring(80, 65, 7.4, 11);
+    if (!have) return t.missing(ball);
+    return (
+      t.shape(ball, "pen", 1.1, 0) +
+      t.fill(sketch.ring(80.4, 64.6, 4.4, 9), "page", 0) +
+      t.line(
+        [
+          [80.4, 64.5],
+          [79, 63.2],
+          [80.4, 61.9],
+          [81.8, 63.2],
+          [80.4, 64.5],
+          [78.8, 66],
+          [80.4, 67.5],
+          [82, 66],
+        ],
+        0.9,
+        "pen",
+        true,
+      )
+    );
+  },
+  cue: (have) => {
+    const t = sketch(461),
+      ball = sketch.ring(46, 77, 8.6, 11);
+    if (!have) return t.missing(ball);
+    return (
+      t.shape(ball, "white", 1.2, 0.5) +
+      t.line(
+        [
+          [41, 75],
+          [42.6, 72],
+          [45, 70.8],
+        ],
+        1.1,
+        "page",
+      ) +
+      t.line(
+        [
+          [52, 79],
+          [50, 82],
+          [47, 83.2],
+        ],
+        0.6,
+      )
+    );
+  },
+  chalk: (have) => {
+    const t = sketch(463),
+      top = [
+        [88, 93.4, 1],
+        [92, 90, 1],
+        [101, 90, 1],
+        [98, 93.4, 1],
+      ],
+      front = sketch.corners(
+        [
+          [88, 93.4],
+          [98, 93.4],
+          [98, 102.4],
+          [88, 102.4],
+        ],
+        1,
+      ),
+      side = sketch.corners(
+        [
+          [98, 93.4],
+          [101, 90],
+          [101, 98.8],
+          [98, 102.4],
+        ],
+        0.8,
+      );
+    if (!have)
+      return t.missing(
+        sketch.corners(
+          [
+            [88, 93.4],
+            [92, 90],
+            [101, 90],
+            [101, 98.8],
+            [98, 102.4],
+            [88, 102.4],
+          ],
+          1,
+        ),
+      );
+    return (
+      t.shape(side, "blue", 1, 0) +
+      t.shape(front, "blue", 1.05, 0) +
+      t.shape(top, "white", 0.95, 0) +
+      t.fill(sketch.ring(94.6, 91.8, 2.6, 7, 0.9), "sky-back", 0)
+    );
+  },
+  stick: (have) => {
+    const t = sketch(467),
+      /* s: 0 at the tip, 1 at the thick end */
+      on = (s) => [36 - 47.6 * s, 80 + 13.4 * s],
+      part = (a, b, w, v) => {
+        const p = sketch.beam(on(a), on(b), w),
+          q = sketch.beam(on(a), on(b), v);
+        return [p[0], q[1], q[2], p[3]];
+      };
+    if (!have) return t.missing([on(0), on(1)], false);
+    return (
+      t.shape(part(0, 1, 3, 6), "wood", 1.1) +
+      t.shape(part(0.62, 1, 4.9, 6.2), "purple", 1.05, 0.4) +
+      t.lines(
+        [
+          [0.7, 0.72],
+          [0.78, 0.8],
+        ].map(([a]) => {
+          const b = sketch.beam(on(a), on(a + 0.01), 5);
+          return [b[0], b[3]];
+        }),
+        0.9,
+        "page",
+      ) +
+      t.shape(part(0, 0.07, 3, 3.2), "blue", 0.9, 0)
+    );
+  },
+  shot: () => {
+    const t = sketch(479);
+    return (
+      t.lines(
+        [
+          [
+            [35, 73],
+            [31, 70.6],
+          ],
+          [
+            [38.6, 67.8],
+            [36.2, 64],
+          ],
+          [
+            [39.6, 87],
+            [37.6, 90.4],
+          ],
+        ],
+        1.05,
+      ) +
+      t.lines(
+        [
+          [
+            [57.4, 70.6],
+            [63, 69],
+          ],
+          [
+            [58.4, 75.6],
+            [65.4, 73.6],
+          ],
+        ],
+        1.05,
+      )
+    );
+  },
+};
+function poolToy(have, label) {
+  const [bed, rails, pockets, cue, eight, chalk, stick] = have;
+  return toyPicture(
+    [
+      poolArt.ground(),
+      poolArt.bed(bed),
+      poolArt.rails(rails),
+      poolArt.pockets(pockets),
+      poolArt.eight(eight),
+      poolArt.chalk(chalk),
+      poolArt.cue(cue),
+      poolArt.stick(stick),
+      have.every(Boolean) && poolArt.shot(),
+    ],
+    label,
+    "-14 36 142 114",
+    true,
+  );
+}
 /* ---------- Chapter 9: billiards ----------
    Top view of a 9 foot table in meters (2.54 by 1.27 playing surface), x to the right, y up.
    poolRun steps every ball with rolling friction (constant deceleration a), cushion bounces (normal speed times POOL.e),
@@ -43,31 +375,6 @@ const POOL_POCKETS = [
 ];
 const poolD = (x) => (x * 180) / Math.PI,
   poolR = (x) => (x * Math.PI) / 180;
-function poolToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const R = (k, x, y, w, h, rx, fill) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.2"` : off}/>`;
-  const C = (k, x, y, r, fill) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.1"` : off}/>`;
-  const pk = [
-    [27, 23],
-    [93, 23],
-    [27, 88],
-    [93, 88],
-    [27, 153],
-    [93, 153],
-  ];
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${R(1, 17, 13, 86, 150, 7, "#8a5a3c")}
-    ${R(0, 27, 23, 66, 130, 2, "var(--turf)")}
-    ${pk.map(([x, y]) => C(2, x, y, 4.6, "#1c1c1c")).join("")}
-    ${C(4, 60, 58, 5, "#1c1c1c")}${on(4) ? `<circle cx="60" cy="58" r="2" fill="#f4f1e8"/>` : ""}
-    ${C(3, 60, 124, 5, "#f4f1e8")}
-    ${on(6) ? `<path d="M62 131 L84 172" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M62 131 L84 172" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/><path d="M62.4 131.8 L64 134.8" stroke="var(--accent)" stroke-width="3"/>` : `<path d="M62 131 L84 172" ${off.replace('fill="none" ', "")}/>`}
-    ${R(5, 100, 164, 9, 8, 1.5, "var(--accent)")}
-  </svg>`;
-}
 /* steps the balls; o: {balls:[{x,y,vx,vy,m,id}], start: time each ball's motion begins, ghost:(after first hit) speed, tMax} */
 function poolRun(o) {
   const dt = 0.001,
