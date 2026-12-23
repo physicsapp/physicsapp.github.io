@@ -23,7 +23,7 @@ function probeReady() {
 function loadSetup() {
   if (SETUP) return SETUP;
   const soft = (u) =>
-    fetch(u, { cache: "no-cache" })
+    getText(u) /* index.html already asked for these */
       .then((r) => (r.ok ? r.text() : null))
       .catch(() => null);
   SETUP = Promise.all([soft("settings.txt"), soft("schedule.txt")]).then(([st, sc]) => {
@@ -49,10 +49,9 @@ function loadSetup() {
 /* returns "ok", "missing" (no book file yet), or "error" (the site couldn't be reached) */
 async function fetchChapter(n) {
   if (CACHE[n]) return "ok";
-  const opt = { cache: "no-cache" };
   let b, nt;
   try {
-    [b, nt] = await Promise.all([fetch(bookFile(n), opt), fetch(notesFile(n), opt).catch(() => null)]);
+    [b, nt] = await Promise.all([getText(bookFile(n)), getText(notesFile(n)).catch(() => null)]);
   } catch (e) {
     return "error";
   }

@@ -6,6 +6,8 @@
    so phones can tell a new copy is out.
    On launch the app quietly reads the site's index.html, and if its version differs it shows an Update bar.
    Notes, book and settings files are already read fresh each time, so they don't need this. */
+/* after an update the address has ?v=time in it. Taken out here, so opening this tab again later is an ordinary, quick open */
+if (/[?&]v=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
 async function latestVersion() {
   try {
     const r = await fetch("./index.html?check=" + Date.now(), { cache: "no-store" });
