@@ -31,16 +31,19 @@ let TABM = store("tabs") || {},
   LASTHASH = null,
   RESTORE = false;
 const VIEW = {};
+function markTab(t) {
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    if (a.dataset.tab === t) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
 function setTab(t) {
   CURTAB = t;
   if (t) {
     TABM[t] = location.hash || "#chapters";
     store("tabs", TABM);
   }
-  document.querySelectorAll(".tabs a").forEach((a) => {
-    if (a.dataset.tab === t) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
+  markTab(t);
   setTabLinks();
 }
 function snapView() {
@@ -52,6 +55,8 @@ function snapView() {
   };
   LASTHASH = null;
 }
+/* Runs in the same step that draws the page, so the page is never shown at the top first and then moved (that looked like a
+   flash). Returns a function that puts the scroll back once more, for when the math is in and the page has its real height. */
 function restoreView(h) {
   const v = VIEW[h];
   if (!v) {
@@ -70,17 +75,18 @@ function restoreView(h) {
       el.dispatchEvent(new Event("input"));
     }
   });
-  /* math and search results change the page height for a moment, so try the scroll a few times unless the student moves first */
+  /* pictures that load late change the page height, so try the scroll a few more times unless the student moves first */
   let moved = false;
   const stop = () => {
     moved = true;
   };
   ["wheel", "touchstart", "keydown"].forEach((e) => window.addEventListener(e, stop, { once: true, passive: true }));
-  [0, 120, 350, 800, 1400].forEach((ms) =>
-    setTimeout(() => {
-      if (!moved && LASTHASH === h) window.scrollTo(0, v.y);
-    }, ms),
-  );
+  const back = () => {
+    if (!moved && LASTHASH === h) window.scrollTo(0, v.y);
+  };
+  back();
+  [120, 350, 800, 1400].forEach((ms) => setTimeout(back, ms));
+  return back;
 }
 function wireTabs() {
   document.querySelectorAll(".tabs a").forEach((a) =>
@@ -98,6 +104,7 @@ function wireTabs() {
         return;
       }
       RESTORE = true;
+      markTab(t); /* the tapped tab lights up right away, while its page is still being made */
     }),
   );
   const keep = () => {
@@ -143,9 +150,10 @@ async function route() {
     const r = RESTORE;
     RESTORE = false;
     LASTHASH = location.hash;
-    if (r) restoreView(LASTHASH);
-    else window.scrollTo(0, 0);
-    typeset(main);
+    holdPictures();
+    const back = r && restoreView(LASTHASH);
+    if (!r) window.scrollTo(0, 0);
+    typeset(main).then(() => back && back());
   };
   if ((m = h.match(/^book([12])(?:\/(equations|review))?$/))) {
     const ok = m[1] === "1" || P2ON;
@@ -199,15 +207,15 @@ async function route() {
     return;
   }
   if (want !== CH) {
-    main.innerHTML = `<p class="muted">Loading chapter…</p>`;
+    const loaded = sayLoading("Loading chapter…", my);
+    markChip(h);
     let st = await fetchChapter(want);
+    const try3 = st !== "ok" && !m && want !== 3;
+    if (try3 && my === ROUTE_N) st = await fetchChapter(3);
+    loaded();
     if (my !== ROUTE_N) return;
-    if (st !== "ok" && !m && want !== 3) {
-      st = await fetchChapter(3);
-      if (my !== ROUTE_N) return;
-      if (st === "ok") {
-        useChapter(3);
-      }
+    if (try3) {
+      if (st === "ok") useChapter(3);
     } else if (st === "ok" && CACHE[want].bad) {
       setTab("learn");
       loadFail(CACHE[want].bad);
