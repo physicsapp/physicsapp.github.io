@@ -21,24 +21,567 @@ TOYS.yard = {
   wait: "Each plant that blooms adds a part. When all seven bloom, you can play.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Seen straight on, with the ground and the pool cut open. Once all seven are there, the water runs. */
+const backyardArt = {
+  /* the grass on each side of the pool */
+  ground: () => {
+    const t = sketch(661),
+      tuft = (x) =>
+        t.lines(
+          [
+            [
+              [x, 105],
+              [x - 2.6, 100.4],
+            ],
+            [
+              [x + 1, 105],
+              [x + 1.2, 98.6],
+            ],
+            [
+              [x + 2, 105],
+              [x + 5, 100.8],
+            ],
+          ],
+          0.95,
+          "leaf",
+        );
+    return (
+      t.lines(
+        [
+          [
+            [-1, 105.4],
+            [22, 104.8],
+            [45, 105.3],
+          ],
+          [
+            [127, 105.3],
+            [140, 104.8],
+            [152, 105.3],
+          ],
+        ],
+        1.2,
+        "ground",
+      ) +
+      t.lines(
+        [
+          [
+            [8, 113],
+            [13, 113.2],
+          ],
+          [
+            [24, 119],
+            [30, 118.8],
+          ],
+          [
+            [12, 128],
+            [17, 128.2],
+          ],
+          [
+            [34, 131],
+            [38, 130.8],
+          ],
+          [
+            [134, 114],
+            [139, 113.8],
+          ],
+          [
+            [142, 124],
+            [147, 124.2],
+          ],
+          [
+            [133, 133],
+            [137, 132.8],
+          ],
+        ],
+        1,
+        "ground",
+      ) +
+      tuft(1) +
+      tuft(130) +
+      tuft(149)
+    );
+  },
+  pool: (have) => {
+    const t = sketch(673),
+      wall = sketch.corners(
+        [
+          [45, 101],
+          [52, 101],
+          [52, 137],
+          [120, 137],
+          [120, 101],
+          [127, 101],
+          [127, 144],
+          [45, 144],
+        ],
+        2.2,
+      ),
+      water = [
+        [52, 109, 1],
+        [58, 107.4],
+        [64, 109],
+        [70, 110.4],
+        [76, 109],
+        [82, 107.4],
+        [88, 109],
+        [94, 110.4],
+        [100, 109],
+        [106, 107.4],
+        [112, 109],
+        [120, 109.6, 1],
+        [120, 137, 1],
+        [52, 137, 1],
+      ];
+    if (!have) return t.missing(wall);
+    return (
+      t.fill(
+        [
+          [52, 109, 1],
+          [120, 109, 1],
+          [120, 138, 1],
+          [52, 138, 1],
+        ],
+        "blue",
+        0,
+      ) +
+      t.fill(water, "blue", 0) +
+      t.line(water.slice(0, 12), 1.1) +
+      t.lines(
+        [
+          [
+            [84, 119],
+            [88, 117.6],
+            [92, 119.2],
+          ],
+          [
+            [104, 122],
+            [108, 120.6],
+            [112, 122.2],
+          ],
+          [
+            [93, 130],
+            [97, 128.6],
+            [101, 130.2],
+          ],
+        ],
+        1.1,
+        "page",
+      ) +
+      t.shape(wall, "coral", 1.25, 0.6) +
+      t.shape(
+        sketch.corners(
+          [
+            [41, 98.4],
+            [55, 98.4],
+            [55, 104],
+            [41, 104],
+          ],
+          1.6,
+        ),
+        "white",
+        1.1,
+        0.4,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [117, 98.4],
+            [131, 98.4],
+            [131, 104],
+            [117, 104],
+          ],
+          1.6,
+        ),
+        "white",
+        1.1,
+        0.4,
+      )
+    );
+  },
+  gauge: (have) => {
+    const t = sketch(677),
+      ruler = sketch.corners(
+        [
+          [57, 102],
+          [67, 102],
+          [67, 136.6],
+          [57, 136.6],
+        ],
+        1.6,
+      );
+    if (!have) return t.missing(ruler);
+    return (
+      t.shape(ruler, "yellow", 1.15, 0.6) +
+      t.lines(
+        [0, 1, 2, 3, 4, 5].map((i) => [
+          [57.4, 106.6 + i * 5],
+          [i % 2 ? 60.4 : 62.8, 106.6 + i * 5],
+        ]),
+        0.95,
+      ) +
+      t.shape(
+        [
+          [67.4, 126.4, 1],
+          [73, 123.2, 1],
+          [72.8, 129.6, 1],
+        ],
+        "red",
+        0.95,
+        0.2,
+      )
+    );
+  },
+  raft: (have) => {
+    const t = sketch(683),
+      foam = sketch.corners(
+        [
+          [72, 102],
+          [108, 102],
+          [108, 112.4],
+          [72, 112.4],
+        ],
+        3.4,
+      );
+    if (!have) return t.missing(foam);
+    return (
+      t.shape(foam, "pink", 1.2, 0.8) +
+      [75.6, 101]
+        .map((x) =>
+          t.fill(
+            [
+              [x, 102.4, 1],
+              [x + 3.4, 102.4, 1],
+              [x + 3.4, 112, 1],
+              [x, 112, 1],
+            ],
+            "page",
+            0,
+          ),
+        )
+        .join("") +
+      t.line(foam, 1.2, "pen", true) +
+      /* number 14, for Chapter 14 */
+      t.number("14", 90, 107.2, 7, 1.3)
+    );
+  },
+  jack: (have) => {
+    const t = sketch(691),
+      body = [
+        [8, 94.6, 1],
+        [14, 90.6, 1],
+        [36, 92, 1],
+        [39, 100.6, 1],
+        [8, 100.6, 1],
+      ],
+      handle = [
+        [12, 91.6],
+        [5, 82],
+        [0, 72],
+      ];
+    if (!have)
+      return (
+        t.missing(body) +
+        t.missing(handle, false) +
+        t.missing(
+          [
+            [14, 90.6],
+            [33, 83],
+          ],
+          false,
+        )
+      );
+    return (
+      t.rod(handle, "metal", 3.8) +
+      t.rod(
+        [
+          [2.6, 77.4],
+          [1.2, 74.4],
+          [-0.2, 71.4],
+        ],
+        "tire",
+        5,
+      ) +
+      /* the lifting arm and the round plate on top */
+      t.rod(
+        [
+          [13, 94.6],
+          [22, 88.4],
+          [31, 83.4],
+        ],
+        "metal",
+        5,
+      ) +
+      t.shape(body, "red", 1.25, 0.7) +
+      t.shape(
+        sketch.corners(
+          [
+            [26, 78.6],
+            [37, 78.6],
+            [37, 82.6],
+            [26, 82.6],
+          ],
+          1.4,
+        ),
+        "metal",
+        1.05,
+        0.3,
+      ) +
+      t.line(
+        [
+          [17, 96.2],
+          [30, 96.4],
+        ],
+        1.2,
+        "page",
+      ) +
+      [13, 34.4].map((x) => t.shape(sketch.ring(x, 101, 3.9, 9), "tire", 1.1, 0.3) + t.dot(x, 101, 0.9)).join("")
+    );
+  },
+  hose: (have) => {
+    const t = sketch(701),
+      loops = [sketch.ring(20, 47, 14.6, 14), sketch.ring(20, 47, 9.6, 12)],
+      end = [
+        [33, 41],
+        [39, 49.4],
+        [43.4, 50.6],
+        [46, 43],
+        [50, 36.6],
+      ];
+    if (!have)
+      return (
+        t.missing(loops[0]) +
+        t.missing(loops[1]) +
+        t.missing(end, false) +
+        t.missing(
+          [
+            [20, 62],
+            [20, 104],
+          ],
+          false,
+        )
+      );
+    return (
+      t.rod(
+        [
+          [20, 104.6],
+          [20.2, 76],
+          [20, 47],
+        ],
+        "wood",
+        6,
+      ) +
+      t.line(end, 4.6) +
+      t.line(end, 2.4, "leaf") +
+      loops.map((l) => t.line(l, 4.6, "pen", true) + t.line(l, 2.4, "leaf", true)).join("") +
+      t.shape(sketch.ring(20, 47, 4.4, 9), "orange", 1.05, 0.3) +
+      t.dot(20, 47, 1)
+    );
+  },
+  nozzle: (have) => {
+    const t = sketch(709),
+      at = (p) => sketch.place(p, 51, 35, -34),
+      tip = at([
+        [-3, -3, 1],
+        [4, -3.4, 1],
+        [13, -5, 1],
+        [13, 5, 1],
+        [4, 3.4, 1],
+        [-3, 3, 1],
+      ]);
+    if (!have) return t.missing(tip);
+    return (
+      t.shape(tip, "yellow", 1.15, 0.4) +
+      t.shape(
+        at([
+          [-5, -4, 1],
+          [0.6, -4, 1],
+          [0.6, 4, 1],
+          [-5, 4, 1],
+        ]),
+        "orange",
+        1,
+        0.2,
+      ) +
+      t.line(
+        at([
+          [9.4, -4],
+          [9.4, 4],
+        ]),
+        0.8,
+      )
+    );
+  },
+  slide: (have) => {
+    const t = sketch(719),
+      chute = [
+        [137, 31],
+        [130, 33],
+        [126, 41],
+        [126, 54],
+        [124, 67],
+        [118, 78],
+        [109, 86],
+      ];
+    if (!have)
+      return (
+        t.missing(chute, false) +
+        t.missing(
+          [
+            [137, 104],
+            [137, 32],
+          ],
+          false,
+        ) +
+        t.missing(
+          [
+            [146, 104],
+            [146, 32],
+          ],
+          false,
+        )
+      );
+    return (
+      [40, 51, 62, 73, 84, 95]
+        .map((y) =>
+          t.rod(
+            [
+              [136, y],
+              [141, y + 0.2],
+              [146, y],
+            ],
+            "metal",
+            3,
+          ),
+        )
+        .join("") +
+      t.rod(
+        [
+          [136, 104.6],
+          [136.2, 62],
+          [136, 20],
+        ],
+        "purple",
+        4.4,
+      ) +
+      t.rod(
+        [
+          [146, 104.6],
+          [146.2, 62],
+          [146, 20],
+        ],
+        "purple",
+        4.4,
+      ) +
+      t.line(chute, 9.4) +
+      t.line(chute, 7, "orange") +
+      t.line(
+        [
+          [133.4, 32.8],
+          [128.4, 39],
+          [128, 52],
+        ],
+        1,
+        "page",
+      )
+    );
+  },
+  splash: () => {
+    const t = sketch(727),
+      arc = (dx, dy) => [
+        [62, 26],
+        [69, 23.6],
+        [77, 30],
+        [82 + dx, 45],
+        [84.4 + dx, 80 + dy],
+      ],
+      drop = (x, y, s) =>
+        t.shape(
+          sketch.place(
+            [
+              [0, -4, 1],
+              [2.4, 0.4],
+              [0, 3],
+              [-2.4, 0.4],
+            ],
+            x,
+            y,
+            0,
+            s,
+          ),
+          "blue",
+          0.8,
+          0.2,
+        );
+    return (
+      /* the water, and a duck having a shower on the raft */
+      t.line(arc(0, 6), 3.4, "blue") +
+      t.line(arc(-4, 2), 1.5, "blue") +
+      t.line(arc(4, -4), 1.5, "blue") +
+      t.shape(
+        [
+          [78, 101.4, 1],
+          [77.4, 95, 1],
+          [81.6, 96.8],
+          [84, 96],
+          [83.4, 91.8],
+          [86.4, 88.4],
+          [90.8, 89.4],
+          [92, 93.4],
+          [91, 96.4],
+          [93.4, 99],
+          [91.6, 102.4],
+          [84, 103],
+        ],
+        "yellow",
+        1.1,
+        0.4,
+      ) +
+      t.shape(
+        [
+          [91.6, 92, 1],
+          [96.4, 93.8, 1],
+          [91.6, 95.4, 1],
+        ],
+        "orange",
+        0.85,
+        0.2,
+      ) +
+      t.dot(88.8, 92.2, 0.9) +
+      t.line(
+        [
+          [82.4, 99],
+          [85, 100.4],
+          [87.6, 98.6],
+        ],
+        0.8,
+      ) +
+      drop(74, 90, 0.9) +
+      drop(97, 86, 0.9) +
+      drop(94.4, 79, 0.7) +
+      drop(76.4, 81.6, 0.7)
+    );
+  },
+};
 function backyardToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d, w, c) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="${c || "var(--ink)"}" stroke-width="${w || 2}" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    <path d="M4 120 h112" stroke="var(--rule)" stroke-width="1.5"/>
-    ${P(0, "M10 120 h94 v42 h-94 Z", "var(--card)")}${on(0) ? '<path d="M11 127 h92 v34 h-92 Z" fill="var(--petal-5)" opacity=".35"/><path d="M11 127 q6 -2 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t8 0" fill="none" stroke="var(--petal-5)" stroke-width="1.2"/>' : ""}
-    ${P(1, "M14 134 h12 v22 h-12 Z", "var(--card)")}${on(1) ? '<path d="M14 140 h4 M14 146 h6 M14 152 h4" stroke="var(--ink)" stroke-width="1"/><circle cx="22" cy="140" r="2.2" fill="var(--petal-1)"/>' : ""}
-    ${P(2, "M10 112 h28 l4 -6 h-26 Z", "var(--petal-1)")}${L(2, "M14 106 L4 88", 1.8)}${on(2) ? '<circle cx="16" cy="114" r="3" fill="var(--ink)"/><circle cx="36" cy="114" r="3" fill="var(--ink)"/><path d="M34 106 v-8 h6" fill="none" stroke="var(--ink)" stroke-width="1.6"/>' : ""}
-    ${P(3, "M44 126 h30 v5 h-30 Z", "var(--accent-soft)")}
-    ${on(4) ? '<circle cx="24" cy="54" r="11" fill="none" stroke="var(--leaf)" stroke-width="2.2"/><circle cx="24" cy="54" r="6" fill="none" stroke="var(--leaf)" stroke-width="2.2"/><path d="M24 66 v20 M18 86 h12" stroke="var(--ink)" stroke-width="1.4"/><path d="M35 54 Q46 44 52 58" fill="none" stroke="var(--leaf)" stroke-width="2.2"/>' : `<circle cx="24" cy="54" r="11" ${off}/><path d="M35 54 Q46 44 52 58" ${off}/>`}
-    ${P(5, "M51 56 l6 -4 l3 4 l-6 4 Z", "var(--petal-2)")}${on(5) ? '<path d="M60 54 Q74 48 80 120" fill="none" stroke="var(--petal-5)" stroke-width="1.6" stroke-dasharray="2 2"/>' : ""}
-    ${L(6, "M108 120 V44 M104 120 V44 M104 56 h4 M104 70 h4 M104 84 h4 M104 98 h4 M104 112 h4", 1.4)}${L(6, "M104 44 Q84 46 90 80 Q94 108 82 122", 4, "var(--petal-6)")}
-  </svg>`;
+  const [pool, gauge, jack, raft, hose, nozzle, slide] = have;
+  return toyPicture(
+    [
+      backyardArt.ground(),
+      backyardArt.slide(slide),
+      backyardArt.pool(pool),
+      backyardArt.gauge(gauge),
+      backyardArt.raft(raft),
+      backyardArt.hose(hose),
+      backyardArt.nozzle(nozzle),
+      backyardArt.jack(jack),
+      have.every(Boolean) && backyardArt.splash(),
+    ],
+    label,
+    "-3 16 156 132",
+    true,
+  );
 }
 /* ---------- Chapter 14: backyard water day ----------
    g = 10 m/s², water 1000 kg/m³, air 101 kPa, as in the Ch 14 notes.

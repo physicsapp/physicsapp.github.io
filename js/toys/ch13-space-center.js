@@ -21,26 +21,555 @@ TOYS.space = {
   wait: "Each plant that blooms adds a part. When all seven bloom, you can fly the missions.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all seven are there, the rocket steams and the dish calls the satellite. */
+const spaceArt = {
+  ground: () =>
+    sketch(613).line(
+      [
+        [2, 140.4],
+        [40, 139.8],
+        [84, 140.7],
+        [118, 140.2],
+      ],
+      1.15,
+      "ground",
+    ),
+  moon: (have) => {
+    const t = sketch(617),
+      moon = sketch.ring(24, 25, 17, 14);
+    if (!have) return t.missing(moon);
+    return (
+      t.shape(moon, "cream", 1.2) +
+      t.shape(sketch.ring(17.6, 19, 4.4, 9), "yellow", 0.9, 0.3) +
+      t.shape(sketch.ring(30.6, 28, 5.2, 9), "yellow", 0.9, 0.3) +
+      t.shape(sketch.ring(19, 34, 2.8, 8), "yellow", 0.85, 0.3) +
+      t.shape(sketch.ring(28.6, 14.8, 2.2, 7), "yellow", 0.8, 0.3)
+    );
+  },
+  pad: (have) => {
+    const t = sketch(619),
+      slab = sketch.corners(
+        [
+          [6, 130],
+          [72, 130],
+          [75, 140],
+          [3, 140],
+        ],
+        2,
+      ),
+      tower = [
+        [10, 130, 1],
+        [10, 62, 1],
+        [22, 62, 1],
+        [22, 130, 1],
+      ];
+    if (!have) return t.missing(slab) + t.missing(tower);
+    return (
+      t.lines(
+        [0, 1, 2, 3].flatMap((i) => [
+          [
+            [11, 129 - i * 17],
+            [21.4, 113 - i * 17],
+          ],
+          [
+            [21.4, 129 - i * 17],
+            [11, 113 - i * 17],
+          ],
+        ]),
+        0.9,
+        "ground",
+      ) +
+      t.rod(
+        [
+          [10.6, 130],
+          [10.4, 96],
+          [10.6, 62],
+        ],
+        "red",
+        4.2,
+      ) +
+      t.rod(
+        [
+          [21.8, 130],
+          [22, 96],
+          [21.8, 62],
+        ],
+        "red",
+        4.2,
+      ) +
+      [62, 79, 96, 113]
+        .map((y) =>
+          t.rod(
+            [
+              [9.4, y],
+              [16, y + 0.2],
+              [23, y],
+            ],
+            "red",
+            3.6,
+          ),
+        )
+        .join("") +
+      /* the two arms that hold the rocket */
+      t.rod(
+        [
+          [22, 79],
+          [29, 79.2],
+          [36, 79],
+        ],
+        "yellow",
+        4,
+      ) +
+      t.rod(
+        [
+          [22, 105],
+          [29, 105.2],
+          [36, 105],
+        ],
+        "yellow",
+        4,
+      ) +
+      t.shape(slab, "metal", 1.2) +
+      t.lines(
+        [
+          [
+            [12, 134.8],
+            [30, 134.6],
+          ],
+          [
+            [44, 135.4],
+            [66, 135],
+          ],
+        ],
+        0.7,
+      )
+    );
+  },
+  rocket: (have) => {
+    const t = sketch(631),
+      body = [
+        [36, 122, 1],
+        [35, 100],
+        [35.4, 74],
+        [39, 58],
+        [47, 45, 1],
+        [55, 58],
+        [58.6, 74],
+        [59, 100],
+        [58, 122, 1],
+      ],
+      nose = [
+        [37.6, 62, 1],
+        [41, 53],
+        [47, 45, 1],
+        [53, 53],
+        [56.4, 62, 1],
+        [47, 63.6],
+      ],
+      fin = (d) => [
+        [47 + d * 11, 102, 1],
+        [47 + d * 18, 111],
+        [47 + d * 20.4, 127, 1],
+        [47 + d * 11, 121.6, 1],
+      ];
+    if (!have) return t.missing(body) + t.missing(fin(-1)) + t.missing(fin(1));
+    return (
+      t.shape(
+        [
+          [41, 121, 1],
+          [53, 121, 1],
+          [55.4, 128.6, 1],
+          [38.6, 128.6, 1],
+        ],
+        "tire",
+        1.1,
+        0.4,
+      ) +
+      t.shape(fin(-1), "teal", 1.15, 0.5) +
+      t.shape(fin(1), "teal", 1.15, 0.5) +
+      t.shape(body, "white", 1.25) +
+      t.fill(nose, "teal", 0) +
+      t.fill(
+        [
+          [35.2, 111.4, 1],
+          [58.8, 111.4, 1],
+          [58.2, 121.4, 1],
+          [36, 121.4, 1],
+        ],
+        "teal",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [37, 62.2],
+            [47, 63.8],
+            [57, 62.2],
+          ],
+          [
+            [35.4, 111.4],
+            [47, 112.2],
+            [58.8, 111.4],
+          ],
+        ],
+        0.9,
+      ) +
+      t.line(body, 1.25, "pen", true) +
+      t.shape(sketch.ring(47, 75.4, 5.6, 10), "blue", 1.1, 0.3) +
+      t.line(
+        [
+          [44.6, 76.4],
+          [46.8, 73],
+        ],
+        0.9,
+        "page",
+      ) +
+      /* number 13, for Chapter 13 */
+      t.number("13", 47, 96.4, 13, 1.7)
+    );
+  },
+  dish: (have) => {
+    const t = sketch(641),
+      at = (p) => sketch.place(p, 90, 84, 38),
+      bowl = at([
+        [-20, -2, 1],
+        [-14, 9],
+        [0, 13.4],
+        [14, 9],
+        [20, -2, 1],
+        [0, 0.6],
+      ]),
+      legs = [
+        [78, 140, 1],
+        [87, 97, 1],
+        [93, 97, 1],
+        [100, 140, 1],
+      ];
+    if (!have)
+      return (
+        t.missing(bowl) +
+        t.missing(
+          [
+            [79, 139],
+            [89, 97, 1],
+            [99, 139],
+          ],
+          false,
+        ) +
+        t.missing(
+          at([
+            [0, 0],
+            [0, -14],
+          ]),
+          false,
+        )
+      );
+    return (
+      t.lines(
+        [
+          [
+            [82, 124],
+            [97, 124],
+          ],
+          [
+            [82, 125],
+            [94.6, 109],
+          ],
+          [
+            [96.6, 125],
+            [84.4, 109],
+          ],
+        ],
+        0.9,
+        "ground",
+      ) +
+      t.rod([legs[0], [83, 118], [89, 98]], "purple", 4.6) +
+      t.rod([legs[3], [96, 118], [90, 98]], "purple", 4.6) +
+      t.shape(bowl, "coral", 1.25) +
+      t.shape(at(sketch.ring(0, -2, 20, 16, 4.6)), "blush", 1.15, 0.3) +
+      t.lines(
+        [
+          at([
+            [-12, -2],
+            [0, -15],
+          ]),
+          at([
+            [12, -2],
+            [0, -15],
+          ]),
+        ],
+        1,
+        "ground",
+      ) +
+      t.shape(at(sketch.ring(0, -16, 3, 8)), "yellow", 1, 0.3)
+    );
+  },
+  panels: (have) => {
+    const t = sketch(643),
+      face = [
+        [104, 131, 1],
+        [111, 108, 1],
+        [134, 108, 1],
+        [127, 131, 1],
+      ],
+      on = (u, v) => [104 + 23 * u + 7 * v, 131 - 23 * v];
+    if (!have)
+      return (
+        t.missing(face) +
+        t.missing(
+          [
+            [119, 131],
+            [119, 140],
+          ],
+          false,
+        )
+      );
+    return (
+      t.rod(
+        [
+          [111, 140],
+          [112, 134],
+          [113, 126],
+        ],
+        "metal",
+        4,
+      ) +
+      t.rod(
+        [
+          [124, 140],
+          [124.6, 134],
+          [125, 126],
+        ],
+        "metal",
+        4,
+      ) +
+      t.shape(face, "sky", 1.25, 0.8) +
+      t.lines(
+        [
+          [on(1 / 3, 0), on(1 / 3, 1)],
+          [on(2 / 3, 0), on(2 / 3, 1)],
+          [on(0, 0.5), on(1, 0.5)],
+        ],
+        0.85,
+      ) +
+      t.lines(
+        [
+          [on(0.08, 0.62), on(0.2, 0.86)],
+          [on(0.74, 0.12), on(0.86, 0.36)],
+        ],
+        1.1,
+        "page",
+      )
+    );
+  },
+  tide: (have) => {
+    const t = sketch(647),
+      pole = sketch.corners(
+        [
+          [141, 92],
+          [148, 92],
+          [148, 139],
+          [141, 139],
+        ],
+        1.2,
+      ),
+      water = [
+        [129, 134, 1],
+        [133, 131.8],
+        [137, 134],
+        [141, 136],
+        [145, 133.6],
+        [149, 131.8],
+        [153, 134],
+        [157, 135.4, 1],
+        [157, 145, 1],
+        [143, 145.8],
+        [128, 145, 1],
+      ];
+    if (!have) return t.missing(pole) + t.missing(water);
+    return (
+      t.shape(pole, "page", 1.15) +
+      [0, 2, 4]
+        .map((i) =>
+          t.fill(
+            [
+              [141.4, 93 + i * 8, 1],
+              [147.6, 93 + i * 8, 1],
+              [147.6, 101 + i * 8, 1],
+              [141.4, 101 + i * 8, 1],
+            ],
+            "orange",
+            0,
+          ),
+        )
+        .join("") +
+      t.line(pole, 1.15, "pen", true) +
+      t.lines(
+        [0, 1, 2, 3, 4].map((i) => [
+          [144.6, 97 + i * 8],
+          [148, 97 + i * 8],
+        ]),
+        0.8,
+      ) +
+      t.shape(water, "blue", 1.2) +
+      t.line(
+        [
+          [133, 140],
+          [137, 138.6],
+          [141, 140.4],
+        ],
+        0.9,
+        "page",
+      ) +
+      t.line(
+        [
+          [146, 141],
+          [149.6, 139.6],
+          [153, 141],
+        ],
+        0.9,
+        "page",
+      )
+    );
+  },
+  satellite: (have) => {
+    const t = sketch(653),
+      at = (p) => sketch.place(p, 125, 31, 18),
+      wing = (d) =>
+        at([
+          [d * 9, -5.6, 1],
+          [d * 25, -5.6, 1],
+          [d * 25, 5.6, 1],
+          [d * 9, 5.6, 1],
+        ]),
+      box = at(
+        sketch.corners(
+          [
+            [-7, -8],
+            [7, -8],
+            [7, 8],
+            [-7, 8],
+          ],
+          2,
+        ),
+      );
+    if (!have) return t.missing(wing(-1)) + t.missing(wing(1)) + t.missing(box);
+    return (
+      t.rod(
+        at([
+          [-10, 0],
+          [0, 0],
+          [10, 0],
+        ]),
+        "metal",
+        3.4,
+      ) +
+      [-1, 1]
+        .map(
+          (d) =>
+            t.shape(wing(d), "blue", 1.1, 0.6) +
+            t.lines(
+              [
+                at([
+                  [d * 14.4, -5.4],
+                  [d * 14.4, 5.4],
+                ]),
+                at([
+                  [d * 19.8, -5.4],
+                  [d * 19.8, 5.4],
+                ]),
+              ],
+              0.8,
+            ),
+        )
+        .join("") +
+      t.rod(
+        at([
+          [0, 8],
+          [0, 11],
+          [0, 13],
+        ]),
+        "metal",
+        3,
+      ) +
+      t.shape(
+        at([
+          [-5, 16.4, 1],
+          [-3.6, 13],
+          [0, 11.6],
+          [3.6, 13],
+          [5, 16.4, 1],
+        ]),
+        "coral",
+        1,
+        0.3,
+      ) +
+      t.shape(box, "yellow", 1.2, 0.7) +
+      t.line(
+        at([
+          [-3.4, -3],
+          [3.4, -3],
+        ]),
+        0.9,
+      ) +
+      t.line(
+        at([
+          [-3.4, 1],
+          [3.4, 1],
+        ]),
+        0.9,
+      )
+    );
+  },
+  flying: () => {
+    const t = sketch(659),
+      star = (x, y, r) =>
+        t.shape(
+          Array.from({ length: 8 }, (_, i) => [
+            x + (i % 2 ? r * 0.36 : r) * Math.sin((i * Math.PI) / 4),
+            y - (i % 2 ? r * 0.36 : r) * Math.cos((i * Math.PI) / 4),
+            1,
+          ]),
+          "yellow",
+          0.8,
+          0.2,
+        ),
+      wave = (r) =>
+        Array.from({ length: 5 }, (_, i) => {
+          const a = ((-78 + i * 13) * Math.PI) / 180;
+          return [100 + r * Math.cos(a), 71 + r * Math.sin(a)];
+        });
+    return (
+      star(63, 14, 5) +
+      star(86, 30, 3.8) +
+      star(8, 54, 3.8) +
+      t.lines([wave(9), wave(14.4), wave(19.8)], 1.1, "ground") +
+      t.puff(30, 126.6, 3.6) +
+      t.puff(64.6, 126.8, 3.8) +
+      t.puff(71, 122.4, 2.6)
+    );
+  },
+};
 function spaceToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d, w) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="${w || 2}" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${P(4, "M30 26 a12 12 0 1 0 0.1 0 Z", "var(--card)")}${on(4) ? '<circle cx="25" cy="34" r="2.5" fill="none" stroke="var(--muted)"/><circle cx="34" cy="42" r="1.8" fill="none" stroke="var(--muted)"/>' : ""}
-    ${L(6, "M80 28 L96 20 M88 18 L104 30", 1.4)}${P(6, "M88 20 h8 v8 h-8 Z", "var(--petal-2)")}
-    ${P(2, "M44 70 h16 v8 h-16 Z M80 70 h16 v8 h-16 Z M48 70 v8 M52 70 v8 M56 70 v8 M84 70 v8 M88 70 v8 M92 70 v8", "var(--petal-5)")}
-    ${on(2) ? '<path d="M60 74 h20" stroke="var(--ink)" stroke-width="1.2"/><rect x="65" y="68" width="10" height="12" rx="1.5" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.1"/>' : ""}
-    ${P(1, "M22 104 Q28 90 34 104 v42 h-12 Z", "var(--card)")}${on(1) ? '<path d="M22 146 l-4 8 h24 l-4 -8" fill="var(--petal-1)" stroke="var(--ink)" stroke-width="1.1"/>' : ""}
-    ${P(0, "M8 154 h40 v6 h-40 Z M14 160 v8 M42 160 v8", "var(--muted)")}
-    ${L(3, "M92 156 L92 136", 2.4)}${P(3, "M78 132 Q92 150 108 128 Z", "var(--accent-soft)")}${on(3) ? '<path d="M93 136 L102 116" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 2"/>' : ""}
-    ${L(5, "M58 160 L58 128 M54 136 h8 M54 144 h8 M54 152 h8", 1.6)}
-    ${on(5) ? '<path d="M48 150 q6 -4 12 0 t12 0" fill="none" stroke="var(--petal-5)" stroke-width="2"/>' : ""}
-    <path d="M4 168 h112" stroke="var(--rule)" stroke-width="1.5"/>
-  </svg>`;
+  const [pad, rocket, panels, dish, moon, tide, satellite] = have;
+  return toyPicture(
+    [
+      spaceArt.ground(),
+      spaceArt.moon(moon),
+      spaceArt.pad(pad),
+      spaceArt.rocket(rocket),
+      spaceArt.dish(dish),
+      spaceArt.panels(panels),
+      spaceArt.tide(tide),
+      spaceArt.satellite(satellite),
+      have.every(Boolean) && spaceArt.flying(),
+    ],
+    label,
+    "0 2 160 148",
+    true,
+  );
 }
 /* ---------- Chapter 13: the space center ----------
    Real bodies, real numbers (NASA fact sheets and mission pages), G = 6.67 × 10⁻¹¹ as in the book.

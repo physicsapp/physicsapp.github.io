@@ -21,24 +21,411 @@ TOYS.car = {
   wait: "Each plant that blooms adds a part. When all six bloom, you can play.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Seen from the side. Once all six are there, someone takes it for a drive. */
+const carArt = {
+  wheels: [36, 108] /* the middle of each wheel */,
+  /* the road goes up and down, and both wheels sit in a dip */
+  bump: (x) => 128.6 + 3.4 * Math.cos(((x - 36) * 2 * Math.PI) / 24),
+  road: (have) => {
+    const t = sketch(733),
+      top = Array.from({ length: 27 }, (_, i) => [-6 + i * 6, carArt.bump(-6 + i * 6)]);
+    if (!have) return t.missing(top, false);
+    return (
+      t.shape(
+        [
+          [-6, carArt.bump(-6), 1],
+          ...top.slice(1, -1),
+          [150, carArt.bump(150), 1],
+          [150, 142, 1],
+          [72, 142.6],
+          [-6, 142, 1],
+        ],
+        "tire",
+        1.25,
+        0.6,
+      ) +
+      t.lines(
+        [4, 34, 64, 94, 124].map((x) => [
+          [x, 137.6],
+          [x + 14, 137.4],
+        ]),
+        1.7,
+        "yellow",
+      )
+    );
+  },
+  springs: (have) => {
+    const t = sketch(739);
+    return carArt.wheels
+      .map((x) => {
+        const coil = [
+          [x - 5, 86, 1],
+          [x - 5, 89, 1],
+          ...Array.from({ length: 6 }, (_, i) => [x - 5 + (i % 2 ? -4.6 : 4.6), 91.4 + i * 3, 1]),
+          [x - 5, 109.6, 1],
+          [x - 5, 113, 1],
+        ];
+        if (!have) return t.missing(sketch.ring(x, 117, 13.6, 12)) + t.missing(coil, false);
+        const at = (a, d) => [x + d * Math.cos(a), 117 + d * Math.sin(a)];
+        return (
+          t.shape(sketch.ring(x, 117, 14.4, 14), "tire", 1.35) +
+          t.lines(
+            Array.from({ length: 18 }, (_, k) => [at((k * Math.PI) / 9 + 0.1, 11), at((k * Math.PI) / 9 + 0.24, 13.8)]),
+            0.75,
+          ) +
+          t.shape(sketch.ring(x, 117, 8.8, 11), "white", 1.05, 0.4) +
+          t.shape(sketch.ring(x, 117, 3, 8), "yellow", 0.9, 0.3) +
+          t.line(coil, 4) +
+          t.line(coil, 1.9, "coral")
+        );
+      })
+      .join("");
+  },
+  shocks: (have) => {
+    const t = sketch(743);
+    return carArt.wheels
+      .map((x) => {
+        const tube = sketch.corners(
+          [
+            [x + 1.6, 98],
+            [x + 9.4, 98],
+            [x + 9.4, 114],
+            [x + 1.6, 114],
+          ],
+          1.8,
+        );
+        if (!have)
+          return (
+            t.missing(tube) +
+            t.missing(
+              [
+                [x + 5.5, 98],
+                [x + 5.5, 87],
+              ],
+              false,
+            )
+          );
+        return (
+          t.rod(
+            [
+              [x + 5.5, 85],
+              [x + 5.5, 92],
+              [x + 5.5, 99],
+            ],
+            "metal",
+            3.6,
+          ) +
+          t.shape(tube, "purple", 1.1, 0.4) +
+          t.line(
+            [
+              [x + 3.8, 101],
+              [x + 3.8, 110],
+            ],
+            0.9,
+            "page",
+          )
+        );
+      })
+      .join("");
+  },
+  body: (have) => {
+    const t = sketch(751),
+      shell = [
+        [3, 86, 1],
+        [2.4, 74],
+        [4.4, 65, 1],
+        [20, 62.4],
+        [34, 61.6, 1],
+        [45, 46],
+        [54, 39.4],
+        [70, 38],
+        [88, 39],
+        [97, 45],
+        [110, 61, 1],
+        [128, 63.4],
+        [138, 68],
+        [140.6, 76],
+        [140.4, 86, 1],
+        [72, 87],
+      ],
+      back = [
+        [43.6, 60.6, 1],
+        [50, 50],
+        [57, 45.4],
+        [65, 44.6, 1],
+        [65, 61, 1],
+      ],
+      front = [
+        [70.6, 44.4, 1],
+        [84, 44.5],
+        [94.4, 48.2],
+        [106.4, 61, 1],
+        [70.6, 61, 1],
+      ];
+    if (!have) return t.missing(shell) + t.missing(back) + t.missing(front);
+    return (
+      t.shape(shell, "teal", 1.3) +
+      t.shape(back, "white", 1.05, 0.3) +
+      t.shape(front, "white", 1.05, 0.3) +
+      /* the door, its handle, the stripe, the lights and the bumpers */
+      t.line(
+        [
+          [68, 44],
+          [68.4, 62],
+          [67.6, 85],
+        ],
+        0.85,
+      ) +
+      t.line(
+        [
+          [103, 62],
+          [104, 72],
+          [101, 85],
+        ],
+        0.85,
+      ) +
+      t.line(
+        [
+          [72.6, 67],
+          [79, 67],
+        ],
+        1.5,
+      ) +
+      t.shape(
+        [
+          [134.4, 67.4, 1],
+          [138.6, 69.4],
+          [140, 74.4, 1],
+          [134.6, 74, 1],
+        ],
+        "yellow",
+        0.95,
+        0.2,
+      ) +
+      t.shape(
+        [
+          [3.4, 67, 1],
+          [8.4, 67, 1],
+          [8.4, 74, 1],
+          [2.8, 74, 1],
+        ],
+        "red",
+        0.95,
+        0.2,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-1, 79.6],
+            [13, 79.6],
+            [13, 86.4],
+            [-1, 86.4],
+          ],
+          2.4,
+        ),
+        "metal",
+        1.1,
+        0.4,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [130, 79.6],
+            [144, 79.6],
+            [144, 86.4],
+            [130, 86.4],
+          ],
+          2.4,
+        ),
+        "metal",
+        1.1,
+        0.4,
+      ) +
+      /* number 15, for Chapter 15 */
+      t.shape(sketch.ring(86.6, 74.6, 8.4, 11), "page", 1, 0) +
+      t.number("15", 86.6, 74.8, 8, 1.35)
+    );
+  },
+  turntable: (have) => {
+    const t = sketch(757),
+      disk = sketch.ring(19, 37, 15.4, 14),
+      foot = [
+        [13, 62.8, 1],
+        [17, 54, 1],
+        [21, 54, 1],
+        [25, 62.4, 1],
+      ];
+    if (!have) return t.missing(disk) + t.missing(foot);
+    return (
+      t.shape(foot, "metal", 1.1, 0.4) +
+      t.shape(disk, "lilac", 1.25, 0.8) +
+      t.line(sketch.ring(19, 37, 10.4, 12), 0.75, "pen", true) +
+      t.line(
+        [
+          [19, 37],
+          [29, 29.4],
+        ],
+        1.1,
+      ) +
+      t.shape(sketch.ring(19, 37, 2.4, 8), "page", 0.95, 0) +
+      /* the peg that goes around */
+      t.shape(sketch.ring(29.6, 29, 4.2, 9), "orange", 1.1, 0.3)
+    );
+  },
+  driver: () => {
+    const t = sketch(761);
+    return (
+      t.shape(
+        [
+          [72, 60.6, 1],
+          [72.6, 57],
+          [77, 55.4],
+          [81.6, 57],
+          [83, 60.6, 1],
+        ],
+        "yellow",
+        1,
+        0,
+      ) +
+      t.shape(sketch.ring(77.4, 52, 5.2, 10), "skin-tan", 1.05, 0.2) +
+      t.shape(
+        [
+          [71.8, 54.4, 1],
+          [71.6, 49],
+          [75, 46],
+          [80, 46.2],
+          [83, 49.6, 1],
+          [78, 49.4],
+          [74.6, 51],
+          [74, 55, 1],
+        ],
+        "hair-dark",
+        0.95,
+        0.2,
+      ) +
+      t.dot(79.4, 51.6, 0.8) +
+      t.line(
+        [
+          [78.6, 54.4],
+          [80.4, 54.6],
+          [81.4, 53.8],
+        ],
+        0.7,
+      )
+    );
+  },
+  dice: (have) => {
+    const t = sketch(769),
+      die = (x, y, a, dots) => {
+        const at = (p) => sketch.place(p, x, y, a),
+          face = at(
+            sketch.corners(
+              [
+                [-3.9, 0],
+                [3.9, 0],
+                [3.9, 7.8],
+                [-3.9, 7.8],
+              ],
+              1.4,
+            ),
+          );
+        if (!have) return t.missing(face);
+        return (
+          t.shape(face, "pink", 1.05, 0.3) +
+          at(dots)
+            .map(([u, v]) => t.dot(u, v, 0.85))
+            .join("")
+        );
+      };
+    if (!have) return die(89.6, 51.4, 9, []) + die(97.6, 52.4, -10, []);
+    return (
+      t.lines(
+        [
+          [
+            [93, 47.6],
+            [90, 51.6],
+          ],
+          [
+            [93, 47.6],
+            [97.4, 52.6],
+          ],
+        ],
+        0.9,
+      ) +
+      die(97.6, 52.4, -10, [
+        [-1.6, 2.3],
+        [1.6, 5.5],
+      ]) +
+      die(89.6, 51.4, 9, [
+        [-1.9, 2],
+        [0, 3.9],
+        [1.9, 5.8],
+      ])
+    );
+  },
+  driving: () => {
+    const t = sketch(773);
+    return (
+      t.lines(
+        [
+          [
+            [-3, 58],
+            [-12, 58.4],
+          ],
+          [
+            [-6, 66],
+            [-16, 66.4],
+          ],
+          [
+            [-5, 74],
+            [-11, 74.3],
+          ],
+        ],
+        1.05,
+        "ground",
+      ) +
+      t.puff(-7, 88, 3) +
+      t.puff(-14.4, 83, 4) +
+      t.lines(
+        [
+          [
+            [118, 52],
+            [120, 46],
+          ],
+          [
+            [126, 54.6],
+            [129.6, 49],
+          ],
+          [
+            [133.6, 58.6],
+            [138.6, 54.6],
+          ],
+        ],
+        1.05,
+        "ground",
+      )
+    );
+  },
+};
 function carToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"` : off}/>`;
-  const L = (k, d, w, c) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="${c || "var(--ink)"}" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  const spring = (x) => `M${x} 122 l-4 -3 l8 -3 l-8 -3 l8 -3 l-8 -3 l4 -2`;
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${on(5) ? L(5, "M2 146 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0", 1.6) : '<path d="M2 146 h116" stroke="var(--rule)" stroke-width="1.5"/>'}
-    ${on(0) ? '<circle cx="30" cy="134" r="10" fill="var(--ink)"/><circle cx="30" cy="134" r="4" fill="var(--muted)"/><circle cx="90" cy="134" r="10" fill="var(--ink)"/><circle cx="90" cy="134" r="4" fill="var(--muted)"/>' : `<circle cx="30" cy="134" r="10" ${off}/><circle cx="90" cy="134" r="10" ${off}/>`}
-    ${L(0, spring(30), 1.4)}${L(0, spring(90), 1.4)}
-    ${L(4, "M38 124 v-16 M86 124 v-16", 2.6, "var(--petal-2)")}
-    ${P(1, "M8 104 v-14 q0 -4 6 -5 l18 -2 l12 -15 h34 l16 15 l16 3 q4 1 4 6 v12 Z", "var(--accent-soft)")}${on(1) ? '<path d="M48 85 l9 -12 h18 v12 Z M80 85 v-12 h10 l12 12 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' : ""}
-    ${L(3, "M84 74 v7", 1, "var(--ink)")}${P(3, "M80 81 h7 v7 h-7 Z", "var(--petal-1)")}${on(3) ? '<circle cx="82.5" cy="83.5" r=".9" fill="var(--ink)"/><circle cx="84.5" cy="85.5" r=".9" fill="var(--ink)"/>' : ""}
-    ${P(2, "M14 44 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z", "var(--card)")}${on(2) ? '<path d="M26 44 L34 38" stroke="var(--ink)" stroke-width="1"/><circle cx="34" cy="38" r="2.4" fill="var(--petal-6)"/><path d="M36 38 H56" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 2"/><path d="M26 58 v8 M20 66 h12" stroke="var(--ink)" stroke-width="1.4"/>' : ""}
-  </svg>`;
+  const [springs, body, turntable, dice, shocks, road] = have;
+  return toyPicture(
+    [
+      carArt.road(road),
+      carArt.springs(springs),
+      carArt.shocks(shocks),
+      carArt.turntable(turntable),
+      carArt.body(body),
+      have.every(Boolean) && carArt.driver(),
+      carArt.dice(dice),
+      have.every(Boolean) && carArt.driving(),
+    ],
+    label,
+    "-20 18 172 128",
+    true,
+  );
 }
 /* ---------- Chapter 15: the car ----------
    g = 10 m/s², as in the other chapters.

@@ -21,29 +21,267 @@ TOYS.mgr = {
   wait: "Each plant that blooms adds a part. When all four bloom, you can play.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Once all four are there, it spins. */
+const merryArt = {
+  x: 70,
+  y: 96 /* the middle of the platform */,
+  /* a point on the platform: angle in degrees (0 is right, 90 is the front), r from 0 (middle) to 1 (edge) */
+  at: (angle, r = 1) => [
+    70 + 58 * r * Math.cos((angle * Math.PI) / 180),
+    96 + 16 * r * Math.sin((angle * Math.PI) / 180),
+  ],
+  edge: (from, to, r = 1, down = 0, n = 12) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const [x, y] = merryArt.at(from + ((to - from) * i) / n, r);
+      return [x, y + down, i % n ? 0 : 1];
+    }),
+  ground: () =>
+    sketch(577).line(
+      [
+        [4, 130.4],
+        [48, 129.8],
+        [96, 130.8],
+        [136, 130.2],
+      ],
+      1.15,
+      "ground",
+    ),
+  base: (have) => {
+    const t = sketch(587),
+      foot = [
+        [45, 130.6, 1],
+        [49, 125],
+        [58, 122.6],
+        [60, 110, 1],
+        [80, 110, 1],
+        [82, 122.6],
+        [91, 125],
+        [95, 130.6, 1],
+      ];
+    if (!have) return t.missing(foot);
+    return (
+      t.shape(foot, "metal", 1.2) +
+      t.line(
+        [
+          [59, 123.4],
+          [70, 124.6],
+          [81, 123.4],
+        ],
+        0.8,
+      ) +
+      t.dot(53, 127.6, 0.9) +
+      t.dot(87, 127.6, 0.9)
+    );
+  },
+  platform: (have) => {
+    const t = sketch(593),
+      top = sketch.ring(70, 96, 58, 22, 16),
+      side = [...merryArt.edge(0, 180), ...merryArt.edge(180, 0, 1, 11)];
+    if (!have) return t.missing(top) + t.missing(merryArt.edge(0, 180, 1, 11), false);
+    const paint = ["yellow", "coral", "yellow", "teal", "yellow", "coral", "yellow", "teal"];
+    return (
+      t.shape(side, "purple", 1.2) +
+      t.fill(top, "page", 0) +
+      paint.map((c, i) => t.fill([[70, 96, 1], ...merryArt.edge(i * 45 + 12, i * 45 + 57, 1, 0, 5)], c, 0)).join("") +
+      t.lines(
+        paint.map((_, i) => [[70, 96], merryArt.at(i * 45 + 12)]),
+        0.75,
+      ) +
+      t.line(top, 1.25, "pen", true) +
+      /* number 11, for Chapter 11 */
+      t.number("11", 70, 117.6, 7, 1.25, "page")
+    );
+  },
+  /* one handrail: up from the platform's edge, then in to the post in the middle */
+  rail: (t, angle, have) => {
+    const [x, y] = merryArt.at(angle, 0.88),
+      [px, py] = [70, 60],
+      pts = [
+        [x, y],
+        [x, y - 14],
+        [x + (px - x) * 0.05, y - 24],
+        [x + (px - x) * 0.24, y - 31 + (py - y + 31) * 0.1],
+        [px, py],
+      ];
+    return have ? t.rod(pts, "blue", 4.6) : t.missing(pts, false);
+  },
+  handrails: (have) => {
+    const t = sketch(599),
+      post = [
+        [70, 96],
+        [70, 78],
+        [70, 58],
+      ];
+    if (!have) return [212, 328, 138, 62].map((a) => merryArt.rail(t, a, have)).join("") + t.missing(post, false);
+    return (
+      [212, 270, 328].map((a) => merryArt.rail(t, a, have)).join("") +
+      t.rod(post, "blue", 6.4) +
+      [138, 62].map((a) => merryArt.rail(t, a, have)).join("") +
+      t.shape(sketch.ring(70, 57, 5.4, 10), "red", 1.1, 0.5)
+    );
+  },
+  kid: (have) => {
+    const t = sketch(601),
+      lean = 11 /* she holds the rail and leans out, away from the middle */,
+      at = (p) => sketch.place(p, 111, 102, lean),
+      hand = [95.4, 82],
+      arm = [at([[-5, -36]])[0], [103.6, 75.4], hand];
+    if (!have)
+      return (
+        t.missing(at(sketch.ring(0, -50, 8.6, 10))) +
+        t.missing(
+          at([
+            [0, -41],
+            [0, -16],
+            [-6, 0],
+          ]),
+          false,
+        ) +
+        t.missing(
+          at([
+            [0, -16],
+            [6, 0],
+          ]),
+          false,
+        ) +
+        t.missing(arm, false)
+      );
+    const leg = (pts) => t.rod(at(pts), "skin-brown", 5),
+      shoe = (u, v) =>
+        t.shape(
+          at([
+            [u - 3.4, v - 3, 1],
+            [u + 1.6, v - 3],
+            [u + 5.4, v - 0.4],
+            [u + 5, v + 1.8, 1],
+            [u - 3.6, v + 1.8, 1],
+          ]),
+          "red",
+          1,
+          0.3,
+        );
+    return (
+      leg([
+        [-3, -20],
+        [-4, -10],
+        [-5, -1],
+      ]) +
+      leg([
+        [3, -20],
+        [5, -10],
+        [5, -1],
+      ]) +
+      shoe(-5.4, 0) +
+      shoe(5, 0) +
+      /* the arm that waves */
+      t.rod(
+        at([
+          [5, -36],
+          [12, -42],
+          [15.6, -51],
+        ]),
+        "skin-brown",
+        4.8,
+      ) +
+      /* hair puffs, shirt and shorts */
+      t.shape(at(sketch.ring(-8.6, -56, 5.4, 8)), "hair-dark", 1.1, 0.2) +
+      t.shape(at(sketch.ring(8.6, -56, 5.4, 8)), "hair-dark", 1.1, 0.2) +
+      t.shape(
+        at([
+          [-7.4, -23, 1],
+          [7.4, -23, 1],
+          [8, -14, 1],
+          [1, -13.6, 1],
+          [0, -17, 1],
+          [-1, -13.6, 1],
+          [-8, -14, 1],
+        ]),
+        "sky",
+        1.1,
+        0.4,
+      ) +
+      t.shape(
+        at([
+          [-5, -40],
+          [0, -41.4],
+          [5, -40],
+          [8, -36, 1],
+          [7.4, -21.6, 1],
+          [-7.4, -21.6, 1],
+          [-8, -36, 1],
+        ]),
+        "yellow",
+        1.15,
+        0.5,
+      ) +
+      /* the arm that holds on */
+      t.rod(arm, "skin-brown", 4.8) +
+      t.shape(sketch.ring(...hand, 3, 7), "skin-brown", 1, 0) +
+      t.shape(at(sketch.ring(0, -50, 8.8, 12)), "skin-brown", 1.2, 0.2) +
+      t.shape(
+        at([
+          [-9, -50, 1],
+          [-8, -56.4],
+          [0, -60],
+          [8, -56.4],
+          [9, -50, 1],
+          [5, -54.4],
+          [0, -56, 1],
+          [-5, -54.4],
+        ]),
+        "hair-dark",
+        1,
+        0.2,
+      ) +
+      at([
+        [-3.2, -50],
+        [3.4, -50],
+      ])
+        .map(([u, v]) => t.dot(u, v, 1))
+        .join("") +
+      t.shape(
+        at([
+          [-3, -46.8, 1],
+          [3.2, -46.8, 1],
+          [0, -43.2],
+        ]),
+        "red",
+        0.7,
+        0,
+      )
+    );
+  },
+  spinning: () => {
+    const t = sketch(607);
+    return t.lines(
+      [
+        merryArt.edge(118, 160, 1.12, 13, 5).map(([x, y]) => [x, y]),
+        merryArt.edge(128, 156, 1.2, 15, 4).map(([x, y]) => [x, y]),
+        merryArt.edge(20, 62, 1.12, 13, 5).map(([x, y]) => [x, y]),
+        merryArt.edge(24, 52, 1.2, 15, 4).map(([x, y]) => [x, y]),
+      ],
+      1.05,
+      "ground",
+    );
+  },
+};
 function merryToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const L = (k, d, w) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="${w || 2.2}" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  const rails = [
-    [14, 112],
-    [106, 112],
-    [34, 124],
-    [86, 124],
-    [40, 101],
-    [80, 101],
-  ]
-    .map(([x, y]) => `M60 70 Q${(60 + x) / 2} ${y - 26} ${x} ${y - 12} L${x} ${y}`)
-    .join(" ");
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    <path d="M6 160 h108" stroke="var(--rule)" stroke-width="1.5"/>
-    ${on(0) ? '<ellipse cx="60" cy="158" rx="22" ry="5" fill="var(--muted)" stroke="var(--ink)" stroke-width="1"/><path d="M53 120 L55 157 H65 L67 120 Z" fill="var(--muted)" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/>' : `<path d="M53 120 L55 157 H65 L67 120 Z" ${off}/>`}
-    ${on(1) ? '<path d="M10 112 v6 a50 15 0 0 0 100 0 v-6" fill="var(--muted)" stroke="var(--ink)" stroke-width="1.1"/><ellipse cx="60" cy="112" rx="50" ry="15" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.2"/><path d="M60 112 L10 112 M60 112 L110 112 M60 112 L35 125 M60 112 L85 99" stroke="var(--muted)" stroke-width=".8"/>' : `<ellipse cx="60" cy="112" rx="50" ry="15" ${off}/>`}
-    ${L(2, `M60 112 V66 ${rails}`, 1.8)}${on(2) ? '<circle cx="60" cy="66" r="4" fill="var(--petal-2)" stroke="var(--ink)" stroke-width="1"/>' : ""}
-    ${on(3) ? '<g stroke="var(--petal-1)" stroke-width="2.6" stroke-linecap="round" fill="none"><circle cx="96" cy="78" r="4.5"/><path d="M96 83 V97 M96 97 L91 110 M96 97 L101 110 M96 87 L89 92 M96 87 L104 92"/></g>' : `<circle cx="96" cy="78" r="4.5" ${off}/><path d="M96 83 V110" ${off}/>`}
-  </svg>`;
+  const [base, platform, handrails, kid] = have;
+  return toyPicture(
+    [
+      merryArt.ground(),
+      merryArt.base(base),
+      merryArt.platform(platform),
+      merryArt.handrails(handrails),
+      merryArt.kid(kid),
+      have.every(Boolean) && merryArt.spinning(),
+    ],
+    label,
+    "0 24 140 112",
+    true,
+  );
 }
 /* ---------- Chapter 11: playground merry go round ----------
    g = 10 m/s². Three missions (11.4 precession has no mission):
