@@ -201,7 +201,8 @@ a.chip[aria-current="page"]{background:var(--ink);color:var(--paper);border-colo
 
 /* calculator
    The page never scrolls. .calcpage fills whatever is left between the top bar and the tab bar, and 1cqh is 1% of its height.
-   --k is the height of a number key: the space left after the display (88px), the page line (30px) and the gaps, split
+   --d is the height kept for the answer, so the keys sit low, near the thumb: about a quarter of the page, never under 112px.
+   --k is the height of a number key: the space left after the answer, the page line (30px) and the gaps, split
    between 5 number rows and 3 function rows. --fk is the height of a function key. */
 body:has(.calcpage,.stackpage){height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   padding-bottom:var(--tabbar-h);display:flex;flex-direction:column}
@@ -236,13 +237,13 @@ body:has(.stackpage) main{padding:0;gap:0}
 .stacktable td{text-align:right;padding:3px 0 3px 8px;border-top:1px solid var(--rule)}
 .stacktable th:first-child,.stacktable td:first-child{text-align:left;padding-left:0}
 .stacktable .sum td{font-weight:700;border-top:2px solid var(--ink)}
-.calcbox{--g:5px;--k:clamp(28px,calc((100cqh - 130px - 7*var(--g))/7.34),64px);--fk:calc(var(--k)*.78);height:100cqh;display:flex;flex-direction:column;gap:var(--g)}
-.calcdisp{flex:1 1 88px;min-height:88px;display:flex;flex-direction:column;padding:4px 6px 0}
+.calcbox{--g:5px;--d:max(112px,calc(40cqh - 95px));--k:clamp(28px,calc((100cqh - 42px - var(--d) - 7*var(--g))/7.34),56px);--fk:calc(var(--k)*.78);height:100cqh;display:flex;flex-direction:column;gap:var(--g)}
+.calcdisp{flex:1 1 112px;min-height:112px;display:flex;flex-direction:column;padding:4px 6px 0}
 .cpast{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-flow:column-reverse wrap;font-family:var(--font-mono);font-size:14px;color:var(--muted)}
 .cpast div{flex:none;width:100%;height:26px;line-height:26px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cx{flex:none;width:100%;height:30px;border:0;border-radius:0;background:transparent;font-family:var(--font-mono);font-size:20px;line-height:30px;color:var(--ink);text-align:right;outline:none;padding:0}
-.cres{flex:none;height:34px;display:flex;align-items:center;justify-content:flex-end;text-align:right;font-family:var(--font-mono);font-size:20px;line-height:1.1;color:var(--muted);white-space:nowrap}
-.cres.big{font-size:29px;color:var(--ink);font-weight:500}
+.cx{flex:none;width:100%;height:36px;border:0;border-radius:0;background:transparent;font-family:var(--font-mono);font-size:23px;line-height:36px;color:var(--ink);text-align:right;outline:none;padding:0}
+.cres{flex:none;height:50px;display:flex;align-items:center;justify-content:flex-end;text-align:right;font-family:var(--font-mono);font-size:23px;line-height:1.1;color:var(--muted);white-space:nowrap}
+.cres.big{font-size:min(40px,10.4vw);color:var(--ink);font-weight:500}.cres.big.mid{font-size:min(33px,8.5vw)}
 .cres.long{font-size:18px}.cres.big.long{font-size:22px}
 .cres.cerr{color:var(--bad);font-family:var(--font-body);font-size:15px;white-space:normal}
 .cfoot{flex:none;height:20px;display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:20px;color:var(--muted);white-space:nowrap}
@@ -279,7 +280,8 @@ body:has(.stackpage) main{padding:0;gap:0}
 .hrow .hx{font-family:var(--font-mono);font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrow .cval{font-family:var(--font-mono);font-size:16px;color:var(--ink)}
 /* short phones: the top bar makes room for the keys (it's still on every other tab) */
-@media (max-height:600px){body:has(.calcpage,.stackpage) .top{display:none}.calcbox{--g:4px}}
+@media (max-height:600px){body:has(.calcpage,.stackpage) .top{display:none}.calcbox{--g:4px;--d:88px}
+  .calcdisp{flex-basis:88px;min-height:88px}.cx{height:30px;line-height:30px}.cres{height:34px}.cres.big,.cres.big.mid{font-size:29px}}
 /* free stacking on a phone on its side: the picture on the left, everything else on the right */
 @media (orientation:landscape) and (max-height:500px){
   .stackpage{min-height:200px;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 236px}
@@ -295,12 +297,12 @@ body:has(.stackpage) main{padding:0;gap:0}
   .calcpage{min-height:200px}
   .calcbox{--k:clamp(24px,calc((100cqh - 53px - 5*var(--g))/5),56px);--fk:calc((5*var(--k) + var(--g) - 31px)/3);display:grid;grid-template:50px 31px auto/minmax(0,6fr) minmax(0,5fr);align-content:end;column-gap:10px}
   .calcdisp{grid-column:1/-1;min-height:0;padding:0 6px;display:grid;grid-template:30px 20px/minmax(0,1fr) minmax(0,1fr);column-gap:16px}
-  .cpast{display:none}.cx{text-align:left}.cres{height:30px}.cres.big{font-size:26px}.cfoot{grid-column:1/-1}
+  .cpast{display:none}.cx{text-align:left}.cres{height:30px}.cres.big,.cres.big.mid{font-size:26px}.cfoot{grid-column:1/-1}
   .cfn{grid-area:3/1}.cnum{grid-area:2/2/4/3}
   .clist{grid-area:3/1/4/3;height:calc(5*var(--k) + 3*var(--g) - 31px)}
 }
 /* phones older than iOS 16 don't know cqh: work from the whole screen's height instead */
-@supports not (container-type:size){.calcbox{--k:clamp(28px,calc((100vh - 300px)/7.34),64px);height:auto;flex:1}}
+@supports not (container-type:size){.calcbox{--k:clamp(28px,calc((100vh - 370px)/7.34),56px);height:auto;flex:1}}
 
 /* practice */
 .opts{display:flex;flex-direction:column;gap:8px}
