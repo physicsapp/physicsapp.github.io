@@ -1293,7 +1293,6 @@ TOYS.elevator.game = {
   make: elevatorNewMission,
   ms: (m) => (m.kind < 2 ? 5200 : 3600),
   sim: (m) => elevatorPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
-  svg: true,
   draw: elevatorAnimation,
   outcome: (F, m) => {
     if (m.kind < 2) {

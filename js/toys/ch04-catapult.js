@@ -493,12 +493,17 @@ function catapultQuestions(k) {
 function catapultPhysics(m, c) {
   if (m.kind === 1) {
     const f = catapultFlight(m.v, m.d),
-      yw = f.at(f.tEnd).y;
+      tHit = f.tEnd,
+      yw = f.at(tHit).y,
+      hit = Math.abs(c.y - yw) <= catapultTolerance(m);
     return Object.assign(f, {
       aim: c.y,
       yHit: yw,
       miss: Math.abs(c.y - yw),
-      hit: Math.abs(c.y - yw) <= catapultTolerance(m),
+      hit,
+      tHit,
+      /* right through the window: the clock runs on for a moment while the stone tumbles into the room */
+      tEnd: tHit + (hit ? (CATAPULT_TUMBLE * tHit) / catapultFlightMs(tHit) : 0),
     });
   }
   const f = catapultFlight(m.kind === 2 ? c.speed : m.v, null, m.kind === 3 ? m.u : 0),
@@ -511,6 +516,7 @@ function catapultPhysics(m, c) {
     miss: Math.abs(f.R - aim),
     hit: Math.abs(f.R - aim) <= catapultTolerance(m),
     off: f.R > xMax * 1.05,
+    tHit: f.tEnd,
   });
 }
 function catapultView(m) {
@@ -527,10 +533,19 @@ function catapultNewMission(k) {
     return m;
   }
 }
+/* ---------- how long it takes on screen ----------
+   All in thousandths of a second. A longer flight takes longer, but everything plays faster than real life (about half the real
+   time for a long throw), so the stone looks thrown and not floating. */
+const CATAPULT_WINDUP = 420 /* the arm swings up before the stone leaves */,
+  CATAPULT_TUMBLE = 1000; /* the stone bounces around in the room behind the window */
+const catapultFlightMs = (t) => 700 + 330 * t;
+const catapultMs = (F, m) => CATAPULT_WINDUP + catapultFlightMs(F.tHit) + (F.tEnd > F.tHit ? CATAPULT_TUMBLE : 0);
 /* ---------- the minigame's pictures ----------
-   A small copy of the toy, in parts, so the arm can swing and the wheels can roll. */
-const CATAPULT_ARM = 38 /* from the bolt to the stone, in pixels */,
-  CATAPULT_WINDUP = 0.14; /* the part of the animation before the stone leaves */
+   Everything stands in one flat plane, seen exactly from the side, with the ground cut open: low ground on the left where the
+   catapult stands, then a step up to the field. The field is as high as the spot where the stone leaves the arm, so the stone lands
+   at the height it left from, as in the questions. In the cart mission the cart rolls on into a tunnel under the field.
+   The catapult is a small copy of the toy, in parts, so the arm can swing and the wheels can roll. */
+const CATAPULT_ARM = 38; /* from the bolt to the stone, in pixels, before the whole catapult is made smaller */
 const catapultSceneArt = {
   /* (0, 0) is the bolt the arm turns on */
   frame: () => {
@@ -809,15 +824,15 @@ const catapultSceneArt = {
       ) +
       t.lines(bricks, 0.65) +
       /* a banner, when there's room for it */
-      (w > 130 && h > 90
+      (w > 165 && h > 90
         ? t.shape(
             sketch.corners(
               [
-                [w * 0.6, -h * 0.72],
-                [w * 0.6 + 26, -h * 0.72],
-                [w * 0.6 + 26, -h * 0.72 + 42],
-                [w * 0.6 + 13, -h * 0.72 + 33],
-                [w * 0.6, -h * 0.72 + 42],
+                [w - 33, -h * 0.72],
+                [w - 7, -h * 0.72],
+                [w - 7, -h * 0.72 + 42],
+                [w - 20, -h * 0.72 + 33],
+                [w - 33, -h * 0.72 + 42],
               ],
               1.4,
             ),
@@ -826,61 +841,133 @@ const catapultSceneArt = {
           ) +
           t.line(
             [
-              [w * 0.6 - 4, -h * 0.72],
-              [w * 0.6 + 30, -h * 0.72],
+              [w - 37, -h * 0.72],
+              [w - 3, -h * 0.72],
             ],
             1.8,
           ) +
-          t.number("4", w * 0.6 + 13, -h * 0.72 + 17, 15, 1.7, "page")
+          t.number("4", w - 20, -h * 0.72 + 17, 15, 1.7, "page")
         : "")
     );
   },
-  /* the window: an opening in the left side of the wall. (0, 0) is where its middle meets the wall. */
-  hole: (hh) => {
-    const t = sketch(1657);
+  /* the room behind the window, cut open. (0, 0) is where the middle of the window meets the outside of the wall. hh: half the
+     window's height, w: how far the room goes in, up and down: from the window's middle to the ceiling and the floor */
+  room: (hh, w, up, down) => {
+    const t = sketch(1657),
+      wall = CATAPULT_WALL,
+      edge = [
+        [-1, -hh, 1],
+        [0, -hh, 1],
+        [wall, -hh, 1],
+        [wall, -up, 1],
+        [w, -up, 1],
+        [w, down, 1],
+        [wall, down, 1],
+        [wall, hh, 1],
+        [0, hh, 1],
+        [-1, hh, 1],
+      ],
+      sill = (y) =>
+        t.shape(
+          sketch.corners(
+            [
+              [-3.6, y],
+              [wall + 2, y],
+              [wall + 2, y + 3.4],
+              [-3.6, y + 3.4],
+            ],
+            1,
+          ),
+          "wood",
+          0.85,
+          0.2,
+        );
     return (
-      t.shape(
+      `<path d="M-1.7 ${-hh}H${wall}V${-up}H${w}V${down}H${wall}V${hh}H-1.7Z" fill="var(--art-cream)"/>` +
+      t.fill(
         [
-          [-2, -hh, 1],
-          [12, -hh, 1],
-          [17, -hh * 0.6],
-          [18.4, 0],
-          [17, hh * 0.6],
-          [12, hh, 1],
-          [-2, hh, 1],
+          [wall + 0.6, down - 5, 1],
+          [w - 0.6, down - 5, 1],
+          [w - 0.6, down, 1],
+          [wall + 0.6, down, 1],
         ],
-        "hair-dark",
-        1,
+        "clay",
         0,
       ) +
-      t.shape(
-        sketch.corners(
-          [
-            [-4, hh],
-            [16, hh],
-            [16, hh + 4],
-            [-4, hh + 4],
-          ],
-          1,
-        ),
-        "wood",
-        0.85,
-        0.3,
+      t.line(
+        [
+          [wall, down - 5],
+          [w, down - 5],
+        ],
+        0.8,
       ) +
+      t.line(sketch.corners(edge.slice(1, -1), 1.4).slice(1, -1), 1.1) +
+      /* a lamp on the ceiling, and a barrel at the back */
+      (w > 40
+        ? t.line(
+            [
+              [wall + (w - wall) * 0.42, -up],
+              [wall + (w - wall) * 0.42 + 0.2, -up + 4],
+            ],
+            0.8,
+          ) + t.shape(sketch.ring(wall + (w - wall) * 0.42, -up + 7, 3, 8), "yellow", 0.85, 0.2)
+        : "") +
       t.shape(
-        sketch.corners(
+        [
+          [w - 14, down - 5, 1],
+          [w - 15.6, down - 12],
+          [w - 14, down - 19, 1],
+          [w - 4, down - 19, 1],
+          [w - 2.4, down - 12],
+          [w - 4, down - 5, 1],
+        ],
+        "orange",
+        0.95,
+        0.4,
+      ) +
+      t.lines(
+        [
           [
-            [-4, -hh - 3.6],
-            [16, -hh - 3.6],
-            [16, -hh],
-            [-4, -hh],
+            [w - 15, down - 15.4],
+            [w - 3, down - 15.4],
           ],
-          1,
-        ),
-        "wood",
-        0.85,
-        0.3,
-      )
+          [
+            [w - 15, down - 8.6],
+            [w - 3, down - 8.6],
+          ],
+        ],
+        0.7,
+      ) +
+      sill(-hh - 3.4) +
+      sill(hh)
+    );
+  },
+  /* where a stone that missed the window got stuck in the wall */
+  cracks: () => {
+    const t = sketch(1659);
+    return t.lines(
+      [
+        [
+          [5, -3],
+          [10, -7, 1],
+          [11, -12],
+        ],
+        [
+          [6, 1],
+          [13, 1.6, 1],
+          [17, -1.4],
+        ],
+        [
+          [4, 5],
+          [8, 9, 1],
+          [8, 14],
+        ],
+        [
+          [2, -6],
+          [3.4, -12],
+        ],
+      ],
+      0.95,
     );
   },
   guard: () => {
@@ -937,8 +1024,8 @@ const catapultSceneArt = {
     );
   },
 };
-/* where things go. Meters use the same scale both ways, so the arc has its true shape. The stone leaves the arm at (0, 0): the field
-   is as high as that point, and the catapult stands on the road in front of it, so the stone lands at the height it left from. */
+/* where things go. Meters use the same scale both ways, so the arc has its true shape. The stone leaves the arm at (0, 0). */
+const CATAPULT_WALL = 8; /* how thick the wall around the window is, in pixels */
 function catapultStage(W, H, m) {
   const xMax = catapultView(m).xMax,
     yTop =
@@ -946,58 +1033,246 @@ function catapultStage(W, H, m) {
         catapultFlight(m.v).vy ** 2 / (2 * CATAPULT_G),
         m.kind === 1 ? Math.max(...m.choices.map((q) => q.y)) : 0,
       ) * 1.25,
-    bot = H - 84,
-    lft = m.kind === 3 ? 42 : 26,
-    s = Math.min((W - lft - 14) / xMax, (bot - 70) / yTop),
+    size = W < 330 ? 0.7 : 0.8,
     /* the arm lets go when it is at a right angle to 53°, the way the stone leaves */
     away = Math.atan2(6.5, CATAPULT_ARM),
     free = Math.atan2(3, 4) - away,
-    r = Math.hypot(CATAPULT_ARM, 6.5);
+    r = Math.hypot(CATAPULT_ARM, 6.5) * size,
+    bot = Math.round(H - 26 - 68.6 * size),
+    road = bot + 68.6 * size,
+    /* the middle of the stone comes down to y = 0, so the grass is a little lower */
+    field = bot + (m.kind === 1 ? 0 : 4),
+    lft = m.kind === 3 ? 42 : 24,
+    s = Math.min((W - lft - (m.kind === 1 ? 14 : 30)) / xMax, (bot - 70) / yTop),
+    flight = m.kind === 1 ? m.d / (0.6 * m.v) : catapultFlight(m.v).tLand,
+    /* real seconds for one thousandth of a second on screen */
+    pace = flight / catapultFlightMs(flight),
+    fold = 380 * pace,
+    bolt = [r * 0.8, r * 0.6];
   return {
     s,
     bot,
+    field,
     lft,
-    road: bot + 67,
+    road,
+    size,
     X: (x) => lft + x * s,
     Y: (y) => bot - y * s,
     free: (free * 180) / Math.PI,
     away: (away * 180) / Math.PI,
     r,
     /* the bolt, measured from where the stone leaves */
-    bolt: [r * 0.8, r * 0.6],
-    lead: ((catapultFlight(m.v).tLand * CATAPULT_WINDUP) / (1 - CATAPULT_WINDUP)) * (m.kind === 3 ? m.u : 0),
+    bolt,
+    /* the cart mission: how far the cart rolls before the stone leaves, and how long the arm takes to fold down for the tunnel */
+    lead: m.kind === 3 ? m.u * CATAPULT_WINDUP * pace : 0,
+    fold,
+    /* where the step up to the field is, or the mouth of the tunnel */
+    step: m.kind === 3 ? lft + bolt[0] + 53 * size + m.u * fold * s + 4 : lft + bolt[0] + 44 * size + 3,
+    /* the room behind the window */
+    room: (y) => {
+      const hh = Math.max(8, 0.8 * s),
+        w = Math.min(72, W - (lft + m.d * s) - 8),
+        top = Math.max(...m.choices.map((q) => q.y)) + 4;
+      return {
+        hh,
+        w,
+        up: Math.min(hh + 13, Math.max(hh + 4, (top - y) * s - 3)),
+        down: Math.min(hh + 13, Math.max(hh + 5, y * s - 1)),
+      };
+    },
   };
+}
+/* the ground, cut open: grass on top, then earth with stones in it */
+function catapultGround(t, W, H, G, tunnel) {
+  const { field, road, step } = G,
+    grass = (x0, x1, y) => {
+      const n = Math.max(3, Math.round((x1 - x0) / 15)),
+        low = Array.from({ length: n + 1 }, (_, i) => [
+          x1 + ((x0 - x1) * i) / n,
+          y + 6 + (i % 2 ? 2.6 : 0) + t.random() * 1.6,
+        ]);
+      return (
+        t.fill([[x0, y, 1], [x1, y, 1], ...low], "turf", 0) +
+        t.line(low, 0.7) +
+        t.line(
+          [
+            [x0, y],
+            [(x0 + x1) / 2, y + 0.4],
+            [x1, y],
+          ],
+          1.3,
+        )
+      );
+    },
+    stone = (x, y, k) =>
+      t.shape(
+        sketch.place(
+          [
+            [-6, 0],
+            [-3.4, -3.6],
+            [2, -4],
+            [6, -1],
+            [4, 3],
+            [-3, 3.4],
+          ],
+          x,
+          y,
+          0,
+          k,
+        ),
+        "white",
+        0.75,
+        0.3,
+      ),
+    earth = (d) => `<path d="${d}" fill="var(--art-seed)" opacity=".9"/>`,
+    deep = road - field,
+    wide = W - step;
+  if (!tunnel)
+    return (
+      earth(`M-2 ${road}H${step}V${field}H${W + 2}V${H + 2}H-2Z`) +
+      /* the step is held up by a low wall */
+      t.shape(
+        sketch.corners(
+          [
+            [step, field - 0.5],
+            [step + 9, field - 0.5],
+            [step + 9, road + 6],
+            [step, road + 6],
+          ],
+          1.4,
+        ),
+        "white",
+        1.05,
+        0.4,
+      ) +
+      t.lines(
+        [0.26, 0.5, 0.74].map((f) => [
+          [step + 0.6, field + deep * f],
+          [step + 8.6, field + deep * f + 0.4],
+        ]),
+        0.7,
+      ) +
+      grass(-6, step, road) +
+      grass(step + 9, W + 6, field) +
+      stone(step + wide * 0.3, field + deep * 0.52, 0.9) +
+      stone(step + wide * 0.47, field + deep * 0.82, 0.7) +
+      stone(step + wide * 0.66, field + deep * 0.46, 0.75) +
+      stone(step + wide * 0.86, field + deep * 0.72, 1) +
+      /* a bone somebody buried */
+      t.shape(
+        sketch.place(
+          [
+            [-9, -1.6, 1],
+            [-11.4, -4],
+            [-13.6, -1.4],
+            [-12.6, 0],
+            [-13.6, 1.6],
+            [-11.4, 4],
+            [-9, 1.6, 1],
+            [9, 1.6, 1],
+            [11.4, 4],
+            [13.6, 1.6],
+            [12.6, 0],
+            [13.6, -1.4],
+            [11.4, -4],
+            [9, -1.6, 1],
+          ],
+          step + wide * 0.18,
+          field + deep * 0.84,
+          -14,
+          0.72,
+        ),
+        "page",
+        0.75,
+        0,
+      )
+    );
+  const top = road - 54 * G.size; /* the tunnel's ceiling */
+  return (
+    earth(`M-2 ${road}H${step}V${field}H${W + 2}V${H + 2}H-2Z`) +
+    `<path d="M${step} ${top}H${W + 2}V${road}H${step}Z" fill="var(--art-soil)" opacity=".62"/>` +
+    grass(-6, W + 6, road).replace(/art-turf/g, "art-seedhead") +
+    /* wooden posts and beams hold up the roof */
+    Array.from({ length: Math.ceil((W - step) / 62) + 1 }, (_, i) =>
+      t.shape(sketch.beam([step + 3.4 + i * 62, top], [step + 3.4 + i * 62, road], 5), "wood", 0.95, 0.3),
+    ).join("") +
+    t.shape(sketch.beam([step - 1, top], [W + 8, top], 4.4), "wood", 0.95, 0.3) +
+    t.line(
+      [
+        [step, top - 2],
+        [step + 0.4, (top + field) / 2],
+        [step, field],
+      ],
+      1.15,
+    ) +
+    grass(step, W + 6, field)
+  );
 }
 function catapultScene(W, H, m, c) {
   const G = catapultStage(W, H, m),
-    { s, bot, road, X, Y } = G,
+    { s, field, road, step, size, X, Y } = G,
     t = sketch(1671),
     A = catapultSceneArt,
-    at = (x, y, art, k = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})">${art}</g>`,
     xMax = catapultView(m).xMax,
-    step = [2, 5, 10, 20, 25, 50, 100].find((v) => v * s >= 46) || 100;
-  let marks = "",
+    marks = [2, 5, 10, 20, 25, 50, 100].find((v) => v * s >= 46) || 100;
+  let lines = "",
     signs = "";
-  for (let g = 0; g <= xMax && X(g) < W - 24; g += step) {
-    marks += sceneLine(`M${X(g).toFixed(1)} 64V${bot}`, "grid-line");
+  for (let g = 0; g <= xMax && X(g) < W - 20; g += marks) {
+    lines += sceneLine(`M${X(g).toFixed(1)} 64V${X(g) > step ? field : road}`, "grid-line");
     signs +=
-      sceneLine(`M${X(g).toFixed(1)} ${road + 1}v4`, "art-pen", 1.2) +
-      sceneText(X(g), H - 3.4, `${g} m`, "art-pen", "middle", 0, "");
+      sceneLine(`M${X(g).toFixed(1)} ${road + 8.5}v4`, "art-pen", 1.2) +
+      sceneText(X(g), H - 4, `${g} m`, "art-pen", "middle", 0, "");
   }
-  /* where the stone should come down: a mat as wide as the tolerance, with a flag */
-  const goal = (x, word, tone) => {
-    const w = Math.max(9, catapultTolerance(m) * s);
+  /* where the stone should come down: a cushion as wide as the tolerance, with a flag. Over the low ground it's on a stand. */
+  const goal = (x, word) => {
+    const w = Math.max(9, catapultTolerance(m) * s),
+      at = X(x),
+      low = at < step;
     return (
-      props.flag(t, X(x), bot - 1, 36, tone, X(x) > W - 24 ? -1 : 1) +
-      t.shape(sketch.ring(X(x), bot + 1, w, 10, 4), "red", 0.95, 0.3) +
-      t.shape(sketch.ring(X(x), bot + 0.6, w * 0.55, 8, 2), "white", 0.6, 0) +
-      sceneText(Math.min(Math.max(X(x), 26), W - 28), bot - 44, word, "ink", "middle")
+      (low
+        ? t.rod(
+            [
+              [at, road],
+              [at + 0.3, (road + field) / 2],
+              [at, field + 5],
+            ],
+            "wood",
+            4,
+          )
+        : "") +
+      props.flag(t, at, field, 36, "yellow", at > W - 60 ? -1 : 1) +
+      t.shape(
+        sketch.corners(
+          [
+            [at - w, field - 0.4],
+            [at + w, field - 0.4],
+            [at + w * 0.94, field + 5.6],
+            [at - w * 0.94, field + 5.6],
+          ],
+          1.6,
+        ),
+        "red",
+        1,
+        0.2,
+      ) +
+      t.fill(
+        [
+          [at - w * 0.36, field + 0.5, 1],
+          [at + w * 0.36, field + 0.5, 1],
+          [at + w * 0.34, field + 5, 1],
+          [at - w * 0.34, field + 5, 1],
+        ],
+        "page",
+        0,
+      ) +
+      sceneText(Math.min(Math.max(at, 26), W - 64), field - 42, word, "ink", "middle")
     );
   };
-  const far = Math.min(1, W / 350),
-    /* a tower on the left, with a lower wall behind it when there's room */
-    wide = W - X(m.d) > 200 ? 170 : W - X(m.d),
-    wallTop = m.kind === 1 ? Math.max(...m.choices.map((q) => q.y)) + 4 : 0;
+  /* the castle wall in the window mission, with a lower wall behind it when there's room */
+  const wide = W - X(m.d) > 200 ? 170 : W - X(m.d),
+    wallTop = m.kind === 1 ? Math.max(...m.choices.map((q) => q.y)) + 4 : 0,
+    room = m.kind === 1 && c ? G.room(c.y) : null,
+    sign = room && `${fmtNum(c.y)} m`;
   return (
     props.sun(t, W * (m.kind === 1 ? 0.14 : 0.86), 88, 9) +
     props.cloud(t, W * 0.3, 96, 1.15) +
@@ -1017,62 +1292,32 @@ function catapultScene(W, H, m, c) {
           0.9,
           "ground",
         )) +
-    marks +
+    lines +
     (m.kind === 1
-      ? (wide < W - X(m.d) ? at(X(m.d) + wide - 6, bot, A.tower(wallTop * s * 0.52, W - X(m.d) - wide + 6)) : "") +
-        at(X(m.d), bot, A.tower(wallTop * s, wide)) +
-        at(X(m.d) + 19, Y(wallTop), A.guard()) +
-        (W - X(m.d) > 86 ? at(X(m.d) + 58, Y(wallTop) - 4, props.flag(t, 0, 0, 26, "yellow")) : "")
-      : at(W - 46 * far, bot, A.castle(), far)) +
-    /* the bank, with grass on top, then the road */
-    props.band(W, bot, road, "turf") +
-    t.line(
-      [
-        [-6, bot],
-        [W * 0.35, bot + 0.4],
-        [W * 0.7, bot - 0.3],
-        [W + 6, bot],
-      ],
-      1.25,
-    ) +
-    [0.36, 0.5, 0.66, 0.79, 0.93].map((f, i) => props.tuft(t, W * f, bot + 22 + ((i * 17) % 31))).join("") +
-    [0.48, 0.6, 0.73, 0.87]
-      .map((f, i) =>
-        t.shape(
-          sketch.place(
-            [
-              [-6, 1, 1],
-              [-4.4, -4],
-              [1, -5.4],
-              [5.4, -3.6],
-              [6.4, 1, 1],
-            ],
-            W * f,
-            bot + 38 + ((i * 13) % 20),
-          ),
-          "white",
-          0.8,
-          0.3,
-        ),
-      )
-      .join("") +
-    props.band(W, road - 6.6, H + 2, "seed") +
-    t.line(
-      [
-        [-6, road - 7],
-        [W * 0.4, road - 6],
-        [W + 6, road - 7],
-      ],
-      0.95,
-    ) +
+      ? (wide < W - X(m.d)
+          ? sceneAt(X(m.d) + wide - 6, field, A.tower(wallTop * s * 0.52, W - X(m.d) - wide + 6))
+          : "") +
+        sceneAt(X(m.d), field, A.tower(wallTop * s, wide)) +
+        sceneAt(X(m.d) + 19, Y(wallTop), A.guard()) +
+        (W - X(m.d) > 86 ? sceneAt(X(m.d) + 58, Y(wallTop) - 4, props.flag(t, 0, 0, 26, "yellow")) : "")
+      : /* the castle's first tower, at the end of the field */
+        sceneAt(W + 4, field, A.castle())) +
+    catapultGround(t, W, H, G, m.kind === 3) +
     signs +
-    (m.kind === 2 ? goal(m.R, "flag", "yellow") : m.kind !== 1 && c ? goal(c.x, "target", "yellow") : "") +
-    (m.kind === 1 && c
-      ? at(X(m.d), Y(c.y), A.hole(Math.max(7.5, 0.8 * s))) +
-        props.board(t, X(m.d) + 25 + `${fmtNum(c.y)} m`.length * 3.3 + 6, Y(c.y), `${fmtNum(c.y)} m`)
-      : "") +
     scenePart("dots") +
-    /* the catapult: its parts hang on "cat", which rolls along the road in the last mission */
+    (m.kind === 2 ? goal(m.R, "flag") : m.kind !== 1 && c ? goal(c.x, "target") : "") +
+    (room
+      ? sceneAt(X(m.d), Y(c.y), A.room(room.hh, room.w, room.up, room.down)) +
+        (room.w + sign.length * 6.6 + 20 < wide
+          ? props.board(t, X(m.d) + room.w + sign.length * 3.3 + 12, Y(c.y), sign)
+          : props.board(
+              t,
+              X(m.d) + room.w / 2 + 2,
+              Y(c.y) + (Y(c.y) + room.down + 24 < field ? room.down + 13 : -room.up - 12),
+              sign,
+            ))
+      : "") +
+    /* the catapult: its parts hang on "cat", which rolls along in the last mission */
     scenePart(
       "cat",
       (m.kind === 3
@@ -1094,13 +1339,16 @@ function catapultScene(W, H, m, c) {
                 ],
               ],
               1.1,
+              "ground",
             ),
             true,
           )
         : "") +
-        (m.kind === 2 ? sceneLine(`M${-G.r} 0A${G.r} ${G.r} 0 0 1 ${G.r} 0`, "accent", 1.2, "3 4") : "") +
+        (m.kind === 2
+          ? sceneLine(`M${-G.r / size} 0A${G.r / size} ${G.r / size} 0 0 1 ${G.r / size} 0`, "accent", 1.4, "3 4")
+          : "") +
         scenePart("weight", A.weight()) +
-        scenePart("arm", A.arm() + scenePart("load", at(-CATAPULT_ARM, -6.5, A.stone()))) +
+        scenePart("arm", A.arm() + scenePart("load", sceneAt(-CATAPULT_ARM, -6.5, A.stone()))) +
         A.frame() +
         t.shape(sketch.ring(0, 0, 2.6, 7), "metal", 0.8, 0.2) +
         A.deck() +
@@ -1120,46 +1368,84 @@ function catapultScene(W, H, m, c) {
                   0.3,
                 ),
               )
-              .join("")) +
-        (m.kind === 2 ? props.board(t, 74, 12, `r = ${m.r} m`) : ""),
+              .join("")),
     ) +
+    (m.kind === 2 ? props.board(t, step + 48, field + 21, `r = ${m.r} m`) : "") +
     scenePart("hit", "", true) +
     scenePart("stone", A.stone()) +
     scenePart("words")
   );
+}
+/* the stone in the room behind the window: it keeps the speed it came in with, falls and bounces until it lies still.
+   t: seconds since it passed the window. Gives back its place in pixels, measured from the window's middle, and how far it has rolled. */
+function catapultTumble(F, G, y, t, all) {
+  const { hh, w, up, down } = G.room(y),
+    r = 5,
+    floor = down - 5 - r,
+    back = w - 15 - r,
+    go = (time) => {
+      let x = 0,
+        h = -(F.yHit - y) * G.s,
+        vx = F.vx * G.s,
+        vy = -(F.vy - CATAPULT_G * F.tHit) * G.s,
+        turn = 0;
+      for (let u = 0; u < time; u += 0.01) {
+        vy += CATAPULT_G * G.s * 0.01;
+        x += vx * 0.01;
+        h += vy * 0.01;
+        turn += vx * 0.01;
+        /* in the opening it can touch the sills, after that the ceiling and the floor */
+        const inWall = x < CATAPULT_WALL,
+          roof = (inWall ? -hh : -up) + r,
+          low = inWall ? hh - r : floor;
+        if (h < roof) [h, vy] = [roof, Math.abs(vy) * 0.3];
+        if (h > low) [h, vy, vx] = [low, Math.abs(vy) > 9 ? -Math.abs(vy) * 0.34 : 0, vx * 0.9];
+        if (x > back) [x, vx] = [back, -Math.abs(vx) * 0.3];
+      }
+      return [x, h, turn];
+    },
+    end = go(all),
+    now = go(t),
+    k = Math.max(0, (t / all - 0.7) / 0.3); /* comes to rest on the floor at the end */
+  return now.map((v, i) => v + ((i === 1 ? floor : end[i]) - v) * k * k * (3 - 2 * k));
 }
 function catapultAnimation(t, F, m) {
   const c = GAME.pick == null ? null : m.choices[GAME.pick],
     S = openScene((W, H) => catapultScene(W, H, m, c));
   if (!S) return;
   const { W, H } = S,
-    { X, Y, bot, bolt, free, away, lead, s } = catapultStage(W, H, m),
+    G = catapultStage(W, H, m),
+    { X, Y, bolt, free, away, lead, s, size, road } = G,
     pre = GAME.state === "pick",
     ended = t >= F.tEnd - 1e-9 && !pre,
-    /* k goes from 0 to 1. First the arm swings up; the stone leaves at CATAPULT_WINDUP and its clock starts. */
-    k = pre ? 0 : t / F.tEnd,
-    flew = k >= CATAPULT_WINDUP,
-    now = flew ? Math.min(F.tEnd, ((k - CATAPULT_WINDUP) / (1 - CATAPULT_WINDUP)) * F.tEnd) : 0,
+    /* how long it has been playing. First the arm swings up; the stone leaves after the windup and its clock starts. */
+    played = pre ? 0 : (t / F.tEnd) * catapultMs(F, m),
+    air = catapultFlightMs(F.tHit),
+    flew = played >= CATAPULT_WINDUP,
+    clock = ended ? F.tEnd : flew ? ((played - CATAPULT_WINDUP) / air) * F.tHit : 0,
+    now = Math.min(F.tHit, clock),
     p = F.at(now);
-  /* the arm speeds up to the moment the stone leaves, then swings on and comes to rest */
+  /* the arm speeds up to the moment the stone leaves, then swings on and comes to rest. On the cart it folds down for the tunnel. */
   const low = -32,
-    up = k / CATAPULT_WINDUP,
-    on = Math.min(1, (k - CATAPULT_WINDUP) / (CATAPULT_WINDUP * 1.2)),
-    turn = flew ? free + 72 * (1 - (1 - on) ** 2) : low + (free - low) * up * up,
+    up = played / CATAPULT_WINDUP,
+    on = Math.min(1, (played - CATAPULT_WINDUP) / 380),
+    turn = flew ? free + (m.kind === 3 ? 180 - free : 72) * (1 - (1 - on) ** 2) : low + (free - low) * up ** 3,
     a = (turn * Math.PI) / 180;
-  const roll = m.kind === 3 ? (flew ? m.u * now : -lead * (1 - up)) : 0,
-    cx = X(Math.min(roll, catapultView(m).xMax * 1.3)) + bolt[0];
-  S.move("cat", cx, bot + bolt[1]);
+  const roll = m.kind === 3 ? (flew ? m.u * now : -lead * (1 - up)) : 0;
+  S.move("cat", X(roll) + bolt[0], G.bot + bolt[1], 0, size);
   S.move("arm", 0, 0, turn);
   S.move("weight", 15 * Math.cos(a), 15 * Math.sin(a));
-  for (const w of ["wheel1", "wheel2"]) S.move(w, 0, 0, ((roll * s) / 9) * (180 / Math.PI));
+  for (const w of ["wheel1", "wheel2"]) S.move(w, 0, 0, ((roll * s) / (9 * size)) * (180 / Math.PI));
   if (m.kind === 3) S.show("wind", !pre && !ended);
   S.show("load", !flew);
   S.show("stone", flew);
-  const inside = ended && F.hit && m.kind === 1;
-  S.move("stone", X(p.x) + (inside ? 8 : 0), Y(p.y), away + free + 260 * now);
+  const inside = m.kind === 1 && F.hit && clock > F.tHit;
+  if (inside) {
+    const [x, y, r] = catapultTumble(F, G, F.aim, clock - F.tHit, F.tEnd - F.tHit);
+    S.move("stone", X(m.d) + x, Y(F.aim) + y, away + free + 330 * F.tHit + (r / 5) * 57, size);
+  } else S.move("stone", X(p.x), Y(p.y), away + free + 330 * now, size);
   /* path: about 20 dots over the whole flight */
-  const dt = [0.1, 0.2, 0.25, 0.5, 1].find((d) => F.tEnd / d <= 20) || 1;
+  const dt = [0.1, 0.2, 0.25, 0.5, 1].find((d) => F.tHit / d <= 20) || 1;
   let dots = "";
   if (flew)
     for (let u = 0; u <= now + 1e-9; u += dt) {
@@ -1167,14 +1453,15 @@ function catapultAnimation(t, F, m) {
       dots += `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="2.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1"/>`;
     }
   S.fill("dots", dots);
-  S.show("hit", ended && !F.off && !inside);
-  if (ended && !F.off && !inside) {
+  const hit = ended && !F.off && !(m.kind === 1 && F.hit);
+  S.show("hit", hit);
+  if (hit) {
     const b = sketch(1693);
     S.fill(
       "hit",
       m.kind === 1
-        ? props.burst(b, 0, 0, 9, 110, 250, 5)
-        : b.puff(-11, -2, 3.4) + b.puff(11, -2, 3.8) + props.burst(b, 0, -4, 11, 215, 325, 4),
+        ? props.burst(b, 0, 0, 9, 110, 250, 5) + catapultSceneArt.cracks()
+        : b.puff(-11, 2, 3.4) + b.puff(11, 2, 3.8) + props.burst(b, 0, -4, 11, 215, 325, 4),
     );
     S.move("hit", X(p.x), Y(p.y));
   }
@@ -1212,9 +1499,8 @@ TOYS.catapult.game = {
   intro: "The stone follows the physics exactly. Predict right and it lands on target.",
   names: CATAPULT_MISSIONS,
   make: catapultNewMission,
-  ms: 3950,
+  ms: (m) => catapultMs(catapultPhysics(m, m.choices[GAME.pick]), m),
   sim: (m) => catapultPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
-  svg: true,
   draw: catapultAnimation,
   outcome: (F, m) =>
     m.kind === 1

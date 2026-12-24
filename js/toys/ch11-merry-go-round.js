@@ -1065,7 +1065,6 @@ TOYS.mgr.game = {
   make: merryNewMission,
   ms: (m) => (m.kind === 0 ? 4500 : 5500),
   sim: (m) => merryPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
-  svg: true,
   draw: merryAnimation,
   outcome: (F, m) => {
     if (m.kind === 0) {

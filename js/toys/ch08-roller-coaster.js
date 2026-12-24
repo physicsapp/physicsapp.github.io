@@ -1451,7 +1451,6 @@ TOYS.coaster.game = {
   make: coasterNewMission,
   ms: (m) => (m.kind === 1 ? 5200 : 4600),
   sim: (m) => coasterPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
-  svg: true,
   draw: coasterAnimation,
   outcome: (F, m) => {
     if (m.kind === 0)

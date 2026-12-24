@@ -850,7 +850,6 @@ TOYS.rocket.game = {
     F.tEnd = F.tLand;
     return F;
   },
-  svg: true,
   draw: rocketAnimation,
   outcome: (F, m) =>
     m.kind === "height" ? `It peaked at ${fmtNum(F.apex)} m.` : `It landed after ${fmtNum(F.tLand)} s.`,

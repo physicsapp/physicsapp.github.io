@@ -3,6 +3,7 @@
    TOYS.space: its name, the names of its parts, and its messages
    spaceToy: the toy itself, drawn part by part as plants bloom
    spaceQuestions: the minigame's questions and answers
+   SPACE_LOOK, spaceSceneArt, spaceScene: its pictures
    spaceAnimation: the minigame's animation
    TOYS.space.game: the minigame's title and button words */
 "use strict";
@@ -574,7 +575,7 @@ function spaceToy(have, label) {
 /* ---------- Chapter 13: the space center ----------
    Real bodies, real numbers (NASA fact sheets and mission pages), G = 6.67 × 10⁻¹¹ as in the book.
    Mission 0 (13.1, 13.2, prediction): jump on another world. g = GM/R², height v0²/(2g).
-   Mission 1 (13.3, prediction): escape speed √(2GM/R) on a small asteroid or Phobos. The canvas squeezes distance as
+   Mission 1 (13.3, prediction): escape speed √(2GM/R) on a small asteroid or Phobos. The picture squeezes distance as
      1 − R/r, so the top line is infinitely far away and a pebble at exactly escape speed creeps up to it.
    Mission 2 (13.4, command): circular orbit speed √(GM/r) with r = R + h. Integrated in 2D, so a wrong speed
      crashes, stretches into an ellipse (13.5) or escapes.
@@ -591,15 +592,14 @@ const SPACE_MISSIONS = [
   SPACE_ME = 5.97e24;
 const SPACE_NS = "https://nssdc.gsfc.nasa.gov/planetary/factsheet/";
 const SPACE_JUMP = [
-  { name: "the Moon", Name: "The Moon", M: 7.35e22, Rkm: 1737, ground: "--muted", url: SPACE_NS + "moonfact.html" },
-  { name: "Mars", Name: "Mars", M: 6.42e23, Rkm: 3390, ground: "--petal-6", url: SPACE_NS + "marsfact.html" },
+  { name: "the Moon", Name: "The Moon", M: 7.35e22, Rkm: 1737, url: SPACE_NS + "moonfact.html" },
+  { name: "Mars", Name: "Mars", M: 6.42e23, Rkm: 3390, url: SPACE_NS + "marsfact.html" },
   {
     name: "Europa",
     Name: "Europa",
     note: "Jupiter's icy moon",
     M: 4.8e22,
     Rkm: 1561,
-    ground: "--petal-5",
     url: SPACE_NS + "galileanfact_table.html",
   },
   {
@@ -608,10 +608,9 @@ const SPACE_JUMP = [
     note: "Saturn's biggest moon",
     M: 1.35e23,
     Rkm: 2575,
-    ground: "--petal-2",
     url: SPACE_NS + "saturniansatfact.html",
   },
-  { name: "Pluto", Name: "Pluto", M: 1.3e22, Rkm: 1188, ground: "--petal-3", url: SPACE_NS + "plutofact.html" },
+  { name: "Pluto", Name: "Pluto", M: 1.3e22, Rkm: 1188, url: SPACE_NS + "plutofact.html" },
 ];
 const SPACE_ROCKS = [
   {
@@ -691,7 +690,7 @@ const SPACE_SYNC = [
   },
 ];
 const spaceSup = (s) => s.replace(/[-0-9]/g, (c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
-/* a × 10ⁿ in TeX (p significant figures) and as plain text for the canvas */
+/* a × 10ⁿ in TeX (p significant figures) and as plain text for the picture */
 function spaceTx(x, p) {
   p = p || 3;
   const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12);
@@ -1063,564 +1062,1005 @@ function spaceNewMission(k) {
     return m;
   }
 }
-/* the Ch 1 probe, sitting with its feet at (px, py) */
-function spaceProbe(ctx, col, px, py, sc) {
-  ctx.save();
-  ctx.translate(px, py);
-  ctx.scale(sc || 1, sc || 1);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(-8, -6);
-  ctx.lineTo(-14, 0);
-  ctx.moveTo(8, -6);
-  ctx.lineTo(14, 0);
-  ctx.stroke();
-  ctx.lineWidth = 1.2;
-  ctx.fillStyle = col("--petal-5");
-  ctx.fillRect(-26, -19, 12, 7);
-  ctx.strokeRect(-26, -19, 12, 7);
-  ctx.fillRect(14, -19, 12, 7);
-  ctx.strokeRect(14, -19, 12, 7);
-  ctx.fillStyle = col("--card");
-  ctx.fillRect(-10, -22, 20, 14);
-  ctx.strokeRect(-10, -22, 20, 14);
-  ctx.fillStyle = col("--petal-6");
-  ctx.beginPath();
-  ctx.moveTo(-12, -8);
-  ctx.lineTo(12, -8);
-  ctx.lineTo(9, -4);
-  ctx.lineTo(-9, -4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(4, -22);
-  ctx.lineTo(8, -30);
-  ctx.stroke();
-  ctx.fillStyle = col("--accent-soft");
-  ctx.beginPath();
-  ctx.moveTo(2, -30);
-  ctx.quadraticCurveTo(8, -38, 14, -32);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+/* ---------- the minigame's pictures ----------
+   The numbers are on top, and below them a window into space (or onto the world you land on). Everything is flat, seen from the side,
+   except the last two missions, which look down on the planet's north pole. */
+const SPACE_TOP = 57; /* where the window starts */
+/* how each world looks: the sky, the ground, its craters, and the colors words and lines get on that sky */
+const SPACE_NIGHT = { sky: "night", say: "art-page", guess: "art-yellow", peak: "art-leaf" },
+  SPACE_HAZE = { sky: "cream", say: "art-pen", guess: "art-plum-back", peak: "art-pen" },
+  SPACE_LOOK = {
+    Moon: { ...SPACE_NIGHT, ground: "white", pit: "white-back" },
+    Mars: { ...SPACE_HAZE, ground: "clay", pit: "orange-back" },
+    Europa: { ...SPACE_NIGHT, ground: "page", pit: "sky" },
+    Titan: { ...SPACE_HAZE, sky: "yellow", ground: "wood", pit: "glass" },
+    Pluto: { ...SPACE_NIGHT, ground: "blush", pit: "cream" },
+  };
+const spaceSceneArt = {
+  window: (t, W, H, sky, stars = 34) =>
+    `<rect x="-2" y="${SPACE_TOP}" width="${W + 4}" height="${H - SPACE_TOP + 2}" fill="var(--art-${sky})"/>` +
+    (sky === "night"
+      ? Array.from({ length: Math.round((stars * W) / 358) }, (_, i) =>
+          t.dot(
+            t.random() * W,
+            SPACE_TOP + 6 + t.random() * (H - SPACE_TOP - 12),
+            i % 6 ? 0.8 : 1.3,
+            i % 4 ? "page" : "yellow",
+          ),
+        ).join("")
+      : "") +
+    t.line(
+      [
+        [-6, SPACE_TOP],
+        [W * 0.4, SPACE_TOP + 0.4],
+        [W + 6, SPACE_TOP],
+      ],
+      1.2,
+      "ground",
+    ),
+  /* an astronaut, 46 tall, facing right. (0, 0) is between the boots. pose: "stand", "jump" or "toss" */
+  astronaut: (pose) => {
+    const t = sketch(2203),
+      jump = pose === "jump",
+      leg = (x, d) =>
+        t.rod(
+          jump
+            ? [
+                [x, -15],
+                [x + d * 2, -9],
+                [x + d * 1, -3.4],
+              ]
+            : [
+                [x, -15],
+                [x + 0.2, -9],
+                [x, -3],
+              ],
+          "page",
+          6.4,
+        ) +
+        t.shape(
+          sketch.place(
+            [
+              [-3.4, -4, 1],
+              [2.6, -4, 1],
+              [5, -1.6],
+              [4.6, 0.4, 1],
+              [-3.6, 0.4, 1],
+            ],
+            x + (jump ? d : 0),
+            0,
+            jump ? 14 : 0,
+          ),
+          "tire",
+          0.9,
+          0.2,
+        ),
+      arm = (x, d) => {
+        const up = jump || (pose === "toss" && d > 0),
+          pts = up
+            ? [
+                [x, -26],
+                [x + d * 6, -29],
+                [x + d * 7.4, -36],
+              ]
+            : [
+                [x, -26],
+                [x + d * 4.4, -21],
+                [x + d * 4, -15.4],
+              ];
+        return t.rod(pts, "page", 5.4) + t.shape(sketch.ring(pts[2][0], pts[2][1], 2.7, 7), "coral", 0.85, 0.2);
+      };
+    return (
+      t.shape(
+        sketch.corners(
+          [
+            [-12, -31],
+            [-3, -31],
+            [-3, -14],
+            [-12, -14],
+          ],
+          2,
+        ),
+        "metal",
+        1,
+        0.4,
+      ) +
+      leg(-3.2, -1) +
+      leg(3.2, 1) +
+      arm(-5, -1) +
+      t.shape(
+        [
+          [-6, -29],
+          [0, -30.4],
+          [6, -29],
+          [7, -20],
+          [6.4, -12.6, 1],
+          [-6.4, -12.6, 1],
+          [-7, -20],
+        ],
+        "page",
+        1.05,
+        0,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-3, -24],
+            [4, -24],
+            [4, -18.4],
+            [-3, -18.4],
+          ],
+          1,
+        ),
+        "teal",
+        0.8,
+        0,
+      ) +
+      t.dot(-1, -21.2, 0.8, "red") +
+      t.dot(1.8, -21.2, 0.8, "yellow") +
+      arm(5, 1) +
+      t.shape(sketch.ring(0, -36.4, 8.6, 12), "page", 1.1, 0) +
+      t.shape(
+        [
+          [-3.4, -39.4],
+          [2, -41],
+          [7.2, -38.6],
+          [7.4, -34.4],
+          [2, -31.8],
+          [-3.4, -33.6],
+        ],
+        "glass",
+        0.95,
+        0,
+      ) +
+      t.line(
+        [
+          [-0.8, -37.4],
+          [2, -39],
+        ],
+        1.2,
+        "page",
+      )
+    );
+  },
+  /* the probe from Chapter 1, landed. (0, 0) is between its feet */
+  probe: () => {
+    const t = sketch(2207);
+    return (
+      t.lines(
+        [
+          [
+            [-8, -8],
+            [-15, 0],
+          ],
+          [
+            [8, -8],
+            [15, 0],
+          ],
+          [
+            [-19, 0],
+            [-11.6, 0],
+          ],
+          [
+            [11.6, 0],
+            [19, 0],
+          ],
+        ],
+        1.5,
+      ) +
+      t.rod(
+        [
+          [-15, -16],
+          [0, -16.4],
+          [15, -16],
+        ],
+        "metal",
+        2.8,
+      ) +
+      [-1, 1]
+        .map(
+          (d) =>
+            t.shape(
+              sketch.corners(
+                [
+                  [d * 14, -21],
+                  [d * 28, -21],
+                  [d * 28, -11.6],
+                  [d * 14, -11.6],
+                ],
+                1,
+              ),
+              "blue",
+              0.95,
+              0.3,
+            ) +
+            t.line(
+              [
+                [d * 21, -21],
+                [d * 21, -11.6],
+              ],
+              0.7,
+            ),
+        )
+        .join("") +
+      t.shape(
+        sketch.corners(
+          [
+            [-9.6, -23],
+            [9.6, -23],
+            [9.6, -8],
+            [-9.6, -8],
+          ],
+          2.4,
+        ),
+        "yellow",
+        1.05,
+        0.5,
+      ) +
+      t.shape(sketch.ring(-2.4, -15.6, 3.4, 8), "page", 0.85, 0) +
+      t.dot(-2.4, -15.6, 1.2) +
+      t.line(
+        [
+          [4, -23],
+          [7, -29],
+        ],
+        1.2,
+      ) +
+      t.shape(
+        [
+          [2, -31, 1],
+          [5, -27.6],
+          [10, -28.4],
+          [12.4, -33, 1],
+        ],
+        "coral",
+        0.95,
+        0.2,
+      )
+    );
+  },
+  /* what hangs in each world's sky. (x, y) is its middle */
+  neighbor: (t, name, x, y) =>
+    name === "Moon"
+      ? spaceSceneArt.globe(t, "Earth", x, y, 17)
+      : name === "Europa"
+        ? spaceSceneArt.globe(t, "Jupiter", x, y, 30)
+        : name === "Pluto"
+          ? t.shape(sketch.ring(x, y, 11, 11), "metal", 1, 0.3) +
+            t.shape(sketch.ring(x - 3, y - 2, 2.6, 7), "white", 0.7, 0)
+          : name === "Mars"
+            ? t.shape(sketch.ring(x, y, 7, 10), "yellow", 1, 0.3) +
+              t.shape(sketch.ring(x - 46, y + 12, 3, 7), "metal", 0.8, 0) +
+              t.shape(sketch.ring(x - 74, y - 5, 2, 7), "metal", 0.8, 0)
+            : props.cloud(t, x - 10, y, 1.1).replace(/art-sky/g, "art-cream") +
+              props.cloud(t, x - 96, y + 16, 0.8).replace(/art-sky/g, "art-cream"),
+  /* a planet seen from the side */
+  globe: (t, name, x, y, r) => {
+    const at = (p) => sketch.place(p, x, y, 0, r);
+    if (name === "Jupiter")
+      return (
+        t.shape(sketch.ring(x, y, r, 16), "seed", 1.1, 0) +
+        [-0.42, 0.24]
+          .map((v, i) =>
+            t.fill(
+              at([
+                [-0.86 + (i ? -0.08 : 0), v, 1],
+                [0, v + 0.05],
+                [0.86 + (i ? 0.08 : 0), v, 1],
+                [0.94 - (i ? 0.12 : 0), v + 0.24, 1],
+                [0, v + 0.29],
+                [-0.94 + (i ? 0.12 : 0), v + 0.24, 1],
+              ]),
+              "clay",
+              0,
+            ),
+          )
+          .join("") +
+        t.shape(sketch.ring(x + r * 0.36, y + r * 0.36, r * 0.17, 8, r * 0.11), "red", 0.7, 0) +
+        t.line(sketch.ring(x, y, r, 16), 1.1, "pen", true)
+      );
+    if (name !== "Earth")
+      return (
+        t.shape(sketch.ring(x, y, r, 16), "cream", 1.15, 0) +
+        [
+          [-0.4, -0.36, 0.2],
+          [0.36, 0.16, 0.24],
+          [-0.26, 0.42, 0.14],
+          [0.28, -0.52, 0.11],
+          [-0.66, 0.14, 0.1],
+        ]
+          .map(([u, v, q]) => t.shape(sketch.ring(x + u * r, y + v * r, q * r, 9), "yellow", 0.8, 0.2))
+          .join("")
+      );
+    return (
+      t.shape(sketch.ring(x, y, r, 18), "blue", 1.15, 0) +
+      t.shape(
+        at([
+          [-0.66, -0.56],
+          [-0.24, -0.7],
+          [0.02, -0.46],
+          [-0.2, -0.2],
+          [-0.34, 0.02],
+          [-0.12, 0.2],
+          [-0.1, 0.52],
+          [-0.3, 0.72],
+          [-0.42, 0.34],
+          [-0.56, 0.06],
+          [-0.82, -0.14],
+        ]),
+        "leaf",
+        0.8,
+        0,
+      ) +
+      t.shape(
+        at([
+          [0.3, -0.5],
+          [0.62, -0.5],
+          [0.84, -0.14],
+          [0.76, 0.24],
+          [0.5, 0.5],
+          [0.36, 0.14],
+          [0.16, -0.1],
+        ]),
+        "leaf",
+        0.8,
+        0,
+      ) +
+      t.line(sketch.ring(x, y, r, 18), 1.1, "pen", true)
+    );
+  },
+  /* a planet seen from above its north pole, so it can turn. (0, 0) is the pole. */
+  pole: (name, r) => {
+    const t = sketch(2213),
+      land = (a, r0, r1, wide) =>
+        [
+          [a - wide, r0],
+          [a - wide * 1.2, (r0 + r1) / 2],
+          [a - wide * 0.7, r1],
+          [a + wide * 0.6, r1 * 0.98],
+          [a + wide, (r0 + r1) / 2],
+          [a + wide * 0.5, r0 * 0.9],
+        ].map(([b, q]) => [q * r * Math.cos(b), q * r * Math.sin(b)]);
+    if (name === "Jupiter")
+      return (
+        t.shape(sketch.ring(0, 0, r, 18), "seed", 1.2, 0) +
+        t.fill(sketch.ring(0, 0, r * 0.8, 16), "clay", 0) +
+        t.fill(sketch.ring(0, 0, r * 0.6, 14), "seed", 0) +
+        t.fill(sketch.ring(0, 0, r * 0.38, 12), "clay", 0) +
+        t.fill(sketch.ring(0, 0, r * 0.2, 10), "cream", 0) +
+        t.shape(sketch.ring(r * 0.62, r * 0.42, r * 0.13, 8), "red", 0.7, 0)
+      );
+    const cap = t.shape(sketch.ring(0, 0, r * 0.24, 10), "page", 0.8, 0);
+    if (name === "Mars")
+      return (
+        t.shape(sketch.ring(0, 0, r, 18), "clay", 1.2, 0) +
+        t.fill(land(0.7, 0.45, 0.8, 0.4), "orange-back", 0) +
+        t.fill(land(2.9, 0.5, 0.86, 0.5), "orange-back", 0) +
+        t.fill(land(4.9, 0.4, 0.74, 0.3), "orange-back", 0) +
+        cap
+      );
+    return (
+      t.shape(sketch.ring(0, 0, r, 18), "blue", 1.2, 0) +
+      t.shape(land(0.5, 0.36, 0.86, 0.62), "leaf", 0.8, 0) +
+      t.shape(land(3.2, 0.34, 0.9, 0.44), "leaf", 0.8, 0) +
+      t.shape(land(4.9, 0.5, 0.8, 0.16), "leaf", 0.7, 0) +
+      cap
+    );
+  },
+  /* a satellite. Its own up is away from the planet. what: "ISS" gets the long station */
+  satellite: (what) => {
+    const t = sketch(2221),
+      panel = (x, w, h) =>
+        t.shape(
+          sketch.corners(
+            [
+              [x - w / 2, -h / 2],
+              [x + w / 2, -h / 2],
+              [x + w / 2, h / 2],
+              [x - w / 2, h / 2],
+            ],
+            0.8,
+          ),
+          "blue",
+          0.85,
+          0,
+        );
+    if (what === "ISS")
+      return (
+        t.rod(
+          [
+            [-19, 0],
+            [0, 0.2],
+            [19, 0],
+          ],
+          "white",
+          2.6,
+        ) +
+        [-16.6, -10.6, 10.6, 16.6].map((x) => panel(x, 4.4, 15)).join("") +
+        t.shape(
+          sketch.corners(
+            [
+              [-5, -3.4],
+              [5, -3.4],
+              [5, 3.4],
+              [-5, 3.4],
+            ],
+            1.4,
+          ),
+          "white",
+          0.95,
+          0,
+        ) +
+        t.shape(
+          sketch.corners(
+            [
+              [-2, -7],
+              [2, -7],
+              [2, 7],
+              [-2, 7],
+            ],
+            1.2,
+          ),
+          "metal",
+          0.85,
+          0,
+        )
+      );
+    return (
+      t.line(
+        [
+          [-9, 0],
+          [9, 0],
+        ],
+        1.3,
+      ) +
+      panel(-12, 9, 7) +
+      panel(12, 9, 7) +
+      t.lines(
+        [-12, 12].map((x) => [
+          [x, -3.4],
+          [x, 3.4],
+        ]),
+        0.6,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-4.6, -5],
+            [4.6, -5],
+            [4.6, 5],
+            [-4.6, 5],
+          ],
+          1.4,
+        ),
+        "yellow",
+        1,
+        0,
+      ) +
+      t.shape(
+        [
+          [-3.4, 8, 1],
+          [0, 5],
+          [3.4, 8, 1],
+        ],
+        "coral",
+        0.85,
+        0,
+      )
+    );
+  },
+  /* the dish on the ground, looking straight up */
+  dish: () => {
+    const t = sketch(2237);
+    return (
+      t.line(
+        [
+          [0, 1],
+          [0, -5],
+        ],
+        2,
+      ) +
+      t.shape(
+        [
+          [-8, -12, 1],
+          [-5, -6.4],
+          [0, -4.6],
+          [5, -6.4],
+          [8, -12, 1],
+          [0, -10],
+        ],
+        "coral",
+        1,
+        0,
+      ) +
+      t.line(
+        [
+          [0, -9],
+          [0, -14],
+        ],
+        0.9,
+      ) +
+      t.dot(0, -14.4, 1.3, "yellow")
+    );
+  },
+};
+/* ---------- where things go ---------- */
+function spaceStage(W, H, m, F, c, pre) {
+  if (m.kind === 0) {
+    const top = SPACE_TOP + 22,
+      bot = H - 34,
+      steps = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500];
+    let maxY = (pre ? Math.max(...m.choices.map((q) => q.h)) : Math.max(m.h, c ? c.h : 0, m.hE)) * 1.18;
+    const step = steps.find((s) => maxY / s <= 6) || 1000;
+    maxY = Math.ceil(maxY / step) * step;
+    return { top, bot, step, maxY, L: 50, ax: W * 0.52, Y: (y) => bot - (y / maxY) * (bot - top) };
+  }
+  if (m.kind === 1) {
+    const top = SPACE_TOP + 26,
+      bot = H - 60;
+    return { top, bot, L: 50, px: W * 0.6, Y: (r) => bot - (1 - 1 / r) * (bot - top) };
+  }
+  if (m.kind === 2) {
+    const sc = Math.min(W - 24, H - SPACE_TOP - 26) / 2 / 1.3,
+      cx = W / 2,
+      cy = (H + SPACE_TOP) / 2 - 5;
+    return { sc, cx, cy, P: (x, y) => [cx + x * sc, cy - y * sc] };
+  }
+  const far = pre ? 4.2 * m.R : 1.15 * Math.max(c.r, m.r0),
+    big = Math.min(W - 24, H - SPACE_TOP - 14) / 2,
+    sc = big / far,
+    cx = W / 2,
+    cy = (H + SPACE_TOP) / 2;
+  return { sc, cx, cy, big, Rp: m.R * sc, P: (r, a) => [cx + r * sc * Math.cos(a), cy - r * sc * Math.sin(a)] };
 }
-/* a small satellite: box with two solar panels, rotated by ang */
-function spaceSat(ctx, col, x, y, ang, sc) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(ang || 0);
-  const k = sc || 1;
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = col("--ink");
-  ctx.fillStyle = col("--petal-5");
-  ctx.fillRect(-11 * k, -3 * k, 7 * k, 6 * k);
-  ctx.strokeRect(-11 * k, -3 * k, 7 * k, 6 * k);
-  ctx.fillRect(4 * k, -3 * k, 7 * k, 6 * k);
-  ctx.strokeRect(4 * k, -3 * k, 7 * k, 6 * k);
-  ctx.fillStyle = col("--accent");
-  ctx.fillRect(-4 * k, -4 * k, 8 * k, 8 * k);
-  ctx.strokeRect(-4 * k, -4 * k, 8 * k, 8 * k);
-  ctx.restore();
-}
-function spaceAstro(ctx, col, x, yFeet, phase) {
-  const h = 34;
-  ctx.save();
-  ctx.translate(x, yFeet);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.3;
-  const spread = phase ? 5 : 3;
-  ctx.fillStyle = col("--card");
-  ctx.beginPath();
-  ctx.moveTo(-3, -12);
-  ctx.lineTo(-spread, 0);
-  ctx.lineTo(-spread + 4, 0);
-  ctx.lineTo(0, -9);
-  ctx.lineTo(spread - 4, 0);
-  ctx.lineTo(spread, 0);
-  ctx.lineTo(3, -12);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--muted");
-  ctx.fillRect(-9, -25, 4, 11);
-  ctx.strokeRect(-9, -25, 4, 11);
-  ctx.fillStyle = col("--card");
-  ctx.beginPath();
-  ctx.roundRect(-6, -26, 12, 15, 3);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-6, -22);
-  ctx.lineTo(phase ? -12 : -9, phase ? -30 : -15);
-  ctx.moveTo(6, -22);
-  ctx.lineTo(phase ? 12 : 9, phase ? -30 : -15);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, -h + 3, 6.5, 0, 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--accent-soft");
-  ctx.beginPath();
-  ctx.ellipse(1.5, -h + 3, 4, 3, 0, 0, 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+function spaceScene(W, H, m, F, c, pre) {
+  const t = sketch(2243),
+    A = spaceSceneArt,
+    G = spaceStage(W, H, m, F, c, pre),
+    say = (x, y, s, tone, anchor = "start") => sceneText(x, y, s, tone, anchor, 0, ""),
+    soft = (d, tone, w, dash, a) => `<g opacity="${a}">${sceneLine(d, tone, w, dash)}</g>`;
+  if (m.kind === 0) {
+    const { bot, step, maxY, L, ax, Y } = G,
+      name = m.b.Name.replace("The ", ""),
+      K = SPACE_LOOK[name];
+    let marks = "";
+    for (let y = 0; y <= maxY + 1e-9; y += step)
+      marks +=
+        soft(`M${L} ${Y(y).toFixed(1)}H${W - 10}`, K.say, 1, "", 0.24) +
+        (y ? say(L - 5, Y(y) + 4, `${fmtNum(y)} m`, K.say, "end") : "");
+    const pits = [
+        [0.16, 13, 9],
+        [0.37, 22, 6],
+        [0.7, 24, 8],
+        [0.93, 12, 7],
+      ].map(([f, dy, r]) => t.shape(sketch.ring(W * f, bot + dy, r * 1.5, 10, r * 0.42), K.pit, 0.85, 0)),
+      dt = F.tEnd / 14;
+    return (
+      A.window(t, W, H, K.sky) +
+      A.neighbor(t, name, W - 46, SPACE_TOP + (name === "Europa" ? 44 : 32)) +
+      marks +
+      /* the ground: far hills, then the place you stand on */
+      t.shape(
+        [
+          [-8, bot + 4, 1],
+          [W * 0.1, bot - 9],
+          [W * 0.24, bot - 4],
+          [W * 0.4, bot - 1],
+          [W * 0.72, bot - 2],
+          [W * 0.88, bot - 12],
+          [W + 8, bot - 5, 1],
+          [W + 8, bot + 6, 1],
+          [-8, bot + 6, 1],
+        ],
+        K.pit,
+        0.95,
+        0,
+      ) +
+      props.band(W, bot, H + 2, K.ground) +
+      t.line(
+        [
+          [-6, bot],
+          [W * 0.3, bot + 0.5],
+          [W * 0.7, bot - 0.4],
+          [W + 6, bot],
+        ],
+        1.4,
+      ) +
+      pits.join("") +
+      say(L - 5, bot + 14, "0 m", "art-pen", "end") +
+      (name === "Europa"
+        ? t.lines(
+            [
+              [
+                [W * 0.05, H - 4],
+                [W * 0.2, bot + 16],
+                [W * 0.5, bot + 26],
+                [W * 0.62, bot + 4],
+              ],
+              [
+                [W * 0.44, H],
+                [W * 0.6, bot + 20],
+                [W * 0.86, bot + 6],
+              ],
+            ],
+            1.1,
+            "clay",
+          )
+        : "") +
+      sceneAt(W - 56, bot + 1, A.probe()) +
+      scenePart(
+        "lines",
+        (c
+          ? sceneLine(`M${L} ${Y(c.h).toFixed(1)}H${W - 10}`, K.guess, 1.8, "6 4") +
+            sceneText(
+              L + 5,
+              Y(c.h) + (Math.abs(Y(c.h) - Y(m.hE)) < 18 ? -6 : 13),
+              `your guess ${c.t}`,
+              K.guess,
+              "start",
+              0,
+              `art-${K.sky}`,
+            )
+          : "") +
+          sceneLine(`M${L} ${Y(m.hE).toFixed(1)}H${W - 96}`, K.say, 1.2, "2 4") +
+          (Y(m.hE) > bot - 14
+            ? say(L + 5, bot + 14, "same jump on Earth", "art-pen")
+            : sceneText(L + 5, Y(m.hE) + 13, "same jump on Earth", K.say, "start", 0, `art-${K.sky}`)),
+        pre,
+      ) +
+      scenePart(
+        "peak",
+        sceneLine(`M${L} ${Y(m.h).toFixed(1)}H${W - 10}`, K.peak, 1.8) +
+          sceneText(L + 5, Y(m.h) - 6, `peak ${fmtNum(m.h)} m`, K.peak, "start", 0, `art-${K.sky}`),
+        true,
+      ) +
+      Array.from({ length: 13 }, (_, i) =>
+        scenePart(
+          `dot${i}`,
+          `<circle cx="${(ax + 25).toFixed(1)}" cy="${Y(F.y((i + 1) * dt)).toFixed(1)}" r="2.3" fill="var(--${K.say})"/>`,
+          true,
+        ),
+      ).join("") +
+      scenePart("stand", A.astronaut("stand")) +
+      scenePart("jump", A.astronaut("jump"), true) +
+      scenePart("dust", t.puff(-13, -2, 3.2) + t.puff(13, -2, 3.6), true) +
+      scenePart("words")
+    );
+  }
+  if (m.kind === 1) {
+    const { top, bot, L, px, Y } = G,
+      wide = Math.max(W * 0.62, 230),
+      phobos = m.b.short === "Phobos",
+      rock = Array.from({ length: 17 }, (_, i) => {
+        const a = Math.PI * (1.02 + (0.96 * i) / 16),
+          lump = 1 + 0.03 * Math.sin(5 * a + 1) + 0.016 * Math.sin(13 * a);
+        /* flat under the astronaut, so the boots touch */
+        return [px + wide * Math.cos(a) * lump, i === 8 ? bot : bot + 74 + 74 * Math.sin(a) * lump];
+      });
+    return (
+      A.window(t, W, H, "night") +
+      (phobos
+        ? A.globe(t, "Moon", W - 34, SPACE_TOP + 76, 24)
+            .replace(/art-cream/g, "art-clay")
+            .replace(/art-yellow/g, "art-orange-back")
+        : "") +
+      t.shape([...rock, [px + wide, H + 8, 1], [px - wide, H + 8, 1]], phobos ? "clay" : "tire", 1.3, 0) +
+      [
+        [-0.36, 26, 10],
+        [-0.12, 40, 7],
+        [0.13, 24, 8],
+        [0.36, 38, 11],
+        [0.02, 18, 3.6],
+      ]
+        .map(([f, dy, r]) =>
+          t.shape(
+            sketch.ring(px + f * wide, bot + dy, r * 1.4, 10, r * 0.55),
+            phobos ? "orange-back" : "metal",
+            0.85,
+            0,
+          ),
+        )
+        .join("") +
+      t.shape(
+        [
+          [px + 44, bot + 6, 1],
+          [px + 47, bot - 6],
+          [px + 56, bot - 9, 1],
+          [px + 63, bot - 2],
+          [px + 65, bot + 7, 1],
+        ],
+        phobos ? "clay" : "metal",
+        1,
+        0.2,
+      ) +
+      /* the squeezed distance scale */
+      sceneLine(`M${L} ${top}V${bot}`, "art-page", 1.4) +
+      [
+        [1, "R"],
+        [1.5, "1.5R"],
+        [2, "2R"],
+        [3, "3R"],
+        [5, "5R"],
+        [10, "10R"],
+      ]
+        .map(
+          ([r, name]) =>
+            soft(`M${L} ${Y(r).toFixed(1)}H${r === 1 ? L + 8 : W - 10}`, "art-page", 1, "", 0.24) +
+            say(L - 6, Y(r) + 4, name, "art-page", "end"),
+        )
+        .join("") +
+      sceneLine(`M${L} ${top}H${W - 10}`, "art-yellow", 1.6, "4 4") +
+      sceneText(L - 6, top + 5, "∞", "art-yellow", "end", 14, "") +
+      say(L + 4, top - 8, "gone for good", "art-yellow") +
+      say(W - 12, top - 8, "squeezed scale", "art-page", "end") +
+      (F.back
+        ? scenePart(
+            "high",
+            sceneLine(`M${L} ${Y(F.rmax).toFixed(1)}H${W - 10}`, "art-coral", 1.6) +
+              sceneText(W - 12, Y(F.rmax) - 6, `highest: ${fmtNum(F.rmax)}R`, "art-coral", "end", 0, "art-night"),
+            true,
+          )
+        : "") +
+      scenePart("dots") +
+      sceneAt(
+        px - 13,
+        bot + 1,
+        scenePart("stand", A.astronaut("stand"), true) + scenePart("toss", A.astronaut("toss")),
+      ) +
+      scenePart(
+        "pebble",
+        t.shape(
+          [
+            [-4, -2.4],
+            [0, -4.4, 1],
+            [4, -2],
+            [3.6, 2.6, 1],
+            [-1, 4],
+            [-4.4, 1.6, 1],
+          ],
+          "yellow",
+          1,
+          0.2,
+        ),
+      ) +
+      scenePart("words")
+    );
+  }
+  if (m.kind === 2) {
+    const { sc, cx, cy } = G,
+      rp = m.R / m.r,
+      earth = m.b === SPACE_EARTH,
+      up = `target orbit, ${m.o.ht.replace("about ", "")} up`;
+    return (
+      A.window(t, W, H, "night", 46) +
+      A.globe(t, earth ? "Earth" : "Moon", cx, cy, rp * sc) +
+      (rp * sc > 40
+        ? sceneText(cx, cy + 4, m.b.Name, "art-pen", "middle", 0, earth ? "art-blue" : "art-cream")
+        : sceneText(cx, cy + rp * sc + 16, m.b.Name, "art-page", "middle", 0, "art-night")) +
+      `<circle cx="${cx}" cy="${cy}" r="${sc.toFixed(1)}" fill="none" stroke="var(--art-yellow)" stroke-width="1.5" stroke-dasharray="5 4"/>` +
+      sceneText(cx, cy + sc + 17, up, "art-yellow", "middle", 0, "art-night") +
+      scenePart("path") +
+      (pre
+        ? sceneArrow(cx - 24, cy - sc, cx - 54, cy - sc, "art-page", 2.4) +
+          sceneText(cx - 39, cy - sc - 9, "v = ?", "art-page", "middle", 0, "art-night")
+        : "") +
+      scenePart("sat", `<g transform="scale(.92)">${A.satellite(m.o.short)}</g>`) +
+      scenePart(
+        "boom",
+        t.shape(
+          Array.from({ length: 16 }, (_, i) => {
+            const a = (i * Math.PI) / 8,
+              r = i % 2 ? 7 : 14;
+            return [r * Math.cos(a), r * Math.sin(a), 1];
+          }),
+          "orange",
+          1.1,
+          0,
+        ) + t.fill(sketch.ring(0, 0, 5, 8), "yellow", 0),
+        true,
+      ) +
+      scenePart("words")
+    );
+  }
+  /* mission 3: the planet turns, the dish looks straight up, the satellite has to keep pace */
+  const { sc, cx, cy, big, Rp } = G,
+    a = (15 * Math.PI) / 180,
+    r = big + 5;
+  return (
+    A.window(t, W, H, "night", 46) +
+    /* the piece of sky the dish can see */
+    scenePart(
+      "view",
+      `<path d="M0 0L${(-r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}Z" fill="var(--art-yellow)" opacity=".34"/>`,
+    ) +
+    (c
+      ? `<circle cx="${cx}" cy="${cy}" r="${(c.r * sc).toFixed(1)}" fill="none" stroke="var(--art-page)" stroke-width="1.3" opacity=".7"/>`
+      : "") +
+    scenePart(
+      "right",
+      `<circle cx="${cx}" cy="${cy}" r="${(m.r0 * sc).toFixed(1)}" fill="none" stroke="var(--art-leaf)" stroke-width="1.7" stroke-dasharray="5 4"/>` +
+        sceneText(
+          Math.min(cx + m.r0 * sc * 0.707 + 6, W - 118),
+          Math.min(cy + m.r0 * sc * 0.707 + 14, H - 8),
+          "stationary orbit",
+          "art-leaf",
+          "start",
+          0,
+          "art-night",
+        ),
+      true,
+    ) +
+    scenePart("beam") +
+    scenePart("planet", A.pole(m.s.name, Math.max(Rp, 5))) +
+    scenePart("dish", `<g transform="scale(${Rp > 20 ? 1 : 0.8})">${A.dish()}</g>`) +
+    sceneText(12, H - 10, `${m.s.Name} from above`, "art-page", "start", 0, "art-night") +
+    scenePart("sat", `<g transform="scale(.92)">${A.satellite("")}</g>`, !c) +
+    scenePart("words")
+  );
 }
 function spaceAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
   const c = GAME.pick == null ? null : m.choices[GAME.pick],
     pre = GAME.state === "pick",
+    /* drawn again when it starts, because the scale then only has to fit the choice you made */
+    S = openScene((W, H) => spaceScene(W, H, m, F, c, pre), pre ? "pick" : "play");
+  if (!S) return;
+  const { W, H } = S,
     ended = t >= F.tEnd - 1e-9 && !pre,
-    tt = pre ? 0 : Math.min(t, F.tEnd);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  const result = (ok, txt) => {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(ok ? "--good" : "--bad");
-    ctx.fillText(txt, 12, 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  };
-  const dash = (x1, y1, x2, y2, color, lw, d) => {
-    ctx.strokeStyle = col(color);
-    ctx.lineWidth = lw || 1.5;
-    ctx.setLineDash(d || [6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  };
+    tt = pre ? 0 : Math.min(t, F.tEnd),
+    sp = "\u00a0\u00a0 ",
+    say = (y, s, tone, bold) => sceneText(12, y, s, tone, "start", bold),
+    right = (y, s, tone = "muted", bold) => sceneText(W - 12, y, s, tone, "end", bold),
+    result = (s) => (ended ? say(50, s, F.hit ? "good" : "bad", 12) : "");
+  const G = spaceStage(W, H, m, F, c, pre);
   if (m.kind === 0) {
-    const top = 68,
-      bot = H - 36,
-      L = 46;
-    let maxY = pre ? Math.max(...m.choices.map((q) => q.h)) : Math.max(m.h, c ? c.h : 0, m.hE);
-    maxY *= 1.18;
-    const steps = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500];
-    const st = steps.find((s) => maxY / s <= 6) || 1000;
-    maxY = Math.ceil(maxY / st) * st;
-    const Y = (y) => bot - (y / maxY) * (bot - top);
-    for (let y = 0; y <= maxY + 1e-9; y += st) {
-      ctx.strokeStyle = col("--grid-line");
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(L, Y(y));
-      ctx.lineTo(W - 10, Y(y));
-      ctx.stroke();
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(`${fmtNum(y)} m`, L - 4, Y(y) - (y === 0 ? 9 : 0));
-    }
-    ctx.fillStyle = col(m.b.ground);
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(0, bot, W, H - bot);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, bot);
-    ctx.lineTo(W, bot);
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.globalAlpha = 0.5;
-    [
-      [0.2, 8],
-      [0.8, 5],
-    ].forEach(([fx, r]) => {
-      ctx.beginPath();
-      ctx.ellipse(W * fx, bot + 6, r * 1.6, r * 0.5, 0, 0, 7);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-    spaceProbe(ctx, col, L + 44, bot, 1);
-    const ax = W * 0.5;
-    if (c && !pre) {
-      dash(L, Y(c.h), W - 10, Y(c.h), "--accent");
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText(`your guess ${c.t}`, L + 4, Y(c.h) + 11);
-    }
-    if (!pre) {
-      dash(ax + 26, Y(m.hE), W - 10, Y(m.hE), "--muted", 1, [2, 3]);
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText("same jump on Earth", W - 12, Y(m.hE) - 9);
-    }
-    if (!pre && tt >= F.tApex) {
-      ctx.strokeStyle = col("--good");
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(L, Y(m.h));
-      ctx.lineTo(W - 10, Y(m.h));
-      ctx.stroke();
-      ctx.fillStyle = col("--good");
-      ctx.textAlign = "left";
-      ctx.fillText(`peak ${fmtNum(m.h)} m`, L + 4, Y(m.h) - 9);
-    }
-    if (!pre) {
-      ctx.fillStyle = col("--muted");
-      const dtd = F.tEnd / 14;
-      for (let s = dtd; s < tt; s += dtd) {
-        ctx.beginPath();
-        ctx.arc(ax + 22, Y(F.y(s)), 2.4, 0, 7);
-        ctx.fill();
-      }
-    }
-    spaceAstro(ctx, col, ax, Y(F.y(tt)), !pre && !ended && tt > 0);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(1)} s   height = ${F.y(tt).toFixed(2)} m`, 12, 14);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(m.b.Name, W - 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText(`you said: ${c.t}`, 12, 30);
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(`g = ${fmtNum(m.g)} m/s²`, W - 12, 30);
-    }
-    if (ended) result(F.hit, F.hit ? "Spot on" : `Off by ${fmtNum(F.miss)} m`);
+    const { ax, Y } = G,
+      y = F.y(tt),
+      flying = !pre && !ended && tt > 0;
+    S.show("lines", !pre);
+    S.show("peak", !pre && tt >= F.tApex);
+    for (let i = 0; i < 13; i++) S.show(`dot${i}`, !pre && ((i + 1) * F.tEnd) / 14 < tt);
+    S.show("stand", !flying);
+    S.show("jump", flying);
+    S.move("stand", ax, Y(y));
+    S.move("jump", ax, Y(y));
+    S.show("dust", ended || (flying && tt < 0.07 * F.tEnd));
+    S.move("dust", ax, Y(0));
+    S.fill(
+      "words",
+      say(18, `t = ${tt.toFixed(1)} s${sp}height = ${y.toFixed(2)} m`) +
+        right(18, m.b.Name) +
+        (c && !pre ? say(34, `you said: ${c.t}`, "accent") + right(34, `g = ${fmtNum(m.g)} m/s²`) : "") +
+        result(F.hit ? "Spot on" : `Off by ${fmtNum(F.miss)} m`),
+    );
     return;
   }
   if (m.kind === 1) {
-    const top = 74,
-      bot = H - 64,
-      L = 58,
-      px = W * 0.6,
-      Y = (r) => bot - (1 - 1 / r) * (bot - top);
-    /* the rock: a big lumpy dome below the start line */
-    const RR = Math.max(W * 0.5, 200),
-      cyR = bot + RR;
-    ctx.fillStyle = col("--muted");
-    ctx.globalAlpha = 0.45;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    for (let a = Math.PI * 1.05; a <= Math.PI * 1.95 + 1e-9; a += 0.02) {
-      const rr = RR * (1 + 0.012 * Math.sin(9 * a) + 0.008 * Math.sin(23 * a));
-      const x = px + rr * Math.cos(a),
-        y = cyR + rr * Math.sin(a);
-      if (a === Math.PI * 1.05) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    [
-      [-60, 10, 5],
-      [40, 14, 4],
-      [90, 6, 6],
-    ].forEach(([dx, dy, r]) => {
-      ctx.beginPath();
-      ctx.arc(px + dx, bot + dy + r, r, 0, 7);
-      ctx.fill();
-    });
-    /* squeezed distance axis */
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(L, top);
-    ctx.lineTo(L, bot);
-    ctx.stroke();
-    [
-      [1, "R"],
-      [1.5, "1.5R"],
-      [2, "2R"],
-      [3, "3R"],
-      [5, "5R"],
-      [10, "10R"],
-    ].forEach(([r, lab]) => {
-      ctx.strokeStyle = col("--grid-line");
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(L, Y(r));
-      ctx.lineTo(W - 10, Y(r));
-      ctx.stroke();
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(lab, L - 5, Y(r));
-    });
-    dash(L, top, W - 10, top, "--accent", 1.2, [4, 4]);
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "right";
-    ctx.fillText("∞", L - 5, top);
-    ctx.textAlign = "left";
-    ctx.fillText("gone for good", L + 4, top - 10);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText("squeezed scale", W - 12, top - 10);
-    if (!pre && F.back && ended) {
-      ctx.strokeStyle = col("--bad");
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(L, Y(F.rmax));
-      ctx.lineTo(W - 10, Y(F.rmax));
-      ctx.stroke();
-      ctx.fillStyle = col("--bad");
-      ctx.textAlign = "right";
-      ctx.fillText(`highest: ${fmtNum(F.rmax)}R`, W - 12, Y(F.rmax) - 9);
-    }
-    const p = pre ? { r: 1, v: 0 } : F.at(tt);
-    if (!pre) {
-      ctx.fillStyle = col("--muted");
-      const n = 24;
-      for (let i = 1; i < n; i++) {
-        const u = (tt * i) / n,
-          q = F.at(u);
-        ctx.beginPath();
-        ctx.arc(px + 12, Y(q.r), 1.8, 0, 7);
-        ctx.fill();
-      }
-    }
-    spaceAstro(ctx, col, px - 16, bot, false);
-    ctx.fillStyle = col("--petal-2");
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(px, Y(p.r) - (pre ? 24 : 0) - (p.r < 1.001 && !pre ? 24 : 0), 4, 0, 7);
-    ctx.fill();
-    ctx.stroke();
-    const rname = m.b.short || m.b.name.replace("asteroid ", "");
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${spaceTime(tt)}`, 12, 14);
-    const dist = (p.r - 1) * m.R,
-      vnow = Math.abs(p.v) * m.ve;
-    ctx.fillText(
-      `height = ${dist >= 1000 ? fmtNum(dist / 1000) + " km" : fmtNum(dist) + " m"}   v = ${fmtNum(vnow)} m/s`,
-      12,
-      30,
+    const { px, Y } = G,
+      p = pre ? { r: 1, v: 0 } : F.at(tt),
+      /* it leaves the hand, 36 pixels up, and comes back down to the ground */
+      hand = pre ? 38 : Math.max(0, 38 * (1 - tt / (F.tEnd * 0.05))),
+      rising = pre || tt < F.tEnd * 0.12;
+    S.show("toss", rising);
+    S.show("stand", !rising);
+    S.move(
+      "pebble",
+      px + (pre ? 0 : 8 * Math.min(1, tt / (F.tEnd * 0.05))),
+      Y(p.r) - hand - (hand ? 0 : 2),
+      40 * tt * (6 / F.tEnd),
     );
-
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "right";
-      ctx.fillText(`tossed at ${c.t}`, W - 12, 46);
-    }
-    if (ended)
-      result(F.hit, F.hit ? "Gone for good" : F.back ? "It fell back" : `Escaped, ${fmtNum(F.vinf)} m/s to spare`);
+    let dots = "";
+    if (!pre)
+      for (let i = 1; i < 24; i++) {
+        const q = F.at((tt * i) / 24);
+        dots += `<circle cx="${(px + 22).toFixed(1)}" cy="${Y(q.r).toFixed(1)}" r="1.8" fill="var(--art-page)"/>`;
+      }
+    S.fill("dots", dots);
+    if (F.back) S.show("high", ended);
+    const dist = (p.r - 1) * m.R,
+      now = Math.abs(p.v) * m.ve;
+    S.fill(
+      "words",
+      say(18, `t = ${spaceTime(tt)}`) +
+        say(
+          34,
+          `height = ${dist >= 1000 ? fmtNum(dist / 1000) + " km" : fmtNum(dist) + " m"}${sp}v = ${fmtNum(now)} m/s`,
+        ) +
+        (c && !pre ? right(18, `tossed at ${c.t}`, "accent") : "") +
+        result(F.hit ? "Gone for good" : F.back ? "It fell back" : `Escaped, ${fmtNum(F.vinf)} m/s to spare`),
+    );
     return;
   }
   if (m.kind === 2) {
-    const cx = W / 2,
-      cy = (H + 50) / 2,
-      sc = Math.min(W - 24, H - 80) / 2 / 1.3,
-      P = (x, y) => [cx + x * sc, cy - y * sc];
-    const rp = m.R / m.r,
-      earth = m.b === SPACE_EARTH;
-    ctx.fillStyle = col(earth ? "--petal-5" : "--muted");
-    ctx.globalAlpha = earth ? 0.35 : 0.45;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rp * sc, 0, 7);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rp * sc, 0, 7);
-    ctx.stroke();
-    if (earth) {
-      ctx.fillStyle = col("--good");
-      ctx.globalAlpha = 0.35;
-      [
-        [-0.3, 0.2, 0.28],
-        [0.35, -0.1, 0.22],
-        [0.05, -0.45, 0.18],
-      ].forEach(([dx, dy, r]) => {
-        ctx.beginPath();
-        ctx.arc(cx + dx * rp * sc, cy + dy * rp * sc, r * rp * sc, 0, 7);
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-    }
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText(m.b.Name, cx, cy);
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.arc(cx, cy, sc, 0, 7);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText(`target orbit, ${m.o.ht.replace("about ", "")} up`, cx, cy + sc + 12);
+    const { P } = G,
+      crash = ended && F.kind === "crash";
     let p = { x: 0, y: 1 };
     if (!pre) {
-      const pts = F.o.pts,
-        tn = tt / F.T0;
-      ctx.strokeStyle = col("--ink");
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      for (let i = 0; i < pts.length && pts[i].t <= tn; i++) {
-        const [X, Y] = P(pts[i].x, pts[i].y);
-        if (i === 0) ctx.moveTo(X, Y);
-        else ctx.lineTo(X, Y);
-      }
       p = F.at(tt);
-      const [X, Y] = P(p.x, p.y);
-      ctx.lineTo(X, Y);
-      ctx.stroke();
-    }
-    const [sx, sy] = P(p.x, p.y);
-    const r = Math.hypot(p.x, p.y);
-    if (ended && F.kind === "crash") {
-      ctx.fillStyle = col("--bad");
-      ctx.beginPath();
-      ctx.arc(sx, sy, 6, 0, 7);
-      ctx.fill();
-    } else spaceSat(ctx, col, sx, sy, Math.atan2(p.y, p.x), 1);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${spaceTime(tt)}   height = ${numberText(Math.max(0, ((r - rp) * m.r) / 1000))} km`, 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`sent: ${c.t}`, 12, 30);
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(m.o.short === "orbiter" ? "lunar orbiter" : m.o.short, W - 12, 30);
-    }
-    if (ended)
-      result(
-        F.hit,
-        F.kind === "circle"
-          ? "Circular orbit"
-          : F.kind === "crash"
-            ? "Crashed"
-            : F.kind === "escape"
-              ? "Escaped"
-              : `Ellipse, up to ${numberText((F.apo - m.R) / 1000)} km`,
+      const now = tt / F.T0,
+        step = Math.max(1, Math.floor(F.o.pts.length / 220)),
+        pts = F.o.pts.filter((q, i) => q.t <= now && i % step === 0).concat([p]);
+      S.fill(
+        "path",
+        sceneLine(
+          "M" +
+            pts
+              .map((q) =>
+                P(q.x, q.y)
+                  .map((v) => v.toFixed(1))
+                  .join(" "),
+              )
+              .join("L"),
+          "art-page",
+          2,
+        ),
       );
+    }
+    const [x, y] = P(p.x, p.y),
+      r = Math.hypot(p.x, p.y);
+    S.show("sat", !crash);
+    S.move("sat", x, y, 90 - (Math.atan2(p.y, p.x) * 180) / Math.PI);
+    S.show("boom", crash);
+    if (crash) S.move("boom", x, y);
+    S.fill(
+      "words",
+      say(18, `t = ${spaceTime(tt)}${sp}height = ${numberText(Math.max(0, ((r - m.R / m.r) * m.r) / 1000))} km`) +
+        (c && !pre
+          ? say(34, `sent: ${c.t}`, "accent") + right(34, m.o.short === "orbiter" ? "lunar orbiter" : m.o.short)
+          : "") +
+        result(
+          F.kind === "circle"
+            ? "Circular orbit"
+            : F.kind === "crash"
+              ? "Crashed"
+              : F.kind === "escape"
+                ? "Escaped"
+                : `Ellipse, up to ${numberText((F.apo - m.R) / 1000)} km`,
+        ),
+    );
     return;
   }
-  /* mission 3: the planet turns, the dish looks straight up, the satellite has to keep pace */
-  const vr = pre ? 4.2 * m.R : 1.15 * Math.max(c.r, m.r0),
-    cx = W / 2,
-    cy = (H + 44) / 2,
-    sc = Math.min(W - 24, H - 76) / 2 / vr,
-    Rp = m.R * sc;
-  const th = pre ? 0 : F.wp * tt,
-    ds = Math.PI / 2 + th,
-    P = (r, a) => [cx + r * sc * Math.cos(a), cy - r * sc * Math.sin(a)];
-  /* the dish's view: a wedge of sky 15° to each side */
-  const lim = (15 * Math.PI) / 180;
-  ctx.fillStyle = col("--accent");
-  ctx.globalAlpha = 0.1;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.arc(cx, cy, vr * sc * 1.5, -(ds + lim), -(ds - lim));
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  const pc = { Earth: "--petal-5", Mars: "--petal-6", Jupiter: "--petal-2" }[m.s.name];
-  ctx.fillStyle = col("--paper");
-  ctx.beginPath();
-  ctx.arc(cx, cy, Rp, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = col(pc);
-  ctx.globalAlpha = 0.4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, Rp, 0, 7);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.globalAlpha = 0.35;
-  ctx.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = th + (i * Math.PI) / 4;
-    ctx.moveTo(cx - Rp * Math.cos(a), cy + Rp * Math.sin(a));
-    ctx.lineTo(cx + Rp * Math.cos(a), cy - Rp * Math.sin(a));
-  }
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, Rp, 0, 7);
-  ctx.stroke();
-  const [dx, dy] = P(m.R, ds);
-  ctx.save();
-  ctx.translate(dx, dy);
-  ctx.rotate(-ds + Math.PI / 2);
-  ctx.fillStyle = col("--accent-soft");
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(0, -5);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-7, -11);
-  ctx.quadraticCurveTo(0, -1, 7, -11);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  if (ended) {
-    ctx.strokeStyle = col("--good");
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.arc(cx, cy, m.r0 * sc, 0, 7);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--good");
-    ctx.textAlign = "left";
-    const [lx, ly] = P(m.r0, -Math.PI / 4);
-    clearLabel(ctx, col, "stationary orbit", Math.min(lx + 4, W - 120), ly + 12);
-  }
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "center";
-  ctx.fillText(m.s.Name, cx, cy + (Rp > 30 ? 0 : Rp + 12));
+  const { cx, cy, Rp, P } = G,
+    turned = pre ? 0 : F.wp * tt,
+    deg = (turned * 180) / Math.PI,
+    lim = (15 * Math.PI) / 180;
+  S.move("view", cx, cy, -deg);
+  S.move("planet", cx, cy, -deg);
+  const [dx, dy] = P(Math.max(m.R, 5 / G.sc), Math.PI / 2 + turned);
+  S.move("dish", dx, dy, -deg);
+  S.show("right", ended);
   let locked = true;
   if (c) {
-    const as = pre ? ds : Math.PI / 2 + F.ws * tt;
-    ctx.strokeStyle = col("--muted");
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.6;
-    ctx.beginPath();
-    ctx.arc(cx, cy, c.r * sc, 0, 7);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    const [sx, sy] = P(c.r, as);
-    spaceSat(ctx, col, sx, sy, -as + Math.PI / 2, 1);
+    const a = Math.PI / 2 + (pre ? 0 : F.ws * tt),
+      [x, y] = P(c.r, a);
     locked = pre || Math.abs(F.drift(tt)) <= lim;
-  }
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`t = ${spaceTime(tt)}   ${m.s.Name} turned ${(th / (2 * Math.PI)).toFixed(2)} times`, 12, 14);
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.fillText(`sent: r = ${c.t}`, 12, 30);
-    const dd = (F.drift(tt) * 180) / Math.PI,
-      wrap = ((((dd + 180) % 360) + 360) % 360) - 180;
-    ctx.textAlign = "right";
-    ctx.font = "bold 11px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = col(locked ? "--good" : "--bad");
-    ctx.fillText(
-      locked ? `signal locked, drift ${Math.abs(wrap) < 0.5 ? "0" : Math.round(wrap)}°` : "signal lost",
-      W - 12,
-      30,
+    S.move("sat", x, y, 90 - (a * 180) / Math.PI);
+    /* the signal, as long as the dish can see the satellite */
+    S.fill(
+      "beam",
+      locked && !pre
+        ? sceneLine(`M${dx.toFixed(1)} ${dy.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`, "art-leaf", 2, "2 5")
+        : "",
     );
-    ctx.font = "11px 'IBM Plex Mono', monospace";
   }
-  if (ended)
-    result(F.hit, F.hit ? "Parked over the dish" : F.dw > 0 ? "Ran ahead of the dish" : "Fell behind the dish");
+  const dd = c && !pre ? (F.drift(tt) * 180) / Math.PI : 0,
+    wrap = ((((dd + 180) % 360) + 360) % 360) - 180;
+  S.fill(
+    "words",
+    say(18, `t = ${spaceTime(tt)}${sp}${m.s.Name} turned ${(turned / (2 * Math.PI)).toFixed(2)} times`) +
+      (c && !pre
+        ? say(34, `sent: r = ${c.t}`, "accent") +
+          sceneText(
+            W - 12,
+            SPACE_TOP + 17,
+            locked ? `signal locked, drift ${Math.abs(wrap) < 0.5 ? "0" : Math.round(wrap)}°` : "signal lost",
+            locked ? "art-leaf" : "art-coral",
+            "end",
+            0,
+            "art-night",
+          )
+        : "") +
+      result(F.hit ? "Parked over the dish" : F.dw > 0 ? "Ran ahead of the dish" : "Fell behind the dish"),
+  );
 }
 TOYS.space.game = {
   title: "Run the space center",

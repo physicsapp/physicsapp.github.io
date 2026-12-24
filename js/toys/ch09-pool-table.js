@@ -3,6 +3,7 @@
    TOYS.billiards: its name, the names of its parts, and its messages
    poolToy: the toy itself, drawn part by part as plants bloom
    poolQuestions: the minigame's questions and answers
+   poolSceneArt, poolBoard, poolScene: its pictures
    poolAnimation: the minigame's animation
    TOYS.billiards.game: the minigame's title and button words */
 "use strict";
@@ -640,240 +641,402 @@ function poolNewMission(k) {
     return m;
   }
 }
-function poolAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  const c = GAME.pick == null ? null : m.choices[GAME.pick],
-    pre = GAME.state === "pick",
-    ended = t >= F.tEnd - 1e-9 && !pre;
-  const { Lx, Ly, r } = POOL,
+/* ---------- the minigame's pictures ----------
+   The same table as the toy, seen from straight above, with a board on the wall over it that shows the physics of the shot. */
+const poolSceneArt = {
+  /* a box from its left top corner, with round corners */
+  box: (x, y, w, h, r) => poolArt.box(w, h, r).map(([u, v, k]) => [x + w / 2 + u, y + h / 2 + v, k]),
+  table: (t, x, y, w, h, rail, sc) => {
+    const A = poolSceneArt,
+      outer = A.box(x - rail, y - rail, w + 2 * rail, h + 2 * rail, 9),
+      inner = A.box(x, y, w, h, 2),
+      dots = [1, 2, 3].flatMap((i) => [
+        [x + (w * i) / 4, y - rail / 2],
+        [x + (w * i) / 4, y + h + rail / 2],
+      ]);
+    return (
+      t.fill(outer, "page", 0) +
+      t.fill(outer, "orange", 0.5) +
+      t.line(outer, 1.3, "pen", true) +
+      t.fill(inner, "leaf", 0) +
+      t.line(inner, 1.05, "pen", true) +
+      dots
+        .filter(([u]) => Math.abs(u - x - w / 2) > 2)
+        .concat([
+          [x - rail / 2, y + h / 3],
+          [x - rail / 2, y + (2 * h) / 3],
+          [x + w + rail / 2, y + h / 3],
+          [x + w + rail / 2, y + (2 * h) / 3],
+        ])
+        .map(([u, v]) => t.dot(u, v, 1.3, "page"))
+        .join("") +
+      /* the head string: the line the cue ball starts behind */
+      t.line(
+        [
+          [x + w / 4, y + 2],
+          [x + w / 4 + 0.3, y + h / 2],
+          [x + w / 4, y + h - 2],
+        ],
+        0.9,
+        "page",
+      ) +
+      POOL_POCKETS.map(([u, v]) => {
+        const px = x + u * sc,
+          py = y + h - v * sc,
+          r = Math.max(7, POOL.pr * sc);
+        return (
+          t.shape(sketch.ring(px, py, r + 1.6, 11), "metal", 1, 0.2) +
+          t.fill(sketch.ring(px, py, r - 0.8, 10), "pen", 0)
+        );
+      }).join("")
+    );
+  },
+  cueBall: (r) => {
+    const t = sketch(2003);
+    return (
+      t.shape(sketch.ring(0, 0, r, 10), "page", 1, 0) +
+      t.line(
+        [
+          [r * 0.64, r * 0.2],
+          [r * 0.42, r * 0.56],
+          [r * 0.1, r * 0.68],
+        ],
+        0.6,
+      )
+    );
+  },
+  eightBall: (r) => {
+    const t = sketch(2011);
+    return (
+      t.shape(sketch.ring(0, 0, r, 10), "pen", 0.8, 0) +
+      t.fill(sketch.ring(0, 0, r * 0.58, 8), "page", 0) +
+      (r > 7
+        ? t.number("8", 0, 0, r * 0.8, 1)
+        : `<path d="M-.9 -1.2h1.8v2.4h-1.8zM-.9 0h1.8" fill="none" stroke="var(--art-pen)" stroke-width=".7"/>`)
+    );
+  },
+  /* the cue, pointing right. (0, 0) is its tip, L its length */
+  stick: (L) => {
+    const t = sketch(2017),
+      part = (a, b, w, v, tone) =>
+        t.shape(
+          [
+            [-a * L, -w / 2, 1],
+            [-b * L, -v / 2, 1],
+            [-b * L, v / 2, 1],
+            [-a * L, w / 2, 1],
+          ],
+          tone,
+          0.95,
+          0.2,
+        );
+    return (
+      part(0, 1, 2.6, 6, "wood") +
+      part(0.62, 1, 4.6, 6.2, "purple") +
+      t.lines(
+        [0.7, 0.76].map((a) => [
+          [-a * L, -2.4],
+          [-a * L, 2.4],
+        ]),
+        0.9,
+        "page",
+      ) +
+      part(0, 0.045, 2.6, 2.8, "blue")
+    );
+  },
+};
+function poolStage(W, H, m) {
+  const { Lx, Ly } = POOL,
     rail = 0.09,
-    top = 70,
-    bot = H - 16;
-  const sc = Math.min((W - 24) / (Lx + 2 * rail), (bot - top) / (Ly + 2 * rail)),
-    tw = (Lx + 2 * rail) * sc,
-    th = (Ly + 2 * rail) * sc;
-  const ox = (W - tw) / 2 + rail * sc,
-    oy = top + (bot - top - th) / 2 + rail * sc + Ly * sc;
-  const X = (x) => ox + x * sc,
-    Y = (y) => oy - y * sc,
-    rb = Math.max(4.5, r * sc);
-  /* table: rails, felt, head string, pockets */
-  ctx.fillStyle = "#8a5a3c";
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.roundRect ? ctx.roundRect(X(-rail), Y(Ly + rail), tw, th, 8) : ctx.rect(X(-rail), Y(Ly + rail), tw, th);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--turf") || "#4a7d4a";
-  ctx.fillRect(X(0), Y(Ly), Lx * sc, Ly * sc);
-  ctx.fillStyle = "rgba(255,255,255,.5)";
-  for (const [x, y] of [
-    [Lx / 4, 0],
-    [Lx / 4, Ly],
-    [Lx / 2, 0],
-    [Lx / 2, Ly],
-    [(3 * Lx) / 4, 0],
-    [(3 * Lx) / 4, Ly],
-  ]) {
-    ctx.beginPath();
-    ctx.arc(X(x), Y(y) + (y ? (-rail * sc) / 2 : (rail * sc) / 2), 1.6, 0, 7);
-    ctx.fill();
-  }
-  ctx.strokeStyle = "rgba(255,255,255,.28)";
-  ctx.lineWidth = 1;
-  ctx.setLineDash([3, 4]);
-  ctx.beginPath();
-  ctx.moveTo(X(Lx / 4), Y(0));
-  ctx.lineTo(X(Lx / 4), Y(Ly));
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = "#141414";
-  for (const [x, y] of POOL_POCKETS) {
-    ctx.beginPath();
-    ctx.arc(X(x), Y(y), Math.max(7, POOL.pr * sc), 0, 7);
-    ctx.fill();
-  }
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  const fr = pre ? poolFrame(F, 0) : poolFrame(F, t);
-  /* mission marks */
+    bot = H - 12,
+    sc = Math.min((W - 24) / (Lx + 2 * rail), (bot - 152) / (Ly + 2 * rail)),
+    tw = Lx * sc,
+    th = Ly * sc,
+    x0 = (W - tw) / 2,
+    y0 = bot - rail * sc - th,
+    /* the board on the wall */
+    wide = Math.min(W - 24, 380),
+    high = Math.min(92, y0 - rail * sc - 10 - 73);
+  return {
+    sc,
+    tw,
+    th,
+    x0,
+    y0,
+    rail: rail * sc,
+    rb: Math.max(4.8, POOL.r * sc),
+    X: (x) => x0 + x * sc,
+    Y: (y) => y0 + th - y * sc,
+    board: { x: (W - wide) / 2, y: y0 - rail * sc - 8 - high, w: wide, h: high },
+  };
+}
+/* what's written on the board. after: the balls have hit, or the cue has touched the ball */
+function poolBoard(m, F, c, B, after) {
+  const say = (x, y, s, anchor = "start", tone = "art-pen", bold = 0) => sceneText(x, y, s, tone, anchor, bold, ""),
+    x = B.x + 12,
+    r = B.x + B.w - 12,
+    mid = B.y + B.h / 2;
   if (m.kind === 0) {
-    const x1 = X(Lx - r - poolTolerance(m) - r),
-      x2 = X(Lx);
-    ctx.fillStyle = col("--accent");
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(x1, Y(Ly / 2) - 14, x2 - x1, 28);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#f4f1e8";
-    ctx.textAlign = "right";
-    ctx.fillText("stop here", x1 - 4, Y(Ly / 2) - 20);
-  }
-  if (m.kind === 2 && c) {
-    const a = poolR(-c.a),
-      L = 0.9;
-    ctx.strokeStyle = "#f4f1e8";
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.moveTo(X(m.Ci.x), Y(m.Ci.y));
-    ctx.lineTo(X(m.Ci.x + L * Math.cos(a)), Y(m.Ci.y + L * Math.sin(a)));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const lx = X(m.Ci.x + 0.45 * Math.cos(a)),
-      ly = Y(m.Ci.y + 0.45 * Math.sin(a));
-    ctx.fillStyle = "#f4f1e8";
-    ctx.textAlign = "right";
-    /* below the line when the angle is shallow, so the line does not run through it */
-    ctx.fillText(`your ${c.plain}`, lx - 6, ly + (c.a < 45 ? 16 : 0));
-  }
-  if (m.kind === 2) {
-    /* the 8 ball's line to the pocket */
-    ctx.strokeStyle = "rgba(255,255,255,.35)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 4]);
-    ctx.beginPath();
-    ctx.moveTo(X(m.O.x), Y(m.O.y));
-    ctx.lineTo(X(Lx), Y(Ly));
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  /* trails so far */
-  if (!pre) {
-    ctx.lineWidth = 1.4;
-    for (let i = 0; i < fr.b.length; i++) {
-      ctx.strokeStyle = i ? "rgba(20,20,20,.45)" : "rgba(255,255,255,.55)";
-      ctx.beginPath();
-      let first = true;
-      for (const f of F.frames) {
-        if (f.t > t) break;
-        const p = f.b[i];
-        if (!p.on) break;
-        first ? ctx.moveTo(X(p.x), Y(p.y)) : ctx.lineTo(X(p.x), Y(p.y));
-        first = false;
-      }
-      if (fr.b[i].on) ctx.lineTo(X(fr.b[i].x), Y(fr.b[i].y));
-      ctx.stroke();
-    }
-  }
-  /* the ghost of the student's guess (mission 1) */
-  if (fr.g && fr.g.on) {
-    ctx.strokeStyle = "#f4f1e8";
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([3, 2]);
-    ctx.beginPath();
-    ctx.arc(X(fr.g.x), Y(fr.g.y), rb, 0, 7);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  /* balls */
-  fr.b.forEach((p, i) => {
-    if (!p.on) return;
-    ctx.beginPath();
-    ctx.arc(X(p.x), Y(p.y), rb, 0, 7);
-    ctx.fillStyle = i ? "#1c1c1c" : "#f4f1e8";
-    ctx.fill();
-    ctx.strokeStyle = "#333";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    if (i) {
-      ctx.fillStyle = "#f4f1e8";
-      ctx.beginPath();
-      ctx.arc(X(p.x), Y(p.y), rb * 0.45, 0, 7);
-      ctx.fill();
-    }
-  });
-  /* the cue stroke during the first POOL.ts seconds */
-  const tt = pre ? 0 : t;
-  if (tt < POOL.ts + 0.15) {
-    const s = F.frames[0].b[0],
-      dir = m.kind === 0 ? 0 : m.kind === 1 ? Math.atan2(m.uy, m.ux) : 0;
-    const u = tt / POOL.ts,
-      gap = pre ? 0.08 : u < 0.5 ? 0.04 + 0.24 * u : u < 1 ? 0.16 * (2 - 2 * u) : 0.004;
-    const ux = Math.cos(dir),
-      uy = Math.sin(dir),
-      tx = s.x - ux * (r + gap),
-      ty = s.y - uy * (r + gap),
-      L = 0.9;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(X(tx), Y(ty));
-    ctx.lineTo(X(tx - ux * L), Y(ty - uy * L));
-    ctx.stroke();
-    ctx.strokeStyle = "#c9a46a";
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(X(tx), Y(ty));
-    ctx.lineTo(X(tx - ux * 0.025), Y(ty - uy * 0.025));
-    ctx.stroke();
-    ctx.lineCap = "butt";
-  }
-  /* readouts */
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  const cb = fr.b[0];
-  if (m.kind === 0) {
-    ctx.fillText(`v = ${fmtNum(cb.v || 0)} m/s   gap to cushion = ${Math.max(0, Lx - r - cb.x).toFixed(2)} m`, 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`sent: ${c.plain}, so v = ${fmtNum(F.vs)} m/s`, 12, 30);
-    }
+    /* force against time: the area is the impulse */
+    const gx = x + 48,
+      gy = B.y + B.h - 17,
+      top = B.y + 15,
+      max = Math.max(...m.choices.map((q) => q.dt)) * 1.08,
+      GX = (u) => gx + (u / max) * (r - gx);
+    return (
+      (c
+        ? `<rect x="${gx}" y="${top}" width="${(GX(c.dt) - gx).toFixed(1)}" height="${gy - top}" fill="var(--art-yellow)"/>` +
+          sceneLine(`M${gx} ${top}H${GX(c.dt).toFixed(1)}V${gy}`, "art-pen", 1.5)
+        : sceneLine(`M${gx} ${top}H${r}`, "art-pen", 1.2, "4 4")) +
+      sceneLine(`M${gx} ${B.y + 9}V${gy}H${r}`, "art-pen", 1.3) +
+      say(gx - 5, top + 4, `${m.F} N`, "end") +
+      say(gx, gy + 12, "0") +
+      say(r, gy + 12, "contact time", "end") +
+      (c && after
+        ? GX(c.dt) - gx > 116
+          ? say((gx + GX(c.dt)) / 2, (top + gy) / 2 + 4, `area ${fmtNum(m.F * c.dt)} N·s`, "middle")
+          : say(GX(c.dt) + 8, (top + gy) / 2 + 4, `area ${fmtNum(m.F * c.dt)} N·s`)
+        : "")
+    );
   }
   if (m.kind === 1) {
-    const after = F.imp && tt >= F.imp.t;
-    ctx.fillText(
-      after
-        ? `cue ${fmtNum(cb.v || 0)} m/s   8 ball ${fr.b[1].on ? fmtNum(fr.b[1].v || 0) + " m/s" : "in the pocket"}`
-        : `cue ${fmtNum(tt < POOL.ts ? 0 : cb.v || 0)} m/s   8 ball at rest`,
-      12,
-      14,
+    /* the momentum bar: the same length before and after, only shared out differently */
+    const y = mid + 4,
+      h = 14,
+      total = m.m1 * m.v,
+      cut = after ? (m.m1 * m.v1f) / total : 1,
+      wide = r - x,
+      at = x + wide * cut,
+      ball = (cx, art, s) => sceneAt(cx, B.y + 15, art) + say(cx + 13, B.y + 19, s);
+    return (
+      ball(x + 9, poolSceneArt.cueBall(8.4), `${m.m1} kg`) +
+      ball(x + wide * 0.4, poolSceneArt.eightBall(8.4), `${m.m2} kg`) +
+      `<rect x="${x}" y="${y}" width="${(at - x).toFixed(1)}" height="${h}" fill="var(--art-sky)"/>` +
+      `<rect x="${at.toFixed(1)}" y="${y}" width="${(r - at).toFixed(1)}" height="${h}" fill="var(--art-tire)"/>` +
+      sceneLine(`M${x} ${y}H${r}V${y + h}H${x}Z${after ? `M${at.toFixed(1)} ${y}v${h}` : ""}`, "art-pen", 1.3) +
+      say((after ? at + r : x + r) / 2, y + h - 3.6, after ? `8 ball's momentum` : `cue ball's momentum`, "middle")
     );
-    if (c) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`your 8 ball speed: ${c.plain} (dashed ghost)`, 12, 30);
-    }
-    if (after) {
-      ctx.fillStyle = col("--muted");
-      ctx.fillText(`8 ball left at ${fmtNum(m.v2)} m/s`, 12, 46);
-    }
+  }
+  /* the cut shot: the two velocities after the hit add up to the one before */
+  const L = Math.min(B.h - 26, 74) / 0.5,
+    a = poolR(m.th),
+    k = Math.min(L, (r - x) * 0.5),
+    ox = x + 6,
+    /* the corner of the triangle where the two arrows meet */
+    cx = ox + k * Math.cos(a) ** 2,
+    up = k * Math.cos(a) * Math.sin(a),
+    oy = mid + up / 2 + 1;
+  return (
+    sceneArrow(ox, oy, ox + k, oy, "art-pen", 1.6, after ? "4 3" : "") +
+    (after
+      ? sceneArrow(ox, oy, cx, oy - up, "art-pen", 2.4) +
+        sceneArrow(cx, oy - up, ox + k, oy, "art-plum-back", 2.4) +
+        ((n) =>
+          sceneLine(
+            `M${(cx - n * Math.cos(a)).toFixed(1)} ${(oy - up + n * Math.sin(a)).toFixed(1)}l${(n * Math.sin(a)).toFixed(1)} ${(n * Math.cos(a)).toFixed(1)}l${(n * Math.cos(a)).toFixed(1)} ${(-n * Math.sin(a)).toFixed(1)}`,
+            "art-pen",
+            1,
+          ))(7) +
+        say(ox + k + 16, B.y + 20, "8 ball", "start") +
+        say(ox + k + 16, B.y + 36, "+ cue ball", "start", "art-plum-back") +
+        say(ox + k + 16, B.y + 52, "= cue before", "start")
+      : say(ox + k + 14, oy + 4, "cue ball before"))
+  );
+}
+function poolScene(W, H, m, F, c) {
+  const G = poolStage(W, H, m),
+    { X, Y, x0, y0, tw, th, sc, rail, rb, board: B } = G,
+    { Lx, Ly, r } = POOL,
+    t = sketch(2027),
+    A = poolSceneArt;
+  let marks = "",
+    yours = "";
+  if (m.kind === 0) {
+    const x1 = X(Lx - r - poolTolerance(m) - r);
+    marks =
+      t.fill(
+        [
+          [x1, Y(Ly / 2) - 17, 1],
+          [X(Lx) - 1, Y(Ly / 2) - 17, 1],
+          [X(Lx) - 1, Y(Ly / 2) + 17, 1],
+          [x1, Y(Ly / 2) + 17, 1],
+        ],
+        "yellow",
+        0,
+      ) +
+      sceneLine(`M${X(Lx) - 1} ${Y(Ly / 2) - 17}H${x1.toFixed(1)}v34H${X(Lx) - 1}`, "art-pen", 1, "3 3") +
+      sceneText(x1 - 5, Y(Ly / 2) - 14, "stop here", "art-pen", "end", 0, "art-leaf");
   }
   if (m.kind === 2) {
-    const after = F.imp && tt >= F.imp.t;
-    ctx.fillText(
-      after
-        ? `8 ball off at ${fmtNum(F.eightAng)}°   cue off at ${fmtNum(F.cueAng)}°`
-        : `cue ${fmtNum(tt < POOL.ts ? 0 : cb.v || 0)} m/s toward the 8 ball`,
-      12,
-      14,
-    );
+    /* the 8 ball's way to the pocket, and the angle you said */
+    marks = sceneLine(`M${X(m.O.x).toFixed(1)} ${Y(m.O.y).toFixed(1)}L${X(Lx)} ${Y(Ly)}`, "art-pen", 1.1, "2 5");
     if (c) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`your cue ball angle: ${c.plain}`, 12, 30);
+      const a = poolR(-c.a),
+        L = 0.9,
+        lx = X(m.Ci.x + 0.45 * Math.cos(a)),
+        ly = Y(m.Ci.y + 0.45 * Math.sin(a));
+      marks += sceneLine(
+        `M${X(m.Ci.x).toFixed(1)} ${Y(m.Ci.y).toFixed(1)}L${X(m.Ci.x + L * Math.cos(a)).toFixed(1)} ${Y(m.Ci.y + L * Math.sin(a)).toFixed(1)}`,
+        "art-page",
+        2,
+        "6 5",
+      );
+      yours = sceneText(lx - 8, ly + (c.a < 45 ? 18 : 2), `your ${c.plain}`, "art-pen", "end", 0, "art-leaf");
     }
   }
-  if (ended) {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = col(F.hit ? "--good" : "--bad");
-    let s;
-    if (m.kind === 0)
-      s = F.hit
-        ? "A perfect lag"
-        : F.bounced
-          ? `Bounced back, stopped ${fmtNum(F.gap)} m away`
-          : `Stopped ${fmtNum(F.gap)} m short`;
-    else if (m.kind === 1) s = F.hit ? "Spot on" : `Off by ${fmtNum(F.miss)} m/s`;
-    else s = F.hit ? "Spot on" : `Off by ${fmtNum(F.miss)}°`;
-    if (m.kind > 0 && F.scratch) s += ", scratch!";
-    ctx.fillText(s, 12, m.kind === 1 ? 62 : 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
+  return (
+    /* the board */
+    t.lines(
+      [0.24, 0.76].map((f) => [
+        [B.x + B.w * f, B.y - 5],
+        [B.x + B.w * f + 0.3, B.y + 1],
+      ]),
+      1.4,
+      "ground",
+    ) +
+    t.shape(A.box(B.x, B.y, B.w, B.h, 4), "white", 1.2, 0.5) +
+    scenePart("board") +
+    A.table(t, x0, y0, tw, th, rail, sc) +
+    /* chalk, and the number of the chapter */
+    t.shape(
+      sketch.place(
+        sketch.corners(
+          [
+            [-4, -4],
+            [4, -4],
+            [4, 4],
+            [-4, 4],
+          ],
+          1.2,
+        ),
+        x0 + tw * 0.62,
+        y0 + th + rail / 2,
+        9,
+      ),
+      "blue",
+      0.9,
+      0.2,
+    ) +
+    t.shape(A.box(x0 + tw * 0.33, y0 + th + 1.6, 15, rail - 3.2, 1.4), "yellow", 0.8, 0.2) +
+    t.number("9", x0 + tw * 0.33 + 7.4, y0 + th + rail / 2, rail * 0.52, 0.95) +
+    marks +
+    scenePart("trails") +
+    yours +
+    scenePart(
+      "ghost",
+      `<circle r="${rb}" fill="none" stroke="var(--art-page)" stroke-width="1.8" stroke-dasharray="3 2.2"/>`,
+      true,
+    ) +
+    scenePart("b0", A.cueBall(rb)) +
+    scenePart("b1", A.eightBall(rb), m.kind === 0) +
+    scenePart("stick", A.stick(0.95 * sc)) +
+    scenePart("words")
+  );
+}
+function poolAnimation(t, F, m) {
+  const c = GAME.pick == null ? null : m.choices[GAME.pick],
+    S = openScene((W, H) => poolScene(W, H, m, F, c));
+  if (!S) return;
+  const { W, H } = S,
+    G = poolStage(W, H, m),
+    { X, Y } = G,
+    { Lx, r } = POOL,
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    tt = pre ? 0 : t,
+    fr = poolFrame(F, tt),
+    cb = fr.b[0];
+  /* the balls. One that drops into a pocket gets smaller for a moment and is gone. */
+  fr.b.forEach((p, i) => {
+    const b = F.balls[i],
+      gone = b.sunk && F.sunkAt[b.id] <= tt,
+      drop = gone ? (tt - F.sunkAt[b.id]) / 0.35 : 0;
+    S.show(`b${i}`, drop < 1);
+    if (gone && drop < 1) S.move(`b${i}`, X(b.sunk[0]), Y(b.sunk[1]), 0, 1 - drop * 0.8);
+    else if (!gone) S.move(`b${i}`, X(p.x), Y(p.y));
+  });
+  /* the ghost of the student's guess (mission 1) */
+  S.show("ghost", !!(fr.g && fr.g.on));
+  if (fr.g && fr.g.on) S.move("ghost", X(fr.g.x), Y(fr.g.y));
+  /* trails so far */
+  S.fill(
+    "trails",
+    pre
+      ? ""
+      : fr.b
+          .map((now, i) => {
+            const pts = [];
+            for (const f of F.frames) {
+              if (f.t > t || !f.b[i].on) break;
+              pts.push(f.b[i]);
+            }
+            if (now.on) pts.push(now);
+            /* a straight stretch needs only its ends */
+            const keep = pts.filter((p, j) => {
+              const a = pts[j - 1],
+                b = pts[j + 1];
+              return !a || !b || Math.abs((p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x)) > 1e-7;
+            });
+            return keep.length < 2
+              ? ""
+              : sceneLine(
+                  "M" + keep.map((p) => `${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join("L"),
+                  i ? "art-pen" : "art-page",
+                  1.5,
+                );
+          })
+          .join(""),
+  );
+  /* the cue: back, then forward into the ball, then it's lifted away */
+  const s0 = F.frames[0].b[0],
+    dir = m.kind === 1 ? Math.atan2(m.uy, m.ux) : 0,
+    u = tt / POOL.ts,
+    gap = pre ? 0.08 : u < 0.5 ? 0.08 + 0.16 * u : u < 1 ? 0.16 * (2 - 2 * u) ** 0.7 : 0.004,
+    away = Math.max(0, (tt - POOL.ts - 0.05) / 0.5),
+    back = r + gap + 0.1 * away;
+  S.show("stick", away < 1);
+  if (away < 1) {
+    S.move("stick", X(s0.x - back * Math.cos(dir)), Y(s0.y - back * Math.sin(dir)), -poolD(dir));
+    S.fade("stick", 1 - away);
   }
+  const hit = m.kind === 0 ? tt >= POOL.ts : !!F.imp && tt >= F.imp.t,
+    say = (y, s, tone, bold) => sceneText(12, y, s, tone, "start", bold);
+  S.fill("board", poolBoard(m, F, c, G.board, hit && !pre));
+  let words = "",
+    result = "";
+  const sp = "\u00a0\u00a0 ";
+  if (m.kind === 0) {
+    words =
+      say(18, `v = ${fmtNum(cb.v || 0)} m/s${sp}gap to cushion = ${Math.max(0, Lx - r - cb.x).toFixed(2)} m`) +
+      (c && !pre ? say(34, `sent: ${c.plain}, so v = ${fmtNum(F.vs)} m/s`, "accent") : "");
+    result = F.hit
+      ? "A perfect lag"
+      : F.bounced
+        ? `Bounced back, stopped ${fmtNum(F.gap)} m away`
+        : `Stopped ${fmtNum(F.gap)} m short`;
+  } else if (m.kind === 1) {
+    words =
+      say(
+        18,
+        hit
+          ? `cue ${fmtNum(cb.v || 0)} m/s${sp}8 ball ${fr.b[1].on ? fmtNum(fr.b[1].v || 0) + " m/s" : "in the pocket"}`
+          : `cue ${fmtNum(tt < POOL.ts ? 0 : cb.v || 0)} m/s${sp}8 ball at rest`,
+      ) +
+      (c ? say(34, `your 8 ball speed: ${c.plain} (dashed)`, "accent") : "") +
+      (hit ? say(50, `8 ball left at ${fmtNum(m.v2)} m/s`, "muted") : "");
+    result = F.hit ? "Spot on" : `Off by ${fmtNum(F.miss)} m/s`;
+  } else {
+    words =
+      say(
+        18,
+        hit
+          ? `8 ball off at ${fmtNum(F.eightAng)}°${sp}cue off at ${fmtNum(F.cueAng)}°`
+          : `cue ${fmtNum(tt < POOL.ts ? 0 : cb.v || 0)} m/s toward the 8 ball`,
+      ) + (c ? say(34, `your cue ball angle: ${c.plain}`, "accent") : "");
+    result = F.hit ? "Spot on" : `Off by ${fmtNum(F.miss)}°`;
+  }
+  if (m.kind > 0 && F.scratch) result += ", scratch!";
+  S.fill("words", words + (ended ? say(m.kind === 1 ? 65 : 50, result, F.hit ? "good" : "bad", 12) : ""));
 }
 TOYS.billiards.game = {
   title: "Shoot pool",

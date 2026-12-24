@@ -1134,7 +1134,6 @@ TOYS.sail.game = {
   make: sailNewMission,
   ms: 3400,
   sim: (m) => sailPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
-  svg: true,
   draw: sailAnimation,
   outcome: (F) =>
     F.hit ? "The boat landed right on the island." : `The boat stopped ${fmtNum(F.miss)} km from the island.`,

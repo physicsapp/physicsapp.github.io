@@ -1191,7 +1191,6 @@ TOYS.probe.game = {
   make: probeQuestions,
   ms: 3800,
   sim: (m) => probePhysics(m.v0, m.h0, m.choices[GAME.pick == null ? 0 : GAME.pick].r),
-  svg: true,
   draw: probeAnimation,
   outcome: (F) =>
     F.kind === "land"

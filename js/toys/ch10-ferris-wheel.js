@@ -3,6 +3,7 @@
    TOYS.ferris: its name, the names of its parts, and its messages
    ferrisToy: the toy itself, drawn part by part as plants bloom
    ferrisQuestions: the minigame's questions and answers
+   ferrisSceneArt, ferrisWalkScene, ferrisScene: its pictures
    ferrisAnimation: the minigame's animation
    TOYS.ferris.game: the minigame's title and button words */
 "use strict";
@@ -574,420 +575,810 @@ function ferrisNewMission(k) {
     return m;
   }
 }
-/* a wheel with cars that hang level; ang turns it clockwise on screen; car 0 is yours and sits at angle psi0+ang from the bottom */
-function ferrisWheel(ctx, col, cx, cy, R, ang, o) {
-  const n = o.n || 8,
-    cw = o.cw || 16,
-    chh = o.ch || 14,
-    ground = o.ground;
-  const P = (psi) => [cx - R * Math.sin(psi), cy + R * Math.cos(psi)];
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx - R * 0.62, ground);
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + R * 0.62, ground);
-  ctx.stroke();
-  if (o.platform) {
-    const py = cy + R + chh + 3;
-    ctx.fillStyle = col("--muted");
-    ctx.fillRect(cx - cw * 1.6, py, cw * 3.2, 5);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1;
-    ctx.strokeRect(cx - cw * 1.6, py, cw * 3.2, 5);
-  }
-  ctx.strokeStyle = col("--muted");
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = 0; i < n; i++) {
-    const [x, y] = P(o.psi0 + ang + (i * 2 * Math.PI) / n);
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, 7);
-  ctx.stroke();
-  for (let i = n - 1; i >= 0; i--) {
-    const [x, y] = P(o.psi0 + ang + (i * 2 * Math.PI) / n);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y + 3);
-    ctx.stroke();
-    ctx.fillStyle = col(i === 0 ? "--accent" : "--accent-soft");
-    ctx.fillRect(x - cw / 2, y + 3, cw, chh);
-    ctx.strokeRect(x - cw / 2, y + 3, cw, chh);
-    if (i === 0 && o.mark) o.mark(x, y + 3);
-  }
-  ctx.fillStyle = col("--muted");
-  ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, 7);
-  ctx.fill();
-  ctx.stroke();
+/* ---------- the minigame's pictures ----------
+   The toy's wheel, seen straight on. The rim, spokes and lights turn together; the cars hang from it and stay level. */
+const ferrisSceneArt = {
+  /* the part that turns. (0, 0) is the axle. */
+  wheel: (R, n) => {
+    const t = sketch(2101),
+      at = (a, r = R) => [r * Math.sin(a), r * Math.cos(a)],
+      ring = (r) => sketch.ring(0, 0, r, Math.max(14, Math.round(r / 3.4))),
+      big = ring(R),
+      small = ring(R * 0.56),
+      w = R > 80 ? 1 : 0.8;
+    return (
+      Array.from({ length: n }, (_, i) => {
+        const a = (i * 2 * Math.PI) / n;
+        return t.rod([at(a, 6), at(a, R / 2), at(a)], "white", 2.7 * w);
+      }).join("") +
+      t.line(small, 2.7 * w, "pen", true) +
+      t.line(small, 1.1 * w, "coral", true) +
+      t.line(big, 4.8 * w, "pen", true) +
+      t.line(big, 2.9 * w, "coral", true) +
+      Array.from({ length: 2 * n }, (_, i) =>
+        t.shape(sketch.ring(...at(((i + 0.5) * Math.PI) / n), 2.7 * w, 7), i % 2 ? "yellow" : "page", 0.75, 0.2),
+      ).join("")
+    );
+  },
+  legs: (R, down) => {
+    const t = sketch(2111);
+    return [-1, 1].map((d) => t.shape(sketch.beam([d * R * 0.6, down], [d, 0], 6), "purple", 1.1, 0.5)).join("");
+  },
+  hub: (r) => {
+    const t = sketch(2113);
+    return t.shape(sketch.ring(0, 0, r, 11), "yellow", 1.1, 0.4) + t.number("10", 0, 0, r * 0.84, 1.15);
+  },
+  /* a car hanging from (0, 0). Yours is coral with you in it. */
+  car: (i, mine) => {
+    const t = sketch(2129 + i),
+      paint = ["sky", "teal", "lilac", "leaf"][i % 4];
+    return (
+      t.fill(
+        [
+          [-8.6, 5, 1],
+          [8.6, 5, 1],
+          [8.6, 15.4, 1],
+          [-8.6, 15.4, 1],
+        ],
+        "page",
+        0,
+      ) +
+      (mine
+        ? t.shape(
+            [
+              [-5, 17, 1],
+              [-4.4, 14],
+              [4.4, 14],
+              [5, 17, 1],
+            ],
+            "teal",
+            0.8,
+            0,
+          ) +
+          t.shape(sketch.ring(-4.2, 7.4, 2, 7), "hair-dark", 0.7, 0) +
+          t.shape(sketch.ring(4.2, 7.4, 2, 7), "hair-dark", 0.7, 0) +
+          t.shape(sketch.ring(0, 10.6, 4, 9), "skin-brown", 0.85, 0) +
+          t.shape(
+            [
+              [-4.2, 10.4, 1],
+              [-3.4, 7],
+              [0, 5.8],
+              [3.4, 7],
+              [4.2, 10.4, 1],
+              [0, 8.2],
+            ],
+            "hair-dark",
+            0.7,
+            0,
+          ) +
+          t.dot(-1.3, 11, 0.6) +
+          t.dot(1.5, 11, 0.6)
+        : "") +
+      t.lines(
+        [-8.6, 8.6].map((x) => [
+          [x, 5],
+          [x, 15.6],
+        ]),
+        1,
+      ) +
+      t.shape(
+        [
+          [-10.6, 15, 1],
+          [10.6, 15, 1],
+          [9.4, 22],
+          [5, 25],
+          [-5, 25],
+          [-9.4, 22],
+        ],
+        mine ? "coral" : paint,
+        1.05,
+        0.5,
+      ) +
+      t.shape(
+        [
+          [-11.4, 6.4, 1],
+          [-6.6, 1.8],
+          [0, 0],
+          [6.6, 1.8],
+          [11.4, 6.4, 1],
+        ],
+        mine ? "yellow" : "white",
+        1,
+        0.3,
+      ) +
+      t.dot(0, -0.4, 1.4)
+    );
+  },
+  /* the loading platform: its deck is at y = 0, wide across, and it stands on the ground at y = high */
+  platform: (wide, high) => {
+    const t = sketch(2137),
+      w = wide / 2,
+      box = [
+        [-w + 5, 4, 1],
+        [w - 5, 4, 1],
+        [w - 5, high, 1],
+        [-w + 5, high, 1],
+      ];
+    return (
+      t.shape(
+        [
+          [-w, 1, 1],
+          [-w - 7, 1, 1],
+          [-w - 7, high * 0.5, 1],
+          [-w - 14, high * 0.5, 1],
+          [-w - 14, high, 1],
+          [-w, high, 1],
+        ],
+        "metal",
+        0.95,
+        0.3,
+      ) +
+      t.shape(box, "orange", 1, 0.4) +
+      t.shape(
+        sketch.corners(
+          [
+            [-w, 0],
+            [w, 0],
+            [w, 4.6],
+            [-w, 4.6],
+          ],
+          1.4,
+        ),
+        "wood",
+        1.05,
+        0.4,
+      )
+    );
+  },
+  /* the motor and its box. The pulley is its own part, so it can turn. (0, 0) is the middle of the pulley. */
+  motor: () => {
+    const t = sketch(2141);
+    return (
+      t.shape(
+        sketch.corners(
+          [
+            [-9, -9],
+            [15, -9],
+            [15, 13],
+            [-9, 13],
+          ],
+          2.4,
+        ),
+        "teal",
+        1.1,
+        0.5,
+      ) +
+      t.lines(
+        [9, 12].map((x) => [
+          [x, -4.4],
+          [x, 8],
+        ]),
+        0.8,
+      ) +
+      scenePart(
+        "pulley",
+        t.shape(sketch.ring(0, 0, 5.6, 10), "yellow", 0.95, 0) +
+          t.lines(
+            [0.4, 1.97].map((a) => [
+              [-4.4 * Math.cos(a), -4.4 * Math.sin(a)],
+              [4.4 * Math.cos(a), 4.4 * Math.sin(a)],
+            ]),
+            0.75,
+          ),
+      )
+    );
+  },
+  /* the walkers' capsule: glass all around, with a door in the middle. (0, 0) is the middle of its floor. */
+  capsule: (w, h, dw) => {
+    const t = sketch(2143),
+      r = Math.min(w, h) * 0.36,
+      shell = ferrisBox(w, h, r).map(([x, y, k]) => [x, y - h / 2, k]),
+      win = (x, ww) =>
+        t.shape(
+          ferrisBox(ww, h * 0.44, 5).map(([u, v, k]) => [u + x, v - h * 0.56, k]),
+          "glass",
+          0.9,
+          0.3,
+        ) +
+        t.line(
+          [
+            [x - ww * 0.2, -h * 0.46],
+            [x + ww * 0.12, -h * 0.68],
+          ],
+          1.6,
+          "page",
+        ),
+      side = (w - dw) / 2 - 15;
+    return (
+      t.shape(shell, "sky", 1.3, 0.8) +
+      win(-(dw / 2 + 5 + side / 2), side) +
+      win(dw / 2 + 5 + side / 2, side) +
+      t.shape(
+        sketch.corners(
+          [
+            [-dw / 2, -h * 0.8],
+            [dw / 2, -h * 0.8],
+            [dw / 2, -3],
+            [-dw / 2, -3],
+          ],
+          3,
+        ),
+        "cream",
+        1.1,
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [-w / 2 + 6, -h * 0.24],
+            [-dw / 2, -h * 0.24],
+          ],
+          [
+            [dw / 2, -h * 0.24],
+            [w / 2 - 6, -h * 0.24],
+          ],
+        ],
+        0.9,
+      )
+    );
+  },
+  building: (t, x, y, w, h, tone) =>
+    t.shape(
+      sketch.corners(
+        [
+          [x, y - h],
+          [x + w, y - h],
+          [x + w, y + 1],
+          [x, y + 1],
+        ],
+        1.4,
+      ),
+      tone,
+      0.9,
+      0.4,
+    ) +
+    Array.from({ length: Math.floor((h - 10) / 13) }, (_, i) =>
+      [0.3, 0.7].map((f) => t.dot(x + w * f, y - h + 10 + i * 13, 1.5, "glass")).join(""),
+    ).join(""),
+};
+/* a w by h box around (0, 0) with corners of radius r */
+const ferrisBox = (w, h, r) =>
+  [
+    [1, 1, 0],
+    [-1, 1, 90],
+    [-1, -1, 180],
+    [1, -1, 270],
+  ].flatMap(([sx, sy, turn]) =>
+    [0, 45, 90].map((a) => {
+      const b = ((turn + a) * Math.PI) / 180;
+      return [sx * (w / 2 - r) + r * Math.cos(b), sy * (h / 2 - r) + r * Math.sin(b), a === 45 ? 0 : 1];
+    }),
+  );
+/* ---------- walking beside the capsule ---------- */
+function ferrisWalkStage(W, H, m) {
+  const x0 = -1.6,
+    x1 = Math.max(4.4, ...m.choices.map((q) => q.v * FERRIS_WALK)) + 1,
+    s = (W - 28) / (x1 - x0),
+    plat = H - 50,
+    h = Math.min(2.3 * s, 104);
+  return {
+    x0,
+    x1,
+    s,
+    plat,
+    h,
+    w: Math.min(2.6 * s, 140),
+    door: Math.max(22, Math.min(0.8 * s, 34)),
+    rim: plat - h - 26,
+    X: (x) => 14 + (x - x0) * s,
+    /* how tall you are, against the 44 of the drawing */
+    tall: Math.min(1.4, (0.7 * h) / 44),
+  };
 }
-function ferrisAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
+function ferrisWalkScene(W, H, m) {
+  const G = ferrisWalkStage(W, H, m),
+    { s, plat, rim, X, x0, x1 } = G,
+    t = sketch(2153),
+    A = ferrisSceneArt,
+    /* the bottom of the giant wheel is nearly straight this close */
+    curve = (dy) =>
+      Array.from({ length: 9 }, (_, i) => {
+        const x = -20 + ((W + 40) * i) / 8,
+          d = (x - X(1)) / s;
+        return [x, rim + dy - ((d * d) / (2 * m.r)) * s];
+      });
+  let ticks = "";
+  for (let g = Math.ceil(x0); g <= x1; g++)
+    ticks +=
+      sceneLine(`M${X(g).toFixed(1)} ${plat + 11}v5`, "art-pen", 1.2) +
+      (X(g) < W - 58 ? sceneText(X(g), plat + 28, String(g).replace("-", "−"), "art-pen", "middle", 0, "") : "");
+  const mx = W - 38,
+    my = 94,
+    mr = 22;
+  return (
+    props.cloud(t, W * 0.18, rim - 56, 1.05) +
+    props.cloud(t, W * 0.5, rim - 66, 0.8) +
+    A.building(t, W * 0.52, plat, 26, 62, "white") +
+    A.building(t, W * 0.6, plat, 22, 44, "lilac") +
+    A.building(t, W * 0.75, plat, 28, 72, "cream") +
+    A.building(t, W * 0.84, plat, 24, 50, "white") +
+    /* the platform */
+    props.band(W, plat, H + 2, "wood") +
+    t.line(
+      [
+        [-6, plat],
+        [W * 0.4, plat + 0.4],
+        [W + 6, plat],
+      ],
+      1.4,
+    ) +
+    t.line(
+      [
+        [-6, plat + 10],
+        [W * 0.6, plat + 10.4],
+        [W + 6, plat + 10],
+      ],
+      0.85,
+    ) +
+    t.lines(
+      Array.from({ length: Math.ceil(W / 34) }, (_, i) => [
+        [i * 34 + 12, plat + 1],
+        [i * 34 + 12.4, plat + 9.4],
+      ]),
+      0.7,
+    ) +
+    ticks +
+    sceneText(W - 12, plat + 28, "x (m)", "art-pen", "end", 0, "") +
+    /* the rim: two pipes with struts between them, which move along */
+    scenePart(
+      "struts",
+      Array.from({ length: Math.ceil(W / 26) + 6 }, (_, i) => {
+        const x = -90 + i * 26,
+          d = (x - X(1)) / s,
+          y = rim - ((d * d) / (2 * m.r)) * s;
+        return (
+          t.line(
+            [
+              [x, y - 1],
+              [x + 13, y - 13],
+            ],
+            1.2,
+            "ground",
+          ) +
+          t.line(
+            [
+              [x + 13, y - 13],
+              [x + 26, y - 1],
+            ],
+            1.2,
+            "ground",
+          )
+        );
+      }).join(""),
+    ) +
+    t.line(curve(-14), 5) +
+    t.line(curve(-14), 2.8, "coral") +
+    t.line(curve(0), 5) +
+    t.line(curve(0), 2.8, "coral") +
+    sceneText(12, rim - 24, `bottom of the wheel, r = ${fmtNum(m.r)} m`, "muted") +
+    /* the whole wheel, small, in the corner */
+    sceneText(W - 12, my - mr - 10, m.w.name.replace(" in Las Vegas", ""), "muted", "end") +
+    `<g transform="translate(${mx} ${my}) scale(.36)">` +
+    t.shape(sketch.beam([-34, 88], [-1, 0], 7), "purple", 2, 0.2) +
+    t.shape(sketch.beam([34, 88], [1, 0], 7), "purple", 2, 0.2) +
+    t.lines(
+      Array.from({ length: 4 }, (_, i) => {
+        const a = (i * Math.PI) / 4;
+        return [
+          [-64 * Math.cos(a), -64 * Math.sin(a)],
+          [64 * Math.cos(a), 64 * Math.sin(a)],
+        ];
+      }),
+      1.6,
+      "ground",
+    ) +
+    t.line(sketch.ring(0, 0, 64, 18), 8, "pen", true) +
+    t.line(sketch.ring(0, 0, 64, 18), 4.4, "coral", true) +
+    Array.from({ length: 8 }, (_, i) =>
+      t.shape(
+        sketch.ring(66 * Math.sin((i * Math.PI) / 4), 66 * Math.cos((i * Math.PI) / 4) + 3, i ? 7 : 10, 8),
+        i ? "sky" : "yellow",
+        1.8,
+        0,
+      ),
+    ).join("") +
+    "</g>" +
+    scenePart(
+      "capsule",
+      t.rod(
+        [
+          [0, rim - plat + 2],
+          [0.2, (rim - plat - G.h) / 2],
+          [0, -G.h - 2],
+        ],
+        "metal",
+        5,
+      ) +
+        A.capsule(G.w, G.h, G.door) +
+        sceneText(0, -G.h * 0.8 - 5, "door", "art-pen", "middle", 0, "art-sky"),
+    ) +
+    scenePart("you", props.person(t, { shirt: "teal", pants: "blue", hair: "puffs", legs: "leg" })) +
+    scenePart("words")
+  );
+}
+function ferrisWalkAnimation(t, F, m) {
   const c = GAME.pick == null ? null : m.choices[GAME.pick],
+    S = openScene((W, H) => ferrisWalkScene(W, H, m));
+  if (!S) return;
+  const { W, H } = S,
+    { s, plat, X, tall } = ferrisWalkStage(W, H, m),
     pre = GAME.state === "pick",
     ended = t >= F.tEnd - 1e-9 && !pre,
-    tt = pre ? 0 : Math.min(t, F.tEnd);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  const result = (ok, txt) => {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(ok ? "--good" : "--bad");
-    ctx.fillText(txt, 12, 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  };
-  if (m.kind === 0) {
-    /* close up at the platform: x in meters along the platform, the capsule's door starts at x = 0 */
-    const x0 = -1.6,
-      x1 = Math.max(4.4, ...m.choices.map((q) => q.v * FERRIS_WALK)) + 1,
-      s = (W - 28) / (x1 - x0),
-      X = (x) => 14 + (x - x0) * s;
-    const plat = H - 56,
-      carH = Math.min(2.3 * s, 110),
-      carW = Math.min(2.6 * s, 150),
-      p = F.at(tt);
-    /* the bottom of the giant rim, nearly straight this close */
-    const rimY = plat - carH - 34;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (let x = x0; x <= x1; x += 0.1) {
-      const y = rimY - (((x - p.xc) * (x - p.xc)) / (2 * m.r)) * s;
-      if (x === x0) ctx.moveTo(X(x), y);
-      else ctx.lineTo(X(x), y);
-    }
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(`bottom of the rim, r = ${fmtNum(m.r)} m`, W - 12, rimY - 20);
-    /* platform with a scale bar */
-    ctx.fillStyle = col("--muted");
-    ctx.globalAlpha = 0.25;
-    ctx.fillRect(0, plat, W, H - plat);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, plat);
-    ctx.lineTo(W, plat);
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    for (let g = Math.ceil(x0); g <= x1; g++) {
-      ctx.beginPath();
-      ctx.moveTo(X(g), plat);
-      ctx.lineTo(X(g), plat + 5);
-      ctx.stroke();
-      ctx.fillText(`${g}`, X(g), plat + 14);
-    }
-    ctx.textAlign = "right";
-    ctx.fillText("x (m)", W - 12, plat + 28);
-    /* the capsule, door in the middle */
-    const cxp = X(p.xc);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cxp, rimY);
-    ctx.lineTo(cxp, plat - carH - 4);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent-soft");
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(cxp - carW / 2, plat - carH - 4, carW, carH, carW * 0.25);
-    ctx.fill();
-    ctx.stroke();
-    const dw = Math.max(16, 0.8 * s);
-    ctx.fillStyle = col("--paper");
-    ctx.fillRect(cxp - dw / 2, plat - carH * 0.78, dw, carH * 0.74);
-    ctx.strokeRect(cxp - dw / 2, plat - carH * 0.78, dw, carH * 0.74);
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("door", cxp, plat - carH * 0.78 - 8);
-    /* you, walking (or stepping in at the end) */
-    const inside = ended && F.hit,
-      yx = inside ? cxp : X(p.xy),
-      hgt = Math.min(1.7 * s, 80),
-      base = inside ? plat - 6 : plat,
-      ph = pre || ended ? 0 : Math.sin(tt * 6) * 0.35;
-    ctx.strokeStyle = col("--petal-1");
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = "round";
-    const hy = base - hgt;
-    ctx.beginPath();
-    ctx.arc(yx, hy + hgt * 0.08, hgt * 0.08, 0, 7);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(yx, hy + hgt * 0.16);
-    ctx.lineTo(yx, hy + hgt * 0.55);
-    ctx.moveTo(yx, hy + hgt * 0.55);
-    ctx.lineTo(yx + Math.sin(ph) * hgt * 0.45, base);
-    ctx.moveTo(yx, hy + hgt * 0.55);
-    ctx.lineTo(yx - Math.sin(ph) * hgt * 0.45, base);
-    ctx.moveTo(yx, hy + hgt * 0.25);
-    ctx.lineTo(yx - Math.sin(ph) * hgt * 0.3, hy + hgt * 0.5);
-    ctx.moveTo(yx, hy + hgt * 0.25);
-    ctx.lineTo(yx + Math.sin(ph) * hgt * 0.3, hy + hgt * 0.5);
-    ctx.stroke();
-    ctx.lineCap = "butt";
-    /* small map of the whole wheel */
-    const mx = W - 34,
-      my = 82,
-      mr = 22;
-    ctx.strokeStyle = col("--muted");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(mx, my, mr, 0, 7);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent");
-    ctx.beginPath();
-    ctx.arc(mx, my + mr, 3, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(m.w.name.replace(" in Las Vegas", ""), W - 12, my - mr - 10);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(1)} s   capsule v = ${fmtNum(m.v)} m/s`, 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`you walk: ${c.t}`, 12, 30);
-    }
-    if (ended) {
-      const g = F.gap;
-      result(
-        F.hit,
-        F.hit
-          ? "Stepped right on"
-          : g < 0
-            ? `The door got ${fmtNum(-g)} m ahead`
-            : `You walked ${fmtNum(g)} m past the door`,
-      );
-    }
-    return;
-  }
+    tt = pre ? 0 : Math.min(t, F.tEnd),
+    p = F.at(tt),
+    /* on a right answer you step up into the capsule during the last moment */
+    up = F.hit && !pre ? Math.max(0, Math.min(1, (tt - 0.86 * F.tEnd) / (0.1 * F.tEnd))) : 0,
+    walking = !pre && !ended && up < 1,
+    stride = walking ? 22 * Math.sin((p.xy * s) / 4.6) : 0;
+  S.move("capsule", X(p.xc), plat - 1);
+  S.move("struts", (p.xc * s) % 26, 0);
+  S.move("you", X(p.xy) + (X(p.xc) - X(p.xy)) * up, plat - 5 * up, 0, tall * (1 - 0.06 * up));
+  S.move("leg1", 0, 0, stride);
+  S.move("leg2", 0, 0, -stride);
+  const g = F.gap;
+  S.fill(
+    "words",
+    sceneText(12, 18, `t = ${tt.toFixed(1)} s\u00a0\u00a0 capsule v = ${fmtNum(m.v)} m/s`) +
+      (c && !pre ? sceneText(12, 34, `you walk: ${c.t}`, "accent") : "") +
+      (ended
+        ? sceneText(
+            12,
+            50,
+            F.hit
+              ? "Stepped right on"
+              : g < 0
+                ? `The door got ${fmtNum(-g)} m ahead`
+                : `You walked ${fmtNum(g)} m past the door`,
+            F.hit ? "good" : "bad",
+            "start",
+            12,
+          )
+        : ""),
+  );
+}
+/* ---------- the whole wheel ---------- */
+function ferrisStage(W, H, m) {
+  const ground = H - 15;
   if (m.kind === 1) {
-    const R = Math.min(110, (W - 60) / 2),
-      cx = W / 2,
-      cy = Math.min(H - 30 - R - 24, 62 + R + 8),
-      ground = cy + R + 40;
-    const ang = pre ? 0 : F.th(tt),
-      psi0 = -m.dth;
-    ferrisWheel(ctx, col, cx, cy, R, ang, { psi0, ground: H - 8, platform: true, cw: 18, ch: 15 });
-    /* dashed arc: how far your car still has to go */
-    const left = psi0 + ang;
-    if (left < -0.01) {
-      ctx.strokeStyle = col("--accent");
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + 12, Math.PI / 2 - left, Math.PI / 2, true);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("platform", cx, cy + R + 33);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(1)} s   ω = ${F.w(tt).toFixed(3)} rad/s`, 12, 14);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(
-      left > 0.01 ? `past: ${Math.round(ferrisDeg(left))}°` : `to go: ${Math.round(ferrisDeg(-left))}°`,
-      W - 12,
-      14,
-    );
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText(`sent: α = ${c.t}`, 12, 30);
-    }
-    if (ended)
-      result(
-        F.hit,
-        F.hit
-          ? "Stopped at the platform"
-          : !F.stops
-            ? "Swung right past it"
-            : F.missDeg < 0
-              ? `Stopped ${Math.round(-F.missDeg)}° short`
-              : `Stopped ${Math.round(F.missDeg)}° past`,
+    const R = Math.min(99, (W - 74) / 2),
+      cy = 62 + R + Math.max(0, (H - 62 - 2 * R - 25 - 34) / 2);
+    return { R, cx: W / 2, cy, ground, k: 1, n: 8, deck: cy + R + 27 };
+  }
+  const R = Math.min(66, W * 0.185),
+    n = m.kind === 3 ? m.n : 8,
+    k = n === 8 ? 0.8 : n === 12 ? 0.7 : 0.6,
+    cx = 14 + R + 6,
+    deck = ground - 12,
+    cy = deck - 2 - 25 * k - R;
+  return { R, cx, cy, ground, k, n, deck, gx: cx + R + 46, gr: W - 14, gt: m.kind === 3 ? 108 : 96, gb: H - 44 };
+}
+/* the wheel, its legs, cars and platform */
+function ferrisWheelPicture(t, G) {
+  const A = ferrisSceneArt,
+    { R, cx, cy, ground, k, n, deck } = G;
+  return (
+    `<g transform="translate(${cx} ${cy})">` +
+    scenePart("turn", A.wheel(R, n)) +
+    A.legs(R, ground - cy) +
+    "</g>" +
+    sceneAt(cx, deck, A.platform(R > 80 ? 92 : 46, ground - deck)) +
+    Array.from({ length: n }, (_, i) =>
+      scenePart(`car${n - 1 - i}`, `<g transform="scale(${k})">${A.car(n - 1 - i, n - 1 - i === 0)}</g>`),
+    ).join("") +
+    sceneAt(cx, cy, A.hub(R > 80 ? 11 : 8.6))
+  );
+}
+/* ang: how far the wheel has turned, clockwise. start: where your car was, measured from the bottom */
+function ferrisTurn(S, G, ang, start) {
+  S.move("turn", 0, 0, ferrisDeg(ang + start));
+  for (let i = 0; i < G.n; i++) {
+    const a = start + ang + (i * 2 * Math.PI) / G.n;
+    S.move(`car${i}`, G.cx - G.R * Math.sin(a), G.cy + G.R * Math.cos(a));
+  }
+}
+function ferrisScene(W, H, m, F, c) {
+  const G = ferrisStage(W, H, m),
+    { R, cx, cy, ground, deck, gx, gr, gt, gb } = G,
+    t = sketch(2161),
+    A = ferrisSceneArt,
+    grass =
+      props.band(W, ground, H + 2, "turf") +
+      t.line(
+        [
+          [-6, ground],
+          [W * 0.4, ground + 0.4],
+          [W + 6, ground],
+        ],
+        1.25,
       );
-    return;
-  }
-  /* missions 2 and 3: wheel on the left, a graph on the right */
-  const R = Math.min(68, W * 0.19),
-    cx = 14 + R + 4,
-    cy = H - 60 - R,
-    gx = cx + R + 38,
-    gr = W - 12,
-    gt = 92,
-    gb = H - 46;
-  const ang = pre ? 0 : F.th(tt);
-  if (m.kind === 2) {
-    ferrisWheel(ctx, col, cx, cy, R, ang, {
-      psi0: 0,
-      ground: H - 14,
-      cw: 26,
-      ch: 22,
-      mark: (x, y) => {
-        ctx.fillStyle = col("--petal-5");
-        ctx.fillRect(x - 8, y + 17, 16, 3);
-        ctx.strokeStyle = col("--ink");
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(x, y + 6, 2.6, 0, 7);
-        ctx.moveTo(x, y + 9);
-        ctx.lineTo(x, y + 17);
-        ctx.stroke();
-      },
-    });
-    const T = F.tEnd,
-      nMax = Math.max(...m.choices.map((q) => q.N), m.mass * (FERRIS_G + m.ac)) * 1.12,
-      GX = (u) => gx + (u / T) * (gr - gx),
-      GY = (n) => gb - (n / nMax) * (gb - gt);
-    ctx.fillStyle = col("--accent");
-    ctx.globalAlpha = 0.13;
-    ctx.fillRect(GX(T * 0.4), gt, GX(T * 0.6) - GX(T * 0.4), gb - gt);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("top", GX(T / 2), gt - 8);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(gx, gt - 2);
-    ctx.lineTo(gx, gb);
-    ctx.lineTo(gr, gb);
-    ctx.stroke();
-    ctx.strokeStyle = col("--grid-line");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(gx, GY(m.mg));
-    ctx.lineTo(gr, GY(m.mg));
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText("0", gx - 4, gb);
-    ctx.fillText(`mg`, gx - 4, GY(m.mg));
-    ctx.textAlign = "left";
-    ctx.fillText("scale (N)", gx - 20, gt - 26);
-    ctx.textAlign = "center";
-    ctx.fillText("one turn", (gx + gr) / 2, gb + 12);
-    if (c) {
-      ctx.strokeStyle = col("--accent");
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      ctx.moveTo(GX(T * 0.4), GY(c.N));
-      ctx.lineTo(GX(T * 0.6), GY(c.N));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText("you", GX(T * 0.6) + 4, GY(c.N));
-    }
-    if (!pre) {
-      ctx.strokeStyle = col("--ink");
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      for (let u = 0; u <= tt + 1e-9; u += T / 200) {
-        const uu = Math.min(u, tt);
-        if (u === 0) ctx.moveTo(GX(uu), GY(F.N(uu)));
-        else ctx.lineTo(GX(uu), GY(F.N(uu)));
-      }
-      ctx.stroke();
-    }
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(1)} s   rω² = ${fmtNum(m.ac)} m/s²`, 12, 14);
-    ctx.textAlign = "right";
-    ctx.font = "bold 11px 'IBM Plex Mono', monospace";
-    ctx.fillText(`scale: ${numberText(F.N(tt))} N`, W - 12, 30);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText(`you said: ${c.t}`, 12, 30);
-    }
-    if (ended) result(F.hit, F.hit ? "Spot on" : `Off by ${numberText(F.miss)} N`);
-    return;
-  }
-  ferrisWheel(ctx, col, cx, cy, R, ang, { psi0: 0, ground: H - 14, cw: 12, ch: 10, n: 8 });
-  const tMax = F.tEnd,
-    wMax = m.wf * 1.3,
-    GX = (u) => gx + (u / tMax) * (gr - gx),
-    GY = (w) => gb - (w / wMax) * (gb - gt);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(gx, gt - 2);
-  ctx.lineTo(gx, gb);
-  ctx.lineTo(gr, gb);
-  ctx.stroke();
-  ctx.strokeStyle = col("--accent");
-  ctx.lineWidth = 1.4;
-  ctx.setLineDash([4, 3]);
-  ctx.beginPath();
-  ctx.moveTo(gx, GY(m.wf));
-  ctx.lineTo(gr, GY(m.wf));
-  ctx.moveTo(GX(m.tf), gt);
-  ctx.lineTo(GX(m.tf), gb);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = col("--accent");
-  ctx.beginPath();
-  ctx.arc(GX(m.tf), GY(m.wf), 4, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "right";
-  ctx.fillText("0", gx - 4, gb);
-  ctx.fillText(`${m.wf}`, gx - 4, GY(m.wf));
-  ctx.textAlign = "left";
-  ctx.fillText("ω (rad/s)", gx - 20, gt - 26);
-  ctx.textAlign = "center";
-  ctx.fillText(`${m.tf} s`, GX(m.tf), gb + 12);
-  ctx.textAlign = "right";
-  ctx.fillText("t", gr, gb + 12);
-  if (!pre) {
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(GX(0), GY(0));
-    if (tt > F.tr) ctx.lineTo(GX(F.tr), GY(m.wf));
-    ctx.lineTo(GX(tt), GY(F.w(tt)));
-    ctx.stroke();
-  }
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`t = ${tt.toFixed(1)} s   ω = ${F.w(tt).toFixed(3)} rad/s`, 12, 14);
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.fillText(`sent: ${c.t}`, 12, 30);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(`α = τ/I = ${fmtNum(F.al)} rad/s²`, W - 12, 30);
-  }
-  if (ended)
-    result(
-      F.hit,
-      F.hit
-        ? "Full speed right on time"
-        : F.early
-          ? `Full speed in ${F.tr.toFixed(1)} s, too jerky`
-          : `Only ${Math.round((100 * F.al * m.tf) / m.wf)}% of full speed at ${m.tf} s`,
+  if (m.kind === 1) {
+    const side = cx - R - 22;
+    return (
+      props.cloud(t, Math.max(24, side * 0.5), 112, 0.9) +
+      props.cloud(t, W - Math.max(26, side * 0.55), 88, 0.8) +
+      grass +
+      props.tree(t, Math.max(16, side * 0.42), ground, 58) +
+      props.bush(t, W - 14, ground, 0.9) +
+      props.tuft(t, cx - R * 0.8, H - 4) +
+      props.tuft(t, cx + R * 0.72, H - 5) +
+      ferrisWheelPicture(t, G) +
+      props.board(t, cx, (deck + 5 + ground) / 2, "platform") +
+      /* the operator, with a hand on the lever */
+      t.shape(
+        sketch.corners(
+          [
+            [cx + R * 0.66 + 16, ground - 18],
+            [cx + R * 0.66 + 28, ground - 18],
+            [cx + R * 0.66 + 28, ground + 1],
+            [cx + R * 0.66 + 16, ground + 1],
+          ],
+          1.6,
+        ),
+        "teal",
+        1,
+        0.4,
+      ) +
+      t.line(
+        [
+          [cx + R * 0.66 + 22, ground - 18],
+          [cx + R * 0.66 + 18.6, ground - 27],
+        ],
+        1.6,
+      ) +
+      t.shape(sketch.ring(cx + R * 0.66 + 18.2, ground - 28.4, 2.3, 7), "red", 0.85, 0) +
+      sceneAt(
+        cx + R * 0.66,
+        ground,
+        props.person(t, {
+          shirt: "yellow",
+          pants: "purple",
+          skin: "skin-tan",
+          hair: "cap",
+          tone: "red",
+          front: [
+            [4.6, -25],
+            [11, -25],
+            [17.6, -28],
+          ],
+        }),
+      ) +
+      scenePart("arc") +
+      scenePart("words")
     );
+  }
+  const T = F.tEnd,
+    GX = (u) => gx + (u / (m.kind === 2 ? T : F.tEnd)) * (gr - gx);
+  if (m.kind === 2) {
+    const nMax = Math.max(...m.choices.map((q) => q.N), m.mass * (FERRIS_G + m.ac)) * 1.12,
+      GY = (n) => gb - (n / nMax) * (gb - gt),
+      bx = 12,
+      bw = 2 * R + 18,
+      by = 60,
+      bh = cy - R - 10 - by;
+    return (
+      grass +
+      ferrisWheelPicture(t, G) +
+      `<rect x="${GX(T * 0.4).toFixed(1)}" y="${gt}" width="${(GX(T * 0.6) - GX(T * 0.4)).toFixed(1)}" height="${gb - gt}" fill="var(--accent)" opacity=".14"/>` +
+      sceneText(GX(T / 2), gt - 6, "top", "accent", "middle") +
+      sceneGraph(gx, gt, gr, gb, GX, GY, [], [0], "") +
+      sceneText(gx - 28, gt - 22, "scale (N)", "muted") +
+      sceneText(gx - 6, GY(m.mg) + 4, "mg", "muted", "end") +
+      sceneLine(`M${gx} ${GY(m.mg).toFixed(1)}H${gr}`, "grid-line", 1.4) +
+      sceneText((gx + gr) / 2, gb + 16, "one turn", "muted", "middle") +
+      (c
+        ? sceneLine(
+            `M${GX(T * 0.4).toFixed(1)} ${GY(c.N).toFixed(1)}H${GX(T * 0.6).toFixed(1)}`,
+            "accent",
+            2.2,
+            "6 4",
+          ) + sceneText(GX(T * 0.6) + 5, GY(c.N) + 4, "you", "accent")
+        : "") +
+      scenePart("curve") +
+      /* up close: you on the scale, with the two forces on you */
+      t.shape(
+        ferrisBox(bw, bh, 7).map(([x, y, k]) => [x + bx + bw / 2, y + by + bh / 2, k]),
+        "cream",
+        1.1,
+        0.4,
+      ) +
+      sceneAt(
+        bx + bw * 0.34,
+        by + bh - 15,
+        props.person(t, { shirt: "teal", pants: "blue", hair: "puffs" }),
+        Math.min(1.1, (bh - 22) / 46),
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [bx + bw * 0.34 - 25, by + bh - 14.4],
+            [bx + bw * 0.34 + 25, by + bh - 14.4],
+            [bx + bw * 0.34 + 25, by + bh - 1.4],
+            [bx + bw * 0.34 - 25, by + bh - 1.4],
+          ],
+          2,
+        ),
+        "metal",
+        1,
+        0.3,
+      ) +
+      scenePart("forces") +
+      scenePart("words")
+    );
+  }
+  const wMax = m.wf * 1.3,
+    GY = (w) => gb - (w / wMax) * (gb - gt),
+    px = cx + R * 0.86,
+    py = ground - 13,
+    /* the belt from the motor's pulley up to the axle */
+    d = Math.hypot(px - cx, py - cy),
+    nx = -(py - cy) / d,
+    ny = (px - cx) / d;
+  return (
+    props.cloud(t, 40, 84, 1) +
+    props.cloud(t, cx + R * 0.7, 104, 0.7) +
+    grass +
+    t.lines(
+      [-1, 1].map((q) => [
+        [cx + q * nx * 5, cy + q * ny * 5],
+        [px + q * nx * 5.4, py + q * ny * 5.4],
+      ]),
+      1.2,
+      "ground",
+    ) +
+    sceneAt(px, py, A.motor()) +
+    ferrisWheelPicture(t, G) +
+    sceneGraph(gx, gt, gr, gb, GX, GY, [], [0, m.wf], "") +
+    sceneText(gx - 28, gt - 22, "ω (rad/s)", "muted") +
+    (gr - GX(m.tf) > 34 ? sceneText(gr, gb + 16, "t", "muted", "end") : "") +
+    sceneText(GX(m.tf), gb + 16, `${m.tf} s`, "muted", "middle") +
+    sceneLine(`M${gx} ${GY(m.wf).toFixed(1)}H${gr}M${GX(m.tf).toFixed(1)} ${gt}V${gb}`, "accent", 1.5, "4 3") +
+    `<circle cx="${GX(m.tf).toFixed(1)}" cy="${GY(m.wf).toFixed(1)}" r="4.4" fill="var(--accent)"/>` +
+    scenePart("curve") +
+    scenePart("words")
+  );
+}
+function ferrisAnimation(t, F, m) {
+  if (m.kind === 0) return ferrisWalkAnimation(t, F, m);
+  const c = GAME.pick == null ? null : m.choices[GAME.pick],
+    S = openScene((W, H) => ferrisScene(W, H, m, F, c));
+  if (!S) return;
+  const { W, H } = S,
+    G = ferrisStage(W, H, m),
+    { R, cx, cy, gx, gr, gt, gb } = G,
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    tt = pre ? 0 : Math.min(t, F.tEnd),
+    ang = pre ? 0 : F.th(tt),
+    sp = "\u00a0\u00a0 ",
+    say = (y, s, tone, bold) => sceneText(12, y, s, tone, "start", bold),
+    result = (s) => (ended ? say(50, s, F.hit ? "good" : "bad", 12) : "");
+  if (m.kind === 1) {
+    const left = ang - m.dth;
+    ferrisTurn(S, G, ang, -m.dth);
+    /* the angle your car still has to turn, drawn at the axle */
+    const r = R * 0.56,
+      on = (a, q) => `${(cx - q * Math.sin(a)).toFixed(1)} ${(cy + q * Math.cos(a)).toFixed(1)}`,
+      far = Math.abs(left) > 0.12;
+    S.fill(
+      "arc",
+      Math.abs(left) < 0.01 || Math.abs(left) > 6.2
+        ? ""
+        : sceneLine(`M${on(0, 12)}L${on(0, R)}M${on(left, 12)}L${on(left, R)}`, "accent", 1.6, "4 3") +
+            sceneLine(
+              `M${on(left, r)}A${r} ${r} 0 ${Math.abs(left) > Math.PI ? 1 : 0} ${left < 0 ? 1 : 0} ${on(0, r)}`,
+              "accent",
+              3,
+            ) +
+            (far
+              ? sceneText(
+                  cx - r * 0.66 * Math.sin(left / 2),
+                  cy + r * 0.66 * Math.cos(left / 2) + 4,
+                  `${Math.round(ferrisDeg(Math.abs(left)))}°`,
+                  left < 0 ? "accent" : "bad",
+                  "middle",
+                  12,
+                )
+              : ""),
+    );
+    S.fill(
+      "words",
+      say(18, `t = ${tt.toFixed(1)} s${sp}ω = ${F.w(tt).toFixed(3)} rad/s`) +
+        sceneText(
+          W - 12,
+          34,
+          left > 0.01 ? `past: ${Math.round(ferrisDeg(left))}°` : `to go: ${Math.round(ferrisDeg(-left))}°`,
+          "muted",
+          "end",
+        ) +
+        (c && !pre ? say(34, `sent: α = ${c.t}`, "accent") : "") +
+        result(
+          F.hit
+            ? "Stopped at the platform"
+            : !F.stops
+              ? "Swung right past it"
+              : F.missDeg < 0
+                ? `Stopped ${Math.round(-F.missDeg)}° short`
+                : `Stopped ${Math.round(F.missDeg)}° past`,
+        ),
+    );
+    return;
+  }
+  ferrisTurn(S, G, ang, 0);
+  const GX = (u) => gx + (u / F.tEnd) * (gr - gx);
+  if (m.kind === 2) {
+    const nMax = Math.max(...m.choices.map((q) => q.N), m.mass * (FERRIS_G + m.ac)) * 1.12,
+      GY = (n) => gb - (n / nMax) * (gb - gt),
+      N = F.N(tt),
+      pts = [];
+    for (let u = 0; u < tt; u += F.tEnd / 60) pts.push(`${GX(u).toFixed(1)} ${GY(F.N(u)).toFixed(1)}`);
+    pts.push(`${GX(tt).toFixed(1)} ${GY(N).toFixed(1)}`);
+    S.fill(
+      "curve",
+      pre
+        ? ""
+        : sceneLine("M" + pts.join("L"), "ink", 2.3) +
+            `<circle cx="${GX(tt).toFixed(1)}" cy="${GY(N).toFixed(1)}" r="3" fill="var(--ink)"/>`,
+    );
+    const bx = 12,
+      bw = 2 * R + 18,
+      bh = cy - R - 10 - 60,
+      ax = bx + bw * 0.72,
+      ay = 60 + bh * 0.56,
+      u = bh * 0.3;
+    S.fill(
+      "forces",
+      sceneText(bx + bw * 0.34, 60 + bh - 4.2, `${numberText(N)} N`, "art-pen", "middle", 0, "") +
+        sceneArrow(ax, ay, ax, ay - (u * N) / m.mg, "art-plum-back", 2.6) +
+        sceneArrow(ax, ay, ax, ay + u, "art-pen", 2.6) +
+        `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="2.6" fill="var(--art-pen)"/>` +
+        sceneText(ax + 7, ay - 6, "N", "art-plum-back", "start", 0, "") +
+        sceneText(ax + 7, ay + 13, "mg", "art-pen", "start", 0, ""),
+    );
+    S.fill(
+      "words",
+      say(18, `t = ${tt.toFixed(1)} s${sp}rω² = ${fmtNum(m.ac)} m/s²`) +
+        (c && !pre ? say(34, `you said: ${c.t}`, "accent") : "") +
+        sceneText(W - 12, 34, `scale: ${numberText(N)} N`, "ink", "end") +
+        result(F.hit ? "Spot on" : `Off by ${numberText(F.miss)} N`),
+    );
+    return;
+  }
+  const GY = (w) => gb - (w / (m.wf * 1.3)) * (gb - gt);
+  S.move("pulley", 0, 0, ferrisDeg(ang) * 5);
+  S.fill(
+    "curve",
+    pre
+      ? ""
+      : sceneLine(
+          `M${gx} ${gb}${tt > F.tr ? `L${GX(F.tr).toFixed(1)} ${GY(m.wf).toFixed(1)}` : ""}L${GX(tt).toFixed(1)} ${GY(F.w(tt)).toFixed(1)}`,
+          "ink",
+          2.3,
+        ),
+  );
+  S.fill(
+    "words",
+    say(18, `t = ${tt.toFixed(1)} s${sp}ω = ${F.w(tt).toFixed(3)} rad/s`) +
+      (c && !pre
+        ? say(34, `sent: ${c.t}`, "accent") + sceneText(W - 12, 66, `α = τ/I = ${fmtNum(F.al)} rad/s²`, "muted", "end")
+        : "") +
+      result(
+        F.hit
+          ? "Full speed right on time"
+          : F.early
+            ? `Full speed in ${F.tr.toFixed(1)} s, too jerky`
+            : `Only ${Math.round((100 * F.al * m.tf) / m.wf)}% of full speed at ${m.tf} s`,
+      ),
+  );
 }
 TOYS.ferris.game = {
   title: "Ride the Ferris wheel",
