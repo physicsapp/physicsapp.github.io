@@ -57,7 +57,7 @@ The "New part" popup is `partPopup` in the same file.
 
 | What you see | File | Search for |
 |---|---|---|
-| The small drawing at the top of a chapter page | `js/drawings/title-drawings.js` | `Chapter 7` and so on (Chapter 3 is `heroGraph`) |
+| The drawing at the top of a chapter page | `js/drawings/title-drawings.js` | `Chapter 7` and so on |
 | Each kind of flower, open and as a bud | `js/drawings/flowers.js` | its name, like `sunflower` |
 | Which flower a section grows | `js/drawings/plants.js` | `flowerFor` |
 | A plant in a pot, seed to bloom | `js/drawings/plants.js` | `plantSVG` |
@@ -88,8 +88,8 @@ The "New part" popup is `partPopup` in the same file.
 
 All in `style.css`. The colors are near the top: search for `--paper`. The first place it's set is light mode
 and the next two are dark mode, so change a color in all three. Colors that start
-with `art` are for the pictures: the plants, the toys and the minigames. The title drawings aren't redrawn yet and
-still use `petal`, `stem` and `leaf`.
+with `art` are for the pictures: the plants, the toys and the minigames. The title drawings of Chapters 6 to 15
+aren't redrawn yet.
 
 ## Behind the scenes
 

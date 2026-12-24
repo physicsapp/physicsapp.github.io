@@ -96,6 +96,9 @@ main{display:flex;flex-direction:column;gap:22px;padding-block:20px}
 .hero .num{font-family:var(--font-mono);color:var(--muted);font-size:.85rem}
 .hero svg{width:132px;height:auto;max-width:100%}
 @media (max-width:420px){.hero{grid-template-columns:1fr}.hero svg{width:100%;max-width:260px}}
+/* the redrawn ones are wider: as wide as the card on a phone, beside the words on a bigger screen */
+.hero svg.wide{width:300px}
+@media (max-width:640px){.hero:has(svg.wide){grid-template-columns:1fr}.hero svg.wide{width:100%;max-width:340px;justify-self:center}}
 
 .card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;min-width:0}
 .seclist{display:flex;flex-direction:column;gap:10px}
