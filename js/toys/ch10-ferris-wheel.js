@@ -21,42 +21,264 @@ TOYS.ferris = {
   wait: "Each plant that blooms adds a part. When all eight bloom, you can ride it.",
 };
 
-/* ---------- the toy ---------- */
+/* ---------- the toy ----------
+   Each part has its own sketch(seed), so it looks the same whichever other parts are there. have = false gives the dashed
+   outline of a part that isn't earned yet. Seen straight on. Once all eight are there, the wheel turns. */
+const ferrisArt = {
+  x: 70,
+  y: 62,
+  r: 46 /* the middle of the wheel and how big it is */,
+  /* a point on the wheel: turn 0 is the bottom, 0.25 the right side */
+  at: (turn, r = ferrisArt.r) => [
+    ferrisArt.x + r * Math.sin(turn * 2 * Math.PI),
+    ferrisArt.y + r * Math.cos(turn * 2 * Math.PI),
+  ],
+  ground: () =>
+    sketch(503).line(
+      [
+        [2, 146.4],
+        [46, 145.8],
+        [96, 146.8],
+        [138, 146.2],
+      ],
+      1.15,
+      "ground",
+    ),
+  legs: (have) => {
+    const t = sketch(509);
+    if (!have)
+      return t.missing(
+        [
+          [37, 145],
+          [70, 62, 1],
+          [103, 145],
+        ],
+        false,
+      );
+    return (
+      t.shape(sketch.beam([37, 146], [69, 62], 6.4), "purple", 1.15) +
+      t.shape(sketch.beam([103, 146], [71, 62], 6.4), "purple", 1.15)
+    );
+  },
+  motor: (have) => {
+    const t = sketch(521),
+      box = sketch.corners(
+        [
+          [113, 126],
+          [135, 126],
+          [135, 146],
+          [113, 146],
+        ],
+        2.4,
+      );
+    if (!have)
+      return (
+        t.missing(box) +
+        t.missing(
+          [
+            [117, 130],
+            [72, 62],
+          ],
+          false,
+        )
+      );
+    return (
+      /* the belt that turns the wheel, then the motor and its pulley */
+      t.lines(
+        [
+          [
+            [118.6, 138],
+            [66.4, 66],
+          ],
+          [
+            [126, 131],
+            [74, 58.4],
+          ],
+        ],
+        1.1,
+        "ground",
+      ) +
+      t.shape(box, "teal", 1.2) +
+      t.lines(
+        [
+          [
+            [129.4, 131],
+            [129.4, 141],
+          ],
+          [
+            [132, 131],
+            [132, 141],
+          ],
+        ],
+        0.8,
+      ) +
+      t.shape(sketch.ring(121.6, 135.4, 5.4, 10), "yellow", 1, 0.4) +
+      t.dot(121.6, 135.4, 1.1)
+    );
+  },
+  spokes: (have) => {
+    const t = sketch(523),
+      ends = Array.from({ length: 8 }, (_, i) => ferrisArt.at(i / 8));
+    if (!have) return ends.map((p) => t.missing([[70, 62], p], false)).join("");
+    return ends.map((p) => t.rod([[70, 62], [(70 + p[0]) / 2, (62 + p[1]) / 2], p], "white", 3.1)).join("");
+  },
+  rim: (have) => {
+    const t = sketch(541),
+      big = sketch.ring(70, 62, 46, 22),
+      small = sketch.ring(70, 62, 27, 16);
+    if (!have) return t.missing(big);
+    return (
+      t.line(small, 3, "pen", true) +
+      t.line(small, 1.3, "coral", true) +
+      t.line(big, 5.4, "pen", true) +
+      t.line(big, 3.2, "coral", true)
+    );
+  },
+  lights: (have) => {
+    const t = sketch(547);
+    return Array.from({ length: 16 }, (_, i) => {
+      const [x, y] = ferrisArt.at((i + 0.5) / 16);
+      return have
+        ? t.shape(sketch.ring(x, y, 2.9, 7), i % 2 ? "yellow" : "page", 0.85, 0.2)
+        : t.missing(sketch.ring(x, y, 2.4, 6));
+    }).join("");
+  },
+  cars: (have) => {
+    const t = sketch(557),
+      paint = ["yellow", "teal", "pink", "blue", "orange", "purple", "leaf", "sky"];
+    return Array.from({ length: 8 }, (_, i) => {
+      const [x, y] = ferrisArt.at(i / 8),
+        at = (p) => sketch.place(p, x, y),
+        tub = at([
+          [-8, 9.4, 1],
+          [8, 9.4, 1],
+          [7, 15.4],
+          [4, 18],
+          [-4, 18],
+          [-7, 15.4],
+        ]),
+        roof = at([
+          [-8.6, 5, 1],
+          [-5, 1.4],
+          [0, 0],
+          [5, 1.4],
+          [8.6, 5, 1],
+        ]);
+      if (!have) return t.missing(tub) + t.missing(roof);
+      return (
+        t.fill(
+          at([
+            [-6, 5, 1],
+            [6, 5, 1],
+            [6, 9.4, 1],
+            [-6, 9.4, 1],
+          ]),
+          "page",
+          0,
+        ) +
+        t.lines(
+          [
+            at([
+              [-6.4, 5],
+              [-6.4, 9.4],
+            ]),
+            at([
+              [6.4, 5],
+              [6.4, 9.4],
+            ]),
+          ],
+          1,
+        ) +
+        t.shape(tub, paint[i], 1.05, 0.6) +
+        t.shape(roof, paint[(i + 3) % 8], 1, 0.4) +
+        t.dot(x, y - 0.4, 1.5)
+      );
+    }).join("");
+  },
+  axle: (have) => {
+    const t = sketch(563);
+    if (!have) return t.missing(sketch.ring(70, 62, 9.4, 10));
+    /* number 10, for Chapter 10 */
+    return t.shape(sketch.ring(70, 62, 9.8, 12), "yellow", 1.2, 0.6) + t.number("10", 70, 62, 8, 1.35);
+  },
+  platform: (have) => {
+    const t = sketch(569),
+      deck = sketch.corners(
+        [
+          [43, 129.4],
+          [97, 129.4],
+          [97, 134.4],
+          [43, 134.4],
+        ],
+        1.6,
+      ),
+      box = [
+        [47, 134, 1],
+        [93, 134, 1],
+        [93, 146, 1],
+        [47, 146, 1],
+      ],
+      steps = [
+        [43.4, 132, 1],
+        [37.4, 132, 1],
+        [37.4, 136.8, 1],
+        [31.4, 136.8, 1],
+        [31.4, 141.6, 1],
+        [25.4, 141.6, 1],
+        [25.4, 146.2, 1],
+        [43.4, 146.2, 1],
+      ];
+    if (!have) return t.missing(deck) + t.missing(box) + t.missing(steps);
+    return (
+      t.shape(steps, "metal", 1.05, 0.5) +
+      t.shape(box, "orange", 1.1, 0.7) +
+      [53.4, 66.6, 79.8]
+        .map((x) =>
+          t.fill(
+            [
+              [x, 134.4, 1],
+              [x + 6.6, 134.4, 1],
+              [x + 6.6, 145.6, 1],
+              [x, 145.6, 1],
+            ],
+            "page",
+            0,
+          ),
+        )
+        .join("") +
+      t.line(box, 1.1, "pen", true) +
+      t.shape(deck, "wood", 1.15)
+    );
+  },
+  turning: () => {
+    const t = sketch(571),
+      arc = (a, b, r) => Array.from({ length: 5 }, (_, i) => ferrisArt.at(a + ((b - a) * i) / 4, r));
+    return t.lines(
+      [arc(0.58, 0.67, 60), arc(0.6, 0.655, 65), arc(0.33, 0.42, 60), arc(0.345, 0.4, 65)],
+      1.05,
+      "ground",
+    );
+  },
+};
 function ferrisToy(have, label) {
-  const on = (k) => have[k],
-    off = 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"';
-  const L = (k, d, w) =>
-    `<path d="${d}" fill="none" ${on(k) ? `stroke="var(--ink)" stroke-width="${w || 2.4}" stroke-linecap="round"` : 'stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>`;
-  const P = (k, d, fill) =>
-    `<path d="${d}" ${on(k) ? `fill="${fill}" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"` : off}/>`;
-  const cx = 60,
-    cy = 70,
-    R = 42,
-    pts = [...Array(8)].map((_, i) => {
-      const a = (i * Math.PI) / 4;
-      return [cx + R * Math.sin(a), cy + R * Math.cos(a)];
-    });
-  const f = (x) => x.toFixed(1);
-  const cars = pts.map(([x, y]) => `M${f(x - 6)} ${f(y + 2)} h12 v9 h-12 Z`).join(" ");
-  const spokes = pts.map(([x, y]) => `M${cx} ${cy} L${f(x)} ${f(y)}`).join(" ");
-  const pal = ["var(--petal-1)", "var(--petal-2)", "var(--petal-5)", "var(--petal-6)"];
-  const lights = [...Array(16)]
-    .map((_, i) => {
-      const a = ((i + 0.5) * Math.PI) / 8;
-      return `<circle cx="${f(cx + R * Math.sin(a))}" cy="${f(cy + R * Math.cos(a))}" r="2" ${on(7) ? `fill="${pal[i % 4]}" stroke="var(--ink)" stroke-width=".5"` : 'fill="none" stroke="var(--rule)" stroke-width="1"'}/>`;
-    })
-    .join("");
-  return `<svg viewBox="0 0 120 176" role="img" aria-label="${esc(label)}">
-    ${L(0, "M60 70 L30 164 M60 70 L90 164 M36 145 H84", 2.6)}
-    ${P(6, "M38 128 h44 v5 h-44 Z M82 133 h6 v4 h4 v4 h4 v4", "var(--muted)")}
-    ${L(2, spokes, 1.2)}
-    <circle cx="${cx}" cy="${cy}" r="${R}" ${on(3) ? 'fill="none" stroke="var(--ink)" stroke-width="2.4"' : 'fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 3"'}/>
-    ${lights}
-    ${P(4, cars, "var(--accent-soft)")}
-    ${P(5, "M96 150 h16 v14 h-16 Z", "var(--petal-6)")}${on(5) ? '<path d="M104 150 L63 72" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 2"/>' : ""}
-    ${P(1, `M${cx - 5} ${cy} a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z`, "var(--muted)")}
-    <path d="M4 164 h112" stroke="var(--rule)" stroke-width="1.5"/>
-  </svg>`;
+  const [legs, axle, spokes, rim, cars, motor, platform, lights] = have;
+  return toyPicture(
+    [
+      ferrisArt.ground(),
+      ferrisArt.motor(motor),
+      ferrisArt.spokes(spokes),
+      ferrisArt.legs(legs),
+      ferrisArt.rim(rim),
+      ferrisArt.lights(lights),
+      ferrisArt.platform(platform),
+      ferrisArt.cars(cars),
+      ferrisArt.axle(axle),
+      have.every(Boolean) && ferrisArt.turning(),
+    ],
+    label,
+    "-2 -4 144 154",
+    true,
+  );
 }
 /* ---------- Chapter 10: Ferris wheel ----------
    g = 10 m/s², angles in radians inside the physics. Four missions:

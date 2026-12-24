@@ -58,7 +58,7 @@ The "New part" popup is `partPopup` in the same file.
 | A plant in a pot, seed to bloom | `js/drawings/plants.js` | `plantSVG` |
 | Growth stage names (Sprout, Leafy, Budding) | `js/drawings/plants.js` | `stageName` |
 | The small plants, grass, signs and fence in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `signArt`, `fenceArt` |
-| The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape`, `missing`, `rod`, `puff`, `corners` |
+| The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape`, `missing`, `rod`, `puff`, `corners`, `number` |
 | Graphs inside review questions | `js/drawings/question-graphs.js` | `graphSVG` |
 
 ## Pages
@@ -82,7 +82,7 @@ The "New part" popup is `partPopup` in the same file.
 
 All in `style.css`. The colors are near the top: search for `--paper`. The first place it's set is light mode
 and the next two are dark mode, so change a color in all three. Colors that start
-with `art` are for the redrawn pictures, so far the plants. The older drawings still use `petal`, `stem` and `leaf`.
+with `art` are for the redrawn pictures: the plants and all the toys. The minigames and title drawings still use `petal`, `stem` and `leaf`.
 
 ## Behind the scenes
 

@@ -7,6 +7,61 @@
 const sketch = (() => {
   const SLIDE = [1.5, 1.15] /* how far the color slides off the lines, right and down */,
     PEN = 1.03; /* how thick the pen is */
+  /* how the digits are written: each line's points, 1 high, with (0, 0) in the middle. Only the ones used so far. */
+  const DIGITS = {
+    0: [
+      [
+        [0.02, -0.5],
+        [-0.24, -0.3],
+        [-0.27, 0.1],
+        [-0.1, 0.48],
+        [0.14, 0.44],
+        [0.27, 0.06],
+        [0.2, -0.36],
+        [0.02, -0.5],
+      ],
+    ],
+    1: [
+      [
+        [-0.14, -0.3],
+        [0.05, -0.5, 1],
+        [0.04, 0.5],
+      ],
+    ],
+    3: [
+      [
+        [-0.24, -0.42],
+        [0.04, -0.5],
+        [0.22, -0.28],
+        [-0.03, -0.04, 1],
+        [0.27, 0.18],
+        [0.06, 0.5],
+        [-0.27, 0.38],
+      ],
+    ],
+    4: [
+      [
+        [0.02, -0.5, 1],
+        [-0.28, 0.16, 1],
+        [0.3, 0.14],
+      ],
+      [
+        [0.14, -0.14],
+        [0.12, 0.5],
+      ],
+    ],
+    5: [
+      [
+        [0.24, -0.5, 1],
+        [-0.18, -0.48, 1],
+        [-0.22, -0.06, 1],
+        [0.1, -0.12],
+        [0.27, 0.16],
+        [0.08, 0.48],
+        [-0.24, 0.4],
+      ],
+    ],
+  };
   const color = (name) => `var(--art-${name})`;
   const short = (v) => (Math.round(v * 10) / 10).toString().replace(/^(-?)0\./, "$1.");
   const pair = (x, y) => {
@@ -122,6 +177,18 @@ const sketch = (() => {
           0.8,
           0.6,
         ),
+      /* a chapter number, written by hand. (x, y) is its middle, h its height. */
+      number(text, x, y, h, w = 1.3, tone = "pen") {
+        const wide = [...text].map((d) => (d === "1" ? 0.6 : 0.8));
+        let u = x - (h * wide.reduce((a, b) => a + b, 0)) / 2;
+        return [...text]
+          .map((d, i) => {
+            const mid = u + (h * wide[i]) / 2;
+            u += h * wide[i];
+            return DIGITS[d].map((l) => T.line(tools.place(l, mid, y, 0, h), w, tone)).join("");
+          })
+          .join("");
+      },
       /* the dashed outline of a toy part that isn't earned yet */
       missing: (pts, closed = true) =>
         `<path d="${path(curve(pts, closed), closed)}" fill="none" stroke="${color("missing")}" stroke-width="1.5" stroke-dasharray="3 3" stroke-linejoin="round"/>`,

@@ -122,13 +122,13 @@ const catapultArt = {
   },
   arm: (have) => {
     const t = sketch(269),
-      beam = sketch.beam([17, 121.5], [98, 49], 6.4),
-      on = (s, d) => [17 + 81 * s + 0.667 * d, 121.5 - 72.5 * s + 0.745 * d];
+      beam = sketch.beam([103, 121.5], [22, 49], 6.4),
+      on = (s, d) => [103 - 81 * s - 0.667 * d, 121.5 - 72.5 * s + 0.745 * d];
     if (!have)
       return t.missing(
         [
-          [22, 117],
-          [96, 51],
+          [98, 117],
+          [24, 51],
         ],
         false,
       );
@@ -152,26 +152,26 @@ const catapultArt = {
   },
   bucket: (have) => {
     const t = sketch(271),
-      at = (p) => sketch.place(p, 101, 47, -24),
+      at = (p) => sketch.place(p, 19, 47, 24),
       bowl = at([
-        [-12.6, -6, 1],
-        [0, -4.6],
         [12.6, -6, 1],
-        [10.6, 2.4],
-        [5, 7.4],
-        [-5, 7.4],
+        [0, -4.6],
+        [-12.6, -6, 1],
         [-10.6, 2.4],
+        [-5, 7.4],
+        [5, 7.4],
+        [10.6, 2.4],
       ]);
     if (!have) return t.missing(bowl);
     return (
       t.shape(
         at([
-          [-8.4, -5],
-          [-8, -11],
-          [-3, -15.4],
-          [3.6, -15],
-          [8.4, -10.6],
           [8.4, -5],
+          [8, -11],
+          [3, -15.4],
+          [-3.6, -15],
+          [-8.4, -10.6],
+          [-8.4, -5],
         ]),
         "metal",
         1.05,
@@ -179,13 +179,13 @@ const catapultArt = {
       t.lines(
         [
           at([
-            [-3.6, -11.4],
-            [-0.6, -9.4],
-            [-1.4, -6.8],
+            [3.6, -11.4],
+            [0.6, -9.4],
+            [1.4, -6.8],
           ]),
           at([
-            [3.4, -12],
-            [5, -10.4],
+            [-3.4, -12],
+            [-5, -10.4],
           ]),
         ],
         0.65,
@@ -193,9 +193,9 @@ const catapultArt = {
       t.shape(bowl, "blue", 1.15) +
       t.line(
         at([
-          [-11.4, -1],
-          [0, 0.6],
           [11.4, -1],
+          [0, 0.6],
+          [-11.4, -1],
         ]),
         0.75,
       )
@@ -204,14 +204,14 @@ const catapultArt = {
   weight: (have) => {
     const t = sketch(277),
       box = [
-        [7.6, 113.4, 1],
-        [19, 112.6],
-        [30.6, 113.4, 1],
-        [31.4, 123],
-        [30.8, 133, 1],
-        [19, 133.8],
-        [7.8, 133, 1],
-        [7, 123],
+        [112.4, 113.4, 1],
+        [101, 112.6],
+        [89.4, 113.4, 1],
+        [88.6, 123],
+        [89.2, 133, 1],
+        [101, 133.8],
+        [112.2, 133, 1],
+        [113, 123],
       ];
     if (!have) return t.missing(box);
     return (
@@ -219,38 +219,38 @@ const catapultArt = {
       t.lines(
         [
           [
-            [8, 117.4],
-            [30.6, 117.2],
+            [112, 117.4],
+            [89.4, 117.2],
           ],
           [
-            [8, 129.2],
-            [30.4, 129.2],
+            [112, 129.2],
+            [89.6, 129.2],
           ],
         ],
         0.75,
       ) +
       [
-        [10.6, 115.4],
-        [28, 115.3],
-        [10.6, 131.2],
-        [28, 131.2],
+        [109.4, 115.4],
+        [92, 115.3],
+        [109.4, 131.2],
+        [92, 131.2],
       ]
         .map(([x, y]) => t.dot(x, y, 0.6))
         .join("") +
       /* number 4, for Chapter 4 */
       t.line(
         [
-          [19.6, 119, 1],
-          [15.6, 124.6, 1],
-          [23.2, 124.4],
+          [101.4, 119, 1],
+          [97.4, 124.6, 1],
+          [105, 124.4],
         ],
         1.3,
         "page",
       ) +
       t.line(
         [
-          [21, 121.6],
-          [20.8, 127.6],
+          [102.8, 121.6],
+          [102.6, 127.6],
         ],
         1.3,
         "page",
@@ -306,29 +306,15 @@ const catapultArt = {
       wheel(90)
     );
   },
+  /* trails behind the bucket, which swings up and over to the right, the way the minigame throws */
   swing: () => {
-    const t = sketch(283);
-    return t.lines(
-      [
-        [
-          [77, 47],
-          [81, 39.6],
-          [87, 33.6],
-        ],
-        [
-          [71, 41.6],
-          [75.4, 34],
-          [81, 28.4],
-        ],
-        [
-          [113, 62],
-          [112.6, 67],
-          [110.6, 72],
-        ],
-      ],
-      1,
-      "ground",
-    );
+    const t = sketch(283),
+      arc = (r, from, to) =>
+        Array.from({ length: 4 }, (_, i) => {
+          const a = ((from + ((to - from) * i) / 3) * Math.PI) / 180;
+          return [60 - r * Math.cos(a), 85 - r * Math.sin(a)];
+        });
+    return t.lines([arc(61, 6, 22), arc(54, -2, 19), arc(47, 5, 20)], 1, "ground");
   },
 };
 function catapultToy(have, label) {
@@ -591,10 +577,20 @@ function catapultAnimation(t, F, m) {
   ctx.lineWidth = 1.2;
   ctx.fillRect(cx0 - 12, bot - 6, 24, 5);
   ctx.strokeRect(cx0 - 12, bot - 6, 24, 5);
+  /* the arm waits with its bucket up on the left, then swings over to the right as the stone leaves */
+  const armAngle = ((145 - 90 * (pre ? 0 : Math.min(1, t / 0.3))) * Math.PI) / 180,
+    armX = 11.5 * Math.cos(armAngle),
+    armY = 11.5 * Math.sin(armAngle);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx0 - 6, bot - 6);
+  ctx.lineTo(cx0, bot - 22.5);
+  ctx.lineTo(cx0 + 6, bot - 6);
+  ctx.stroke();
   ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(cx0 - 10, bot - 16);
-  ctx.lineTo(cx0 + 9, bot - 29);
+  ctx.moveTo(cx0 - armX, bot - 22.5 + armY);
+  ctx.lineTo(cx0 + armX, bot - 22.5 - armY);
   ctx.stroke();
   if (m.kind === 3) {
     ctx.fillStyle = col("--muted");
@@ -678,7 +674,7 @@ function catapultAnimation(t, F, m) {
   } else {
     ctx.fillStyle = col("--ink");
     ctx.beginPath();
-    ctx.arc(X(0) + 10, bot - 32, 5, 0, 7);
+    ctx.arc(X(0) - 8, bot - 34, 5, 0, 7);
     ctx.fill();
   }
   ctx.fillStyle = col("--ink");
