@@ -3,6 +3,7 @@
    TOYS.rocket: its name, the names of its parts, and its messages
    rocketToy: the toy itself, drawn part by part as plants bloom
    rocketQuestions: the minigame's questions and answers
+   rocketSceneArt, rocketScene: its pictures
    rocketAnimation: the minigame's animation
    TOYS.rocket.game: the minigame's title and button words */
 "use strict";
@@ -386,120 +387,459 @@ function rocketPhysics(sim) {
   };
   return { at, tApex, apex, tLand };
 }
+/* ---------- the minigame's pictures ----------
+   The rocket is a small copy of the toy. (0, 0) is the bottom of its engine, the point whose height is measured. */
+const rocketSceneArt = {
+  rocket: () => {
+    const t = sketch(1901),
+      fin = (s) =>
+        t.shape(
+          [
+            [6, -17, 1],
+            [11.4, -11],
+            [14, 1, 1],
+            [9.6, -2.6],
+            [5.4, -3.4, 1],
+          ].map(([x, y, k]) => [s * x, y, k]),
+          "teal",
+          0.95,
+          0.4,
+        ),
+      tube = [
+        [-6.6, -34, 1],
+        [-7.8, -25],
+        [-7.6, -13],
+        [-5.6, -4.8, 1],
+        [0, -4.2],
+        [5.6, -4.8, 1],
+        [7.6, -13],
+        [7.8, -25],
+        [6.6, -34, 1],
+        [0, -33.4],
+      ];
+    return (
+      t.shape(
+        [
+          [-3.4, -5.4, 1],
+          [3.4, -5.4, 1],
+          [5.4, 0, 1],
+          [0, 0.6],
+          [-5.4, 0, 1],
+        ],
+        "metal",
+        0.9,
+        0.3,
+      ) +
+      fin(-1) +
+      fin(1) +
+      t.shape(tube, "white", 1.1, 0.4) +
+      t.fill(
+        [
+          [-7.7, -19, 1],
+          [0, -18.4],
+          [7.7, -19, 1],
+          [7, -9.4, 1],
+          [0, -8.8],
+          [-7, -9.4, 1],
+        ],
+        "coral",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [-7.7, -19],
+            [0, -18.4],
+            [7.7, -19],
+          ],
+          [
+            [-7, -9.4],
+            [0, -8.8],
+            [7, -9.4],
+          ],
+        ],
+        0.65,
+      ) +
+      t.line(tube, 1.1, "pen", true) +
+      t.shape(sketch.ring(0, -26.4, 3.9, 9), "sky", 0.95, 0.2) +
+      t.shape(
+        [
+          [-6.8, -34, 1],
+          [-5.4, -42],
+          [0, -51, 1],
+          [5.4, -42],
+          [6.8, -34, 1],
+          [0, -33.2],
+        ],
+        "coral",
+        1.05,
+        0.5,
+      ) +
+      t.shape(sketch.ring(0, -52.6, 1.7, 6), "yellow", 0.75, 0) +
+      t.number("3", 0, -14, 6.8, 1.1)
+    );
+  },
+  flame: () => {
+    const t = sketch(1907);
+    return (
+      t.shape(
+        [
+          [-4.6, 0, 1],
+          [4.6, 0, 1],
+          [6, 8],
+          [3, 13, 1],
+          [0.4, 23, 1],
+          [-2.6, 13, 1],
+          [-6, 8],
+        ],
+        "orange",
+        0.9,
+        0.4,
+      ) +
+      t.fill(
+        [
+          [-2.4, 0.8, 1],
+          [2.4, 0.8, 1],
+          [2.6, 6],
+          [0.2, 14, 1],
+          [-2.6, 6],
+        ],
+        "yellow",
+        0,
+      )
+    );
+  },
+  /* (0, 0) is the middle of the top of the pad */
+  pad: () => {
+    const t = sketch(1913),
+      deck = [
+        [-34, 0, 1],
+        [0, 0.5],
+        [52, 0, 1],
+        [51.4, 6.4, 1],
+        [0, 7],
+        [-33.4, 6.4, 1],
+      ];
+    return (
+      [-27, 10, 45].map((x) => t.shape(sketch.beam([x, 6], [x, 11.4], 7), "metal", 0.85, 0.3)).join("") +
+      t.shape(deck, "yellow", 1.05, 0.5) +
+      Array.from({ length: 9 }, (_, i) =>
+        t.fill(
+          [
+            [-26 + i * 9, 0.4, 1],
+            [-22 + i * 9, 0.4, 1],
+            [-25 + i * 9, 6.6, 1],
+            [-29 + i * 9, 6.6, 1],
+          ],
+          "pen",
+          0,
+        ),
+      ).join("") +
+      t.line(deck, 1.05, "pen", true)
+    );
+  },
+  /* the tower next to the rocket. (0, 0) is the middle of its foot. */
+  tower: () => {
+    const t = sketch(1931),
+      rungs = [-12, -24, -36, -48];
+    return (
+      t.lines(
+        [0, ...rungs.slice(0, 3)].flatMap((y) => [
+          [
+            [-6, y],
+            [6, y - 12],
+          ],
+          [
+            [6, y],
+            [-6, y - 12],
+          ],
+        ]),
+        0.7,
+        "ground",
+      ) +
+      t.rod(
+        [
+          [-6, 0],
+          [-6, -50],
+        ],
+        "red",
+        3,
+      ) +
+      t.rod(
+        [
+          [6, 0],
+          [6, -50],
+        ],
+        "red",
+        3,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-9, -54],
+            [9, -54],
+            [9, -49],
+            [-9, -49],
+          ],
+          1.2,
+        ),
+        "white",
+        0.95,
+        0.3,
+      ) +
+      t.rod(
+        [
+          [0, -54],
+          [0, -64],
+        ],
+        "metal",
+        2,
+      ) +
+      t.shape(sketch.ring(0, -65.4, 2.1, 7), "yellow", 0.8, 0)
+    );
+  },
+  /* the arm that holds the rocket and swings up at launch. (0, 0) is its hinge. */
+  arm: () => {
+    const t = sketch(1933);
+    return (
+      t.shape(sketch.beam([1, 0], [-11.6, 0], 3.6), "metal", 0.9, 0.3) +
+      t.shape(sketch.ring(0, 0, 2.3, 7), "white", 0.8, 0)
+    );
+  },
+  /* the control building. Its dish, the part "dish", follows the rocket. (0, 0) is the middle of its foot. */
+  control: () => {
+    const t = sketch(1949);
+    return (
+      t.shape(
+        sketch.corners(
+          [
+            [-17, 1],
+            [-17, -15],
+            [17, -15],
+            [17, 1],
+          ],
+          1.6,
+        ),
+        "lilac",
+        1,
+        0.5,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-19, -15],
+            [19, -15],
+            [19, -19],
+            [-19, -19],
+          ],
+          1.2,
+        ),
+        "purple",
+        0.95,
+        0.3,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-13, -11.4],
+            [3, -11.4],
+            [3, -5],
+            [-13, -5],
+          ],
+          1,
+        ),
+        "glass",
+        0.8,
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [-5, -11.4],
+            [-5, -5],
+          ],
+        ],
+        0.7,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [7, 1],
+            [7, -10],
+            [13, -10],
+            [13, 1],
+          ],
+          0.8,
+        ),
+        "wood",
+        0.8,
+        0.2,
+      ) +
+      t.rod(
+        [
+          [-6, -19],
+          [-6, -25],
+        ],
+        "metal",
+        2.2,
+      ) +
+      `<g transform="translate(-6 -26)">${scenePart(
+        "dish",
+        t.lines(
+          [
+            [
+              [0, 0],
+              [8.6, 0],
+            ],
+          ],
+          0.9,
+          "ground",
+        ) +
+          t.shape(
+            [
+              [6, -7.6, 1],
+              [1.4, -5],
+              [-0.6, 0],
+              [1.4, 5],
+              [6, 7.6, 1],
+              [4.4, 0],
+            ],
+            "white",
+            0.95,
+            0.3,
+          ) +
+          t.dot(9, 0, 1.3, "ground"),
+      )}</g>`
+    );
+  },
+  smoke: () => {
+    const t = sketch(1951);
+    return (
+      t.puff(-17, -2, 4.6) +
+      t.puff(-27, -4.4, 3.4) +
+      t.puff(16, -2, 4.2) +
+      t.puff(25, -5, 3) +
+      t.puff(-8, 0, 3.4) +
+      t.puff(8, 0.4, 3.4)
+    );
+  },
+};
+/* where things go: 0 m is the top of the launch pad, and every meter is the same number of pixels */
+function rocketStage(W, H, F, m) {
+  const guess = m.kind === "height" && GAME.pick != null ? parseFloat(m.choices[GAME.pick].t.replace("−", "-")) : 0,
+    top = 104,
+    bot = H - 44,
+    top0 = Math.max(F.apex, guess || 0) * 1.03,
+    step = [5, 10, 20, 25, 50, 100, 200].find((s) => top0 / s <= 5) || 200,
+    max = top0;
+  return { guess, bot, step, max, rx: W * 0.47, sx: W * 0.83, Y: (y) => bot - (y / max) * (bot - top) };
+}
+function rocketScene(W, H, F, m) {
+  const { guess, bot, step, max, rx, Y } = rocketStage(W, H, F, m),
+    t = sketch(1973),
+    A = rocketSceneArt,
+    floor = bot + 11;
+  let scale = "";
+  for (let y = 0; y <= max + 1e-9; y += step)
+    scale +=
+      (y ? sceneLine(`M46 ${Y(y).toFixed(1)}H${W - 10}`, "grid-line") : "") +
+      sceneText(40, Y(y) + 4, `${y} m`, "muted", "end");
+  return (
+    props.sun(t, W - 26, 76, 8) +
+    props.cloud(t, W * 0.27, 78, 1) +
+    props.cloud(t, W * 0.68, 142, 1.2) +
+    props.cloud(t, W * 0.3, 176, 0.85) +
+    props.tree(t, W * 0.69, floor + 1, 30) +
+    props.bush(t, W * 0.77, floor + 1, 0.8) +
+    props.tree(t, W * 0.94, floor + 1, 36) +
+    scale +
+    props.band(W, floor, H + 2, "turf") +
+    t.line(
+      [
+        [-6, floor],
+        [W * 0.35, floor + 0.4],
+        [W * 0.7, floor - 0.4],
+        [W + 6, floor],
+      ],
+      1.25,
+    ) +
+    [0.06, 0.29, 0.63, 0.8, 0.95].map((f, i) => props.tuft(t, W * f, floor + 14 + ((i * 11) % 15))).join("") +
+    sceneAt(Math.max(66, W * 0.2), floor + 3, A.control()) +
+    scenePart("dots") +
+    sceneAt(rx, bot, A.pad()) +
+    sceneAt(rx + 30, bot, A.tower()) +
+    scenePart("arm", A.arm()) +
+    (guess
+      ? scenePart(
+          "guess",
+          sceneLine(`M46 ${Y(guess).toFixed(1)}H${W - 10}`, "accent", 1.5, "6 5") +
+            sceneText(
+              50,
+              Y(guess) > bot - 34 ? Math.min(Y(guess) - 6, bot - 27) : Y(guess) + 14,
+              `guess ${fmtNum(guess)} m`,
+              "accent",
+            ),
+          true,
+        )
+      : "") +
+    scenePart(
+      "peak",
+      sceneLine(`M46 ${Y(F.apex).toFixed(1)}H${W - 10}`, "good", 1.6) +
+        sceneText(50, Y(F.apex) - 6, `peak ${fmtNum(F.apex)} m`, "good"),
+      true,
+    ) +
+    scenePart("fire", scenePart("flame", A.flame()), true) +
+    scenePart("rocket", A.rocket()) +
+    scenePart("smoke", A.smoke(), true) +
+    scenePart("words")
+  );
+}
 function rocketAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  const guess = m.kind === "height" && GAME.pick != null ? parseFloat(m.choices[GAME.pick].t.replace("−", "-")) : 0;
-  const top = 50,
-    bot = H - 26;
-  let maxY = Math.max(F.apex, guess || 0) * 1.12;
-  const steps = [5, 10, 20, 25, 50, 100, 200];
-  let st = steps.find((s) => maxY / s <= 6) || 200;
-  maxY = Math.ceil(maxY / st) * st;
-  const Y = (y) => bot - (y / maxY) * (bot - top);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  for (let y = 0; y <= maxY + 1e-9; y += st) {
-    ctx.strokeStyle = col("--grid-line");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(44, Y(y));
-    ctx.lineTo(W - 10, Y(y));
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(`${y} m`, 40, Y(y));
-  }
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(44, bot);
-  ctx.lineTo(W - 10, bot);
-  ctx.stroke();
-  const rx = W * 0.42,
-    sx = W * 0.78;
-  if (guess && GAME.state !== "pick") {
-    ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(44, Y(guess));
-    ctx.lineTo(W - 10, Y(guess));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText(`guess ${fmtNum(guess)} m`, 50, Y(guess) + 11);
-  }
-  if (t >= F.tApex && GAME.state !== "pick") {
-    ctx.strokeStyle = col("--good");
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(44, Y(F.apex));
-    ctx.lineTo(W - 10, Y(F.apex));
-    ctx.stroke();
-    ctx.fillStyle = col("--good");
-    ctx.textAlign = "left";
-    ctx.fillText(`peak ${fmtNum(F.apex)} m`, 50, Y(F.apex) - 9);
-  }
-  ctx.fillStyle = col("--muted");
-  for (let s = 0; s <= t + 1e-9; s += 0.5) {
-    const p = F.at(s);
-    ctx.beginPath();
-    ctx.arc(sx + (s > F.tApex ? 10 : 0), Y(p.y), 3, 0, 7);
-    ctx.fill();
-  }
-  ctx.textAlign = "right";
-  ctx.fillText("dots: every 0.5 s", W - 12, top - 30);
-  const p = F.at(t),
-    ry = Y(p.y);
-  if (p.burn && GAME.state === "flying") {
-    ctx.fillStyle = col("--petal-6");
-    ctx.beginPath();
-    ctx.moveTo(rx - 5, ry + 4);
-    ctx.lineTo(rx, ry + 20 + Math.random() * 6);
-    ctx.lineTo(rx + 5, ry + 4);
-    ctx.fill();
-  }
-  ctx.fillStyle = col("--card");
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.rect(rx - 6, ry - 24, 12, 26);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--petal-1");
-  ctx.beginPath();
-  ctx.moveTo(rx - 6, ry - 24);
-  ctx.quadraticCurveTo(rx, ry - 40, rx + 6, ry - 24);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--accent");
-  ctx.beginPath();
-  ctx.moveTo(rx - 6, ry - 6);
-  ctx.lineTo(rx - 12, ry + 3);
-  ctx.lineTo(rx - 6, ry + 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(rx + 6, ry - 6);
-  ctx.lineTo(rx + 12, ry + 3);
-  ctx.lineTo(rx + 6, ry + 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`t = ${t.toFixed(1)} s`, 12, top - 36);
-  ctx.fillText(`y = ${p.y.toFixed(0)} m   v = ${(Math.abs(p.v) < 0.05 ? 0 : p.v).toFixed(0)} m/s`, 12, top - 20);
-  if (m.kind === "time" && GAME.pick != null && GAME.state !== "pick") {
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "right";
-    ctx.fillText(`your guess: ${m.choices[GAME.pick].t}`, W - 12, top - 14);
-  }
+  const S = openScene((W, H) => rocketScene(W, H, F, m));
+  if (!S) return;
+  const { W, H } = S,
+    { guess, bot, rx, sx, Y } = rocketStage(W, H, F, m),
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    p = F.at(t),
+    y = Y(p.y),
+    k = t / F.tEnd;
+  S.move("rocket", rx, y);
+  /* one quick kick is over in a blink, so its flame stays a moment longer */
+  const quick = m.sim.tb === 0,
+    lit = quick ? 0.05 : m.sim.tb / F.tEnd;
+  S.show("fire", !pre && !ended && k < lit);
+  S.move("fire", rx, y);
+  S.move("flame", 0, 0, 0, 1, (quick ? 1.15 - k * 12 : 1) + 0.16 * Math.sin(k * 260));
+  S.move("arm", rx + 24, bot - 40, pre ? 0 : Math.min(1, k / 0.04) * 78);
+  /* smoke at the pad when it leaves and when it comes back down */
+  const go = k / 0.16;
+  S.show("smoke", !pre && (go < 1 || ended));
+  S.move("smoke", rx, bot + 3, 0, ended ? 1.15 : 0.7 + 0.9 * go);
+  S.fade("smoke", ended ? 1 : Math.min(1, 2.6 - 2.6 * go));
+  const cx = Math.max(66, W * 0.2) - 6,
+    cy = bot + 11 + 3 - 26;
+  S.move("dish", 0, 0, (Math.atan2(y - 26 - cy, rx - cx) * 180) / Math.PI);
+  if (guess) S.show("guess", !pre);
+  S.show("peak", !pre && t >= F.tApex);
+  let dots = "";
+  if (!pre)
+    for (let s = 0; s <= t + 1e-9; s += 0.5)
+      dots += `<circle cx="${(sx + (s > F.tApex ? 10 : 0)).toFixed(1)}" cy="${Y(F.at(s).y).toFixed(1)}" r="3" fill="var(--muted)" stroke="var(--card)" stroke-width="1"/>`;
+  S.fill("dots", dots);
+  S.fill(
+    "words",
+    sceneText(12, 18, `t = ${t.toFixed(1)} s`) +
+      sceneText(
+        12,
+        33,
+        `y = ${p.y.toFixed(0)} m\u00a0\u00a0 v = ${(Math.abs(p.v) < 0.05 ? 0 : p.v).toFixed(0).replace(/^-0$/, "0").replace("-", "−")} m/s`,
+      ) +
+      sceneText(W - 12, 18, "dots: every 0.5 s", "muted", "end") +
+      (m.kind === "time" && GAME.pick != null && !pre
+        ? sceneText(12, 48, `your guess: ${m.choices[GAME.pick].t}`, "accent")
+        : ""),
+  );
 }
 TOYS.rocket.game = {
   title: "Predict, then launch",
@@ -510,6 +850,7 @@ TOYS.rocket.game = {
     F.tEnd = F.tLand;
     return F;
   },
+  svg: true,
   draw: rocketAnimation,
   outcome: (F, m) =>
     m.kind === "height" ? `It peaked at ${fmtNum(F.apex)} m.` : `It landed after ${fmtNum(F.tLand)} s.`,

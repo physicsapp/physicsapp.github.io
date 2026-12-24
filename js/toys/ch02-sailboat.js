@@ -3,6 +3,7 @@
    TOYS.sail: its name, the names of its parts, and its messages
    sailToy: the toy itself, drawn part by part as plants bloom
    sailQuestions: the minigame's questions and answers
+   sailSceneArt, sailScene: its pictures
    sailAnimation: the minigame's animation
    TOYS.sail.game: the minigame's title and button words */
 "use strict";
@@ -530,193 +531,601 @@ function sailPhysics(m, c) {
   };
   return { at, tEnd: 1, R, miss, hit: miss <= R };
 }
-function sailAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  /* fit the map: every possible stopping point, the harbor and the island, with room around them */
+/* ---------- the minigame's pictures ----------
+   The trip on a sea map, seen from above, with the things on land drawn standing up, like on an old map. */
+const sailSceneArt = {
+  /* (0, 0) is the middle of the boat, and its bow points right */
+  boat: () => {
+    const t = sketch(1801);
+    return (
+      t.shape(
+        [
+          [19, 0, 1],
+          [12, -5.4],
+          [1, -8],
+          [-13, -6.4, 1],
+          [-15, 0],
+          [-13, 6.4, 1],
+          [1, 8],
+          [12, 5.4],
+        ],
+        "coral",
+        1.1,
+        0.5,
+      ) +
+      t.shape(
+        [
+          [12, 0, 1],
+          [6, -3.8],
+          [-2, -4.8],
+          [-10.4, -3.8, 1],
+          [-10.4, 3.8, 1],
+          [-2, 4.8],
+          [6, 3.8],
+        ],
+        "wood",
+        0.75,
+        0.2,
+      ) +
+      t.shape(
+        [
+          [17, -0.4, 1],
+          [12.6, 6.6],
+          [5.4, 9.6, 1],
+          [8.6, 3.6],
+        ],
+        "yellow",
+        0.85,
+        0.3,
+      ) +
+      t.shape(
+        [
+          [5, 0, 1],
+          [1.4, 8.4],
+          [-6, 14],
+          [-14.6, 15.4, 1],
+          [-8, 8],
+          [-1.4, 2.4],
+        ],
+        "white",
+        1,
+        0.4,
+      ) +
+      t.line(
+        [
+          [-0.4, 6.6],
+          [-4.4, 7],
+          [-9.6, 11.4],
+        ],
+        0.6,
+      ) +
+      t.dot(5, 0, 1.7)
+    );
+  },
+  /* sand as wide as the part of the map that counts as the island. The palm is a drawing of its own, so the boat can stop behind it. */
+  sand: (r) => {
+    const t = sketch(1811);
+    return (
+      t.line(sketch.ring(0, 0, r + 4.6, 11), 0.9, "page", true) +
+      t.shape(sketch.ring(0, 0, r, 11), "yellow", 1.05, 0.3) +
+      t.fill(sketch.ring(0, -r * 0.08, r * 0.6, 9), "leaf", 0) +
+      t.line(sketch.ring(0, -r * 0.08, r * 0.6, 9), 0.6, "pen", true)
+    );
+  },
+  palm: () => {
+    const t = sketch(1823),
+      frond = (side, turn) => {
+        const p = sketch
+          .place(
+            [
+              [0, 0, 1],
+              [4.6, -3.6],
+              [10.4, -2.6],
+              [14, 2.6, 1],
+              [9.4, 1],
+              [4.6, 1.2],
+            ],
+            0,
+            0,
+            turn,
+          )
+          .map(([x, y, k]) => [2 + side * x, y - 19, k]);
+        return t.shape(p, "leaf", 0.85, 0.2);
+      };
+    return (
+      t.shape(
+        [
+          [-1.8, 0, 1],
+          [-1, -9],
+          [0.6, -19, 1],
+          [3.2, -19, 1],
+          [2, -9],
+          [1.8, 0, 1],
+        ],
+        "clay",
+        0.85,
+        0.2,
+      ) +
+      frond(1, 34) +
+      frond(-1, 34) +
+      frond(1, -2) +
+      frond(-1, -2) +
+      frond(1, -46) +
+      t.shape(sketch.ring(0.6, -17, 1.7, 6), "wood", 0.7, 0) +
+      t.shape(sketch.ring(3.6, -16.6, 1.7, 6), "wood", 0.7, 0)
+    );
+  },
+  /* a bit of land with a lighthouse. (0, 0) is the middle of the land. */
+  harbor: () => {
+    const t = sketch(1831);
+    return (
+      t.shape(
+        [
+          [-18, 3],
+          [-15, -5],
+          [-6, -8],
+          [5, -8],
+          [15, -4.6],
+          [18, 3],
+          [10, 8.6],
+          [-3, 9.6],
+          [-13, 8],
+        ],
+        "leaf",
+        1.05,
+        0.4,
+      ) +
+      t.shape(
+        [
+          [-5.4, 1, 1],
+          [-3.6, -24, 1],
+          [3.6, -24, 1],
+          [5.4, 1, 1],
+          [0, 2],
+        ],
+        "white",
+        1,
+        0.4,
+      ) +
+      t.fill(
+        [
+          [-4.4, -15.4, 1],
+          [4.4, -15.4, 1],
+          [4.9, -8, 1],
+          [-4.9, -8, 1],
+        ],
+        "red",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [-4.4, -15.4],
+            [4.4, -15.4],
+          ],
+          [
+            [-4.9, -8],
+            [4.9, -8],
+          ],
+        ],
+        0.7,
+      ) +
+      t.shape(
+        [
+          [-2.8, -30, 1],
+          [2.8, -30, 1],
+          [2.8, -24, 1],
+          [-2.8, -24, 1],
+        ],
+        "yellow",
+        0.85,
+        0,
+      ) +
+      t.shape(
+        [
+          [-4.6, -29.6, 1],
+          [0, -35, 1],
+          [4.6, -29.6, 1],
+        ],
+        "red",
+        0.9,
+        0,
+      ) +
+      t.line(
+        [
+          [-5, -24],
+          [5, -24],
+        ],
+        1.3,
+      ) +
+      props.tuft(t, 10, 4)
+    );
+  },
+  buoy: () => {
+    const t = sketch(1847);
+    return (
+      t.line(sketch.ring(0, 2, 8.6, 9, 3.6), 0.8, "page", true) +
+      t.shape(
+        [
+          [-5, 2, 1],
+          [-2.4, -9, 1],
+          [2.4, -9, 1],
+          [5, 2, 1],
+          [0, 3.6],
+        ],
+        "red",
+        0.95,
+        0.3,
+      ) +
+      t.fill(
+        [
+          [-3.8, -3.4, 1],
+          [3.8, -3.4, 1],
+          [4.4, -0.4, 1],
+          [-4.4, -0.4, 1],
+        ],
+        "page",
+        0,
+      ) +
+      t.shape(sketch.ring(0, -11, 2.3, 7), "yellow", 0.8, 0)
+    );
+  },
+  whale: () => {
+    const t = sketch(1861);
+    return (
+      t.lines(
+        [
+          [
+            [-9, -9],
+            [-9.4, -14],
+            [-13, -16],
+          ],
+          [
+            [-9, -9],
+            [-8, -14.6],
+            [-4.4, -16.4],
+          ],
+        ],
+        0.95,
+        "page",
+      ) +
+      t.shape(
+        [
+          [-20, 3, 1],
+          [-19, -4],
+          [-12, -8.4],
+          [-3, -7],
+          [6, -1.6],
+          [12, -1.4],
+          [15, -6, 1],
+          [11.6, -12, 1],
+          [16.4, -10.6],
+          [18.4, -12.4],
+          [23.4, -12.6, 1],
+          [19, -5],
+          [16, 3, 1],
+        ],
+        "lavender",
+        1,
+        0.4,
+      ) +
+      t.dot(-14, -1.8, 0.95) +
+      t.lines(
+        [
+          [
+            [-19, 0.4],
+            [-15.6, 1.6],
+            [-12.6, 0.8],
+          ],
+        ],
+        0.65,
+      ) +
+      t.lines(
+        [
+          [
+            [-25, 4],
+            [-20, 2.6],
+            [-14, 4],
+            [-7, 2.8],
+            [0, 4.2],
+            [7, 2.8],
+            [14, 4],
+            [21, 2.8],
+          ],
+        ],
+        1.1,
+        "page",
+      )
+    );
+  },
+  compass: () => {
+    const t = sketch(1867);
+    return (
+      t.shape(sketch.ring(0, 0, 13, 12), "white", 1, 0.3) +
+      t.shape(
+        [
+          [0, -10, 1],
+          [3, 0, 1],
+          [-3, 0, 1],
+        ],
+        "coral",
+        0.75,
+        0,
+      ) +
+      t.shape(
+        [
+          [0, 10, 1],
+          [3, 0, 1],
+          [-3, 0, 1],
+        ],
+        "page",
+        0.75,
+        0,
+      ) +
+      sceneText(0, -17, "N", "art-pen", "middle", 0, "art-blue")
+    );
+  },
+};
+const SAIL_SEA = 60; /* where the map starts, below the words */
+/* where the names of the island and the harbor are, so the letters D and W can stay off them */
+let sailNames = [];
+/* where things go. The scale is the same both ways, and the sea fills the whole width. */
+function sailStage(W, H, m, F) {
   const span = Math.max(m.box[1] - m.box[0], m.box[3] - m.box[2]),
-    padK = span * 0.12 + F.R;
-  const x0 = m.box[0] - padK,
-    x1 = m.box[1] + padK,
-    y0 = m.box[2] - padK,
-    y1 = m.box[3] + padK;
-  const top = 62,
-    bot = H - 12,
-    lft = 10,
-    rgt = W - 10,
-    s = Math.min((rgt - lft) / (x1 - x0), (bot - top) / (y1 - y0));
-  const ox = lft + (rgt - lft - s * (x1 - x0)) / 2,
-    oy = top + (bot - top - s * (y1 - y0)) / 2;
-  const X = (x) => ox + (x - x0) * s,
-    Y = (y) => oy + (y1 - y) * s;
-  ctx.fillStyle = col("--petal-5");
-  ctx.globalAlpha = 0.12;
-  ctx.fillRect(X(x0), Y(y1), s * (x1 - x0), s * (y1 - y0));
-  ctx.globalAlpha = 1;
-  const st = [1, 2, 5, 10].find((v) => (x1 - x0) / v <= 8 && (y1 - y0) / v <= 8) || 10;
-  ctx.strokeStyle = col("--grid-line");
-  ctx.lineWidth = 1;
-  for (let g = Math.ceil(x0 / st) * st; g <= x1; g += st) {
-    ctx.beginPath();
-    ctx.moveTo(X(g), Y(y0));
-    ctx.lineTo(X(g), Y(y1));
-    ctx.stroke();
-  }
-  for (let g = Math.ceil(y0 / st) * st; g <= y1; g += st) {
-    ctx.beginPath();
-    ctx.moveTo(X(x0), Y(g));
-    ctx.lineTo(X(x1), Y(g));
-    ctx.stroke();
-  }
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  /* scale bar and north arrow */
-  const sbx = X(x0) + 8,
-    sby = Y(y0) - 10;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(sbx, sby);
-  ctx.lineTo(sbx + st * s, sby);
-  ctx.stroke();
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`${st} km`, sbx + st * s + 6, sby);
-  const nx = X(x1) - 14,
-    ny = Y(y1) + 14;
-  ctx.textAlign = "center";
-  ctx.fillText("N", nx, ny);
-  arrowTo(ctx, nx, ny + 30, nx, ny + 9, col("--ink"), 1.5);
-  const arrow = (ax, ay, bx, by, c, w, dash) => {
-    if (dash) ctx.setLineDash([5, 4]);
-    arrowTo(ctx, X(ax), Y(ay), X(bx), Y(by), c, w);
-    ctx.setLineDash([]);
-  };
-  /* island and harbor */
-  const ix = X(m.isle[0]),
-    iy = Y(m.isle[1]),
-    ir = Math.max(7, F.R * s);
-  ctx.fillStyle = col("--petal-2");
-  ctx.globalAlpha = 0.6;
-  ctx.beginPath();
-  ctx.arc(ix, iy, ir, 0, 7);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = col("--petal-2");
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = col("--leaf");
-  ctx.beginPath();
-  ctx.arc(ix, iy - 2, Math.max(3, ir * 0.35), 0, 7);
-  ctx.fill();
-  ctx.fillStyle = col("--muted");
-  ctx.fillRect(X(0) - 6, Y(0) - 4, 12, 8);
-  const flying = GAME.state === "flying",
-    ended = t >= F.tEnd - 1e-9 && GAME.state !== "pick",
-    c = GAME.pick == null ? null : m.choices[GAME.pick];
-  if (m.kind === 1) {
-    /* little arrows show which way the wind pushes */
-    const wl = Math.hypot(...m.wind),
-      ux = m.wind[0] / wl,
-      uy = m.wind[1] / wl;
-    const bx = W - 24,
-      by = 30;
-    ctx.beginPath();
-    ctx.arc(bx, by, 15, 0, 7);
-    ctx.strokeStyle = col("--rule");
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    arrowTo(ctx, bx - ux * 12, by + uy * 12, bx + ux * 12, by - uy * 12, col("--muted"), 1.8);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText("wind", bx - 20, by);
-  }
-  if (m.kind === 2 && !ended) {
-    const hn = Math.hypot(...m.heading),
-      L = Math.hypot(...m.isle) * 0.45;
-    arrow(0, 0, (m.heading[0] / hn) * L, (m.heading[1] / hn) * L, col("--muted"), 1.5, true);
-  }
-  const p = F.at(t);
-  if (GAME.state !== "pick") {
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(X(0), Y(0));
-    ctx.lineTo(X(p.x), Y(p.y));
-    ctx.stroke();
-  }
-  if (ended && m.kind === 1 && c) {
-    arrow(0, 0, c.aim[0], c.aim[1], col("--accent"), 1.6, true);
-    arrow(c.aim[0], c.aim[1], c.end[0], c.end[1], col("--muted"), 1.6);
-    ctx.font = "italic 12px serif";
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("D", X(c.aim[0] / 2) - 10, Y(c.aim[1] / 2) - 8);
-    ctx.fillStyle = col("--muted");
-    ctx.fillText("W", X((c.aim[0] + c.end[0]) / 2) + 10, Y((c.aim[1] + c.end[1]) / 2) - 8);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  }
-  /* place names go on after the path, so the path never covers them */
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "center";
-  clearLabel(ctx, col, "island", ix, iy + ir + 10);
-  clearLabel(ctx, col, "harbor", X(0), Y(0) + 16);
-  /* the boat, bow along its heading */
-  ctx.save();
-  ctx.translate(X(p.x), Y(p.y));
-  ctx.rotate(-p.h);
-  ctx.fillStyle = col("--petal-1");
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(11, 0);
-  ctx.lineTo(-8, -5);
-  ctx.lineTo(-8, 5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--card");
-  ctx.beginPath();
-  ctx.moveTo(2, 0);
-  ctx.lineTo(-7, -9);
-  ctx.lineTo(-7, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  if (ended) {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(F.hit ? "--good" : "--bad");
-    ctx.fillText(F.hit ? "Land ho, right on the island" : `Missed by ${fmtNum(F.miss)} km`, 12, 48);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  }
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`x = ${fmtNum(p.x)} km   y = ${fmtNum(p.y)} km`, 12, 16);
-  if (c && GAME.state !== "pick") {
-    ctx.fillStyle = col("--accent");
-    ctx.fillText(`sent: ${c.plain || c.t}`, 12, 32);
-  }
+    pad = span * 0.12 + F.R,
+    [lft, rgt, top, bot] = [16, W - 16, SAIL_SEA + 16, H - 18],
+    s = Math.min((rgt - lft) / (m.box[1] - m.box[0] + 2 * pad), (bot - top) / (m.box[3] - m.box[2] + 2 * pad)),
+    mx = (m.box[0] + m.box[1]) / 2,
+    my = (m.box[2] + m.box[3]) / 2,
+    X = (x) => W / 2 + (x - mx) * s,
+    Y = (y) => (top + bot) / 2 - (y - my) * s,
+    r = Math.max(7, F.R * s);
+  return { s, X, Y, r };
 }
-function arrowTo(ctx, ax, ay, bx, by, c, w) {
-  const a = Math.atan2(by - ay, bx - ax),
-    hl = 7;
-  ctx.strokeStyle = c;
-  ctx.fillStyle = c;
-  ctx.lineWidth = w;
-  ctx.beginPath();
-  ctx.moveTo(ax, ay);
-  ctx.lineTo(bx - Math.cos(a) * hl * 0.6, by - Math.sin(a) * hl * 0.6);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.moveTo(bx, by);
-  ctx.lineTo(bx - hl * Math.cos(a - 0.4), by - hl * Math.sin(a - 0.4));
-  ctx.lineTo(bx - hl * Math.cos(a + 0.4), by - hl * Math.sin(a + 0.4));
-  ctx.closePath();
-  ctx.fill();
+function sailScene(W, H, m, F) {
+  const { s, X, Y, r } = sailStage(W, H, m, F),
+    t = sketch(1871),
+    A = sailSceneArt,
+    [ix, iy] = [X(m.isle[0]), Y(m.isle[1])],
+    [hx, hy] = [X(0), Y(0)],
+    palm = Math.min(1.25, Math.max(0.85, r / 13)),
+    step = [1, 2, 5, 10].find((v) => W / (v * s) <= 9) || 10;
+  /* places to keep clear: every way the boat could go, the harbor and the island */
+  const busy = [
+    [hx, hy],
+    [ix, iy],
+    [ix, iy - 16],
+    [ix, iy + r + 12],
+  ];
+  m.choices.forEach((c) =>
+    [c.end, m.kind === 1 ? c.aim : c.end].forEach((e) => {
+      for (let f = 0.1; f <= 1.001; f += 0.1) busy.push([X(e[0] * f), Y(e[1] * f)]);
+    }),
+  );
+  const gap = (x, y, list) => Math.sqrt(list.reduce((a, b) => Math.min(a, (b[0] - x) ** 2 + (b[1] - y) ** 2), 1e9)),
+    /* the emptiest of these places, which is then busy too. How empty each one is gets kept in its third number, so it's only
+       checked against what's new. */
+    take = (list) => {
+      list.forEach((p) => {
+        p[2] = Math.min(p[2] == null ? 1e9 : p[2], gap(p[0], p[1], busy.slice(p[3] || 0)));
+        p[3] = busy.length;
+      });
+      const [x, y, free] = list.reduce((a, b) => (b[2] > a[2] + 0.01 ? b : a));
+      busy.push([x, y], [x - 14, y], [x + 14, y]);
+      return { x, y, free };
+    };
+  /* the harbor's land goes on the side of the dock that no trip crosses */
+  let land = null;
+  if (m.kind !== 2) {
+    const away = Array.from({ length: 24 }, (_, i) => (i * Math.PI) / 12)
+      .map((a) => [hx + 36 * Math.cos(a), hy + 29 * Math.sin(a)])
+      .filter(([x, y]) => x > 26 && x < W - 26 && y > SAIL_SEA + 42 && y < H - 30);
+    land = take(away.length ? away : [[hx, Math.min(H - 30, hy + 26)]]);
+    busy.push([land.x, land.y + 20], [land.x, land.y - 20]);
+  }
+  /* the island's name goes under it, or somewhere else around it when a trip or an arrow would cross the name */
+  const chosen = GAME.state === "done" ? [m.choices[GAME.pick]] : m.choices,
+    lines = [];
+  chosen.forEach((c) => {
+    for (let f = 0; f <= 1; f += 0.1) {
+      lines.push([X(c.end[0] * f), Y(c.end[1] * f)]);
+      if (m.kind === 1) lines.push([X(c.aim[0] * f), Y(c.aim[1] * f)]);
+    }
+  });
+  if (m.kind === 1)
+    chosen.forEach((c) => {
+      for (let f = 0; f <= 1; f += 0.25)
+        lines.push([X(c.aim[0] + (c.end[0] - c.aim[0]) * f), Y(c.aim[1] + (c.end[1] - c.aim[1]) * f)]);
+    });
+  const clear = ([x, y]) =>
+      Math.min(...[-20, -10, 0, 10, 20].flatMap((d) => lines.map((b) => Math.hypot(b[0] - x - d, b[1] - y + 4)))),
+    under = [ix, iy + r + 14],
+    places = [
+      [ix, iy - 31 * palm],
+      [ix - r - 28, iy + 4],
+      [ix + r + 28, iy + 4],
+    ].filter(([x, y]) => x > 26 && x < W - 26 && y > SAIL_SEA + 14),
+    name =
+      under[1] < H - 5 && (clear(under) > 13 || !places.length)
+        ? under
+        : places.reduce((a, b) => (clear(b) > clear(a) + 3 ? b : a), under[1] < H - 5 ? under : places[0]);
+  busy.push(name);
+  sailNames = [name, land ? [land.x, land.y + 21] : name];
+  const scale = take([
+    [16 + (step * s) / 2, H - 14],
+    [W - 50 - (step * s) / 2, H - 14],
+  ]);
+  const rose = take([
+    [W - 24, SAIL_SEA + 34],
+    [24, SAIL_SEA + 34],
+    [W - 24, H - 24],
+    [24, H - 50],
+  ]);
+  const spots = [];
+  for (let x = 34; x <= W - 34; x += 16) for (let y = SAIL_SEA + 30; y <= H - 26; y += 14) spots.push([x, y]);
+  const whale = take(spots),
+    waves = Array.from({ length: 9 }, () => take(spots)).filter((p) => p.free > 17);
+  let grid = "";
+  for (let g = Math.ceil((0 - hx) / (step * s)); hx + g * step * s <= W; g++)
+    grid += sceneLine(`M${(hx + g * step * s).toFixed(1)} ${SAIL_SEA}V${H}`, "art-page", 1);
+  for (let g = Math.ceil((SAIL_SEA + 4 - hy) / (step * s)); hy + g * step * s <= H; g++)
+    grid += sceneLine(`M0 ${(hy + g * step * s).toFixed(1)}H${W}`, "art-page", 1);
+  const d = land && Math.hypot(hx - land.x, hy - land.y),
+    dock = land && sketch.beam([land.x, land.y], [hx - ((hx - land.x) / d) * 9, hy - ((hy - land.y) / d) * 9], 7),
+    bar = [scale.x - (step * s) / 2, scale.x + (step * s) / 2],
+    wind = m.kind === 1 && Math.hypot(...m.wind) > 0 ? Math.atan2(-m.wind[1], m.wind[0]) : null;
+  return (
+    props.band(W, SAIL_SEA, H + 2, "blue") +
+    `<g opacity=".38">${grid}</g>` +
+    t.line(
+      [
+        [-6, SAIL_SEA],
+        [W * 0.3, SAIL_SEA + 0.5],
+        [W * 0.7, SAIL_SEA - 0.4],
+        [W + 6, SAIL_SEA],
+      ],
+      1.25,
+    ) +
+    /* little waves, or gusts blowing the way the wind pushes */
+    waves
+      .map(({ x, y }) =>
+        wind == null
+          ? t.line(
+              [
+                [x - 9, y],
+                [x - 4.5, y - 2.6],
+                [x, y],
+                [x + 4.5, y - 2.6],
+                [x + 9, y],
+              ],
+              1,
+              "page",
+            )
+          : sceneArrow(
+              x - 11 * Math.cos(wind),
+              y - 11 * Math.sin(wind),
+              x + 11 * Math.cos(wind),
+              y + 11 * Math.sin(wind),
+              "art-page",
+              1.4,
+            ),
+      )
+      .join("") +
+    (whale.free > 38 ? sceneAt(whale.x, whale.y, A.whale(), Math.min(1.1, whale.free / 44)) : "") +
+    sceneAt(rose.x, rose.y, A.compass()) +
+    sceneLine(`M${bar[0].toFixed(1)} ${scale.y - 3}v6m0 -3H${bar[1].toFixed(1)}m0 -3v6`, "art-pen", 1.8) +
+    sceneText(bar[1] + 6, scale.y + 3.8, `${step} km`, "art-pen", "start", 0, "art-blue") +
+    (land
+      ? t.shape(dock, "wood", 0.95, 0.2) +
+        t.lines(
+          [0.62, 0.74, 0.86].map((f) => {
+            const p = (k) => [dock[0][0] + (dock[1][0] - dock[0][0]) * k, dock[0][1] + (dock[1][1] - dock[0][1]) * k],
+              q = (k) => [dock[3][0] + (dock[2][0] - dock[3][0]) * k, dock[3][1] + (dock[2][1] - dock[3][1]) * k];
+            return [p(f), q(f)];
+          }),
+          0.65,
+        ) +
+        sceneAt(land.x, land.y, A.harbor())
+      : sceneAt(hx, hy, A.buoy())) +
+    sceneAt(ix, iy, A.sand(r)) +
+    scenePart("path") +
+    scenePart("ahead") +
+    sceneText(Math.min(Math.max(name[0], 24), W - 24), name[1], "island", "art-pen", "middle", 0, "art-blue") +
+    (land
+      ? sceneText(Math.min(Math.max(land.x, 24), W - 24), land.y + 21, "harbor", "art-pen", "middle", 0, "art-blue")
+      : "") +
+    scenePart("boat", A.boat()) +
+    scenePart("vectors") +
+    scenePart("letters") +
+    sceneAt(ix, iy - 1, A.palm(), palm) +
+    (m.kind === 1
+      ? t.shape(sketch.ring(W - 26, 27, 15, 12), "sky", 1, 0.5) +
+        (wind == null
+          ? ""
+          : sceneArrow(
+              W - 26 - 10 * Math.cos(wind),
+              27 - 10 * Math.sin(wind),
+              W - 26 + 11 * Math.cos(wind),
+              27 + 11 * Math.sin(wind),
+              "art-pen",
+              2,
+            )) +
+        sceneText(W - 46, 20, "wind", "muted", "end")
+      : "") +
+    scenePart("words")
+  );
+}
+function sailAnimation(t, F, m) {
+  const S = openScene((W, H) => sailScene(W, H, m, F));
+  if (!S) return;
+  const { X, Y, r } = sailStage(S.W, S.H, m, F),
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    c = GAME.pick == null ? null : m.choices[GAME.pick],
+    p = F.at(t);
+  /* on a hit, the boat stops at the beach instead of on top of the island */
+  let bx = X(p.x),
+    by = Y(p.y);
+  if (F.hit && !pre) {
+    const full = Math.hypot(X(c.end[0]) - X(0), Y(c.end[1]) - Y(0)),
+      gone = Math.hypot(bx - X(0), by - Y(0)),
+      f = gone ? Math.min(1, (full - r - 13) / gone) : 1;
+    bx = X(0) + (bx - X(0)) * f;
+    by = Y(0) + (by - Y(0)) * f;
+  }
+  S.move("boat", bx, by, (-p.h * 180) / Math.PI);
+  /* the wake */
+  const wake = `M${X(0).toFixed(1)} ${Y(0).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`;
+  S.fill("path", pre ? "" : sceneLine(wake, "art-pen", 4.6) + sceneLine(wake, "art-page", 2.8));
+  if (m.kind === 2) {
+    const hn = Math.hypot(...m.heading),
+      L = Math.hypot(...m.isle) * 0.45,
+      [ex, ey] = [X((m.heading[0] / hn) * L), Y((m.heading[1] / hn) * L)];
+    S.fill("ahead", ended ? "" : sceneArrow(X(0), Y(0), ex, ey, "art-pen", 1.8, "5 4"));
+  }
+  if (m.kind === 1) {
+    const [ax, ay, ex, ey] = c ? [X(c.aim[0]), Y(c.aim[1]), X(c.end[0]), Y(c.end[1])] : [],
+      /* a letter beside an arrow, on the side away from the other two if there's room for it there */
+      taken = sailNames.map(([x, y]) => [x, y, 30]).concat([[bx, by, 9]]),
+      letter = (x0, y0, x1, y1, ox, oy, s) => {
+        const n = Math.hypot(x1 - x0, y1 - y0) || 1,
+          [u, v] = [(y1 - y0) / n, (x0 - x1) / n],
+          side = (ox - x0) * u + (oy - y0) * v > 0 ? -12 : 12,
+          spots = [0.5, 0.35, 0.65].flatMap((f) =>
+            [side, -side].map((d) => [x0 + (x1 - x0) * f + u * d, y0 + (y1 - y0) * f + v * d + 4.5]),
+          ),
+          free = spots.find((p) => taken.every((b) => Math.abs(b[0] - p[0]) > b[2] || Math.abs(b[1] - p[1]) > 15)),
+          [x, y] = free || spots[0];
+        taken.push([x, y, 11]);
+        return sceneText(x, y, s, "art-pen", "middle", 13, "art-blue");
+      };
+    const drawn = ended && c,
+      blown = drawn && Math.hypot(ex - ax, ey - ay) > 1;
+    S.fill(
+      "vectors",
+      (drawn ? sceneArrow(X(0), Y(0), ax, ay, "art-pen", 1.8, "5 4") : "") +
+        (blown ? sceneArrow(ax, ay, ex, ey, "art-red-back", 2.4, "", "art-page") : ""),
+    );
+    S.fill(
+      "letters",
+      (drawn ? letter(X(0), Y(0), ax, ay, ex, ey, "D") : "") + (blown ? letter(ax, ay, ex, ey, X(0), Y(0), "W") : ""),
+    );
+  }
+  S.fill(
+    "words",
+    sceneText(12, 18, `x = ${fmtNum(p.x)} km\u00a0\u00a0 y = ${fmtNum(p.y)} km`) +
+      (c && !pre ? sceneText(12, 33, `sent: ${c.plain || c.t}`, "accent") : "") +
+      (ended
+        ? sceneText(
+            12,
+            50,
+            F.hit ? "Land ho, right on the island" : `Missed by ${fmtNum(F.miss)} km`,
+            F.hit ? "good" : "bad",
+            "start",
+            12,
+          )
+        : ""),
+  );
 }
 TOYS.sail.game = {
   title: "Sail to the island",
@@ -725,6 +1134,7 @@ TOYS.sail.game = {
   make: sailNewMission,
   ms: 3400,
   sim: (m) => sailPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
+  svg: true,
   draw: sailAnimation,
   outcome: (F) =>
     F.hit ? "The boat landed right on the island." : `The boat stopped ${fmtNum(F.miss)} km from the island.`,

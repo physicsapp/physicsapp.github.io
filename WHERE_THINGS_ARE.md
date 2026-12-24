@@ -62,7 +62,7 @@ The "New part" popup is `partPopup` in the same file.
 | Growth stage names (Sprout, Leafy, Budding) | `js/drawings/plants.js` | `stageName` |
 | The small plants, grass, signs and fence in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `signArt`, `fenceArt` |
 | The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape`, `missing`, `rod`, `puff`, `corners`, `number` |
-| The minigame scenes in the pen and color look (Ch 1, 4, 8 and 11 so far): words, moving parts, clouds, trees, signs, the speed trap | `js/drawings/scene.js` | `openScene`, `sceneText`, `props` |
+| The minigame scenes in the pen and color look (Ch 1 to 6, 8 and 11 so far): words, arrows, moving parts, clouds, trees, signs, the speed trap | `js/drawings/scene.js` | `openScene`, `sceneText`, `sceneArrow`, `props` |
 | Graphs inside review questions | `js/drawings/question-graphs.js` | `graphSVG` |
 
 ## Pages

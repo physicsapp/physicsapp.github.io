@@ -3,6 +3,7 @@
    TOYS.elevator: its name, the names of its parts, and its messages
    elevatorToy: the toy itself, drawn part by part as plants bloom
    elevatorQuestions: the minigame's questions and answers
+   elevatorSceneArt, elevatorScene: its pictures
    elevatorAnimation: the minigame's animation
    TOYS.elevator.game: the minigame's title and button words */
 "use strict";
@@ -701,262 +702,589 @@ function elevatorNewMission(k) {
     return m;
   }
 }
-function elevatorAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  const c = GAME.pick == null ? null : m.choices[GAME.pick],
-    pre = GAME.state === "pick",
-    ended = t >= F.tEnd - 1e-9 && !pre;
-  const tt = pre ? 0 : t,
-    p = F.at(tt);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  /* the shaft, on the left */
-  const sx = 14,
-    sw = 86,
-    top = 70,
-    bot = H - 16,
-    ch = 50,
-    cw = 56;
-  const yLo = m.kind < 2 ? 0 : -0.8,
-    yHi = m.kind < 2 ? F.D : Math.max(m.h * 1.18, 1);
-  const Yb = (y) => bot - 6 - ((y - yLo) / (yHi - yLo)) * (bot - top - ch - 14);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(sx, top, sw, bot - top);
-  ctx.fillStyle = col("--muted");
-  ctx.globalAlpha = 0.12;
-  ctx.fillRect(sx, top, sw, bot - top);
-  ctx.globalAlpha = 1;
-  const land = (y, lab) => {
-    const yy = Yb(y);
-    ctx.strokeStyle = col("--muted");
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.moveTo(sx, yy);
-    ctx.lineTo(sx + sw, yy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (lab) {
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "left";
-      ctx.fillText(lab, sx + sw + 4, yy);
-    }
-  };
-  if (m.kind < 2) {
-    land(0, "");
-    land(F.D, "");
-  } else {
-    land(0, "start");
-    const yy = Yb(m.h);
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(sx, yy);
-    ctx.lineTo(sx + sw, yy);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText("sensor", sx + sw + 4, yy - 7);
-    ctx.fillText(`${elevatorN2(m.h)} m`, sx + sw + 4, yy + 7);
-  }
-  /* car, cable and pulley */
-  const cx = sx + sw / 2,
-    cb = Yb(p.pos),
-    ct = cb - ch;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(cx, top + 9, 7, 0, 7);
-  ctx.stroke();
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(cx, top + 16);
-  ctx.lineTo(cx, ct);
-  ctx.stroke();
-  ctx.fillStyle = col("--accent-soft");
-  ctx.fillRect(cx - cw / 2, ct, cw, ch);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(cx - cw / 2, ct, cw, ch);
-  if (p.caught) {
-    ctx.fillStyle = col("--bad");
-    ctx.fillRect(cx - cw / 2 - 5, cb - 8, 4, 8);
-    ctx.fillRect(cx + cw / 2 + 1, cb - 8, 4, 8);
-  }
-  if (m.kind < 2) {
-    /* rider on a scale, with the scale's reading above */
-    ctx.fillStyle = col("--petal-5");
-    ctx.fillRect(cx - 11, cb - 6, 22, 5);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1;
-    ctx.strokeRect(cx - 11, cb - 6, 22, 5);
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(cx, ct + 20, 3.5, 0, 7);
-    ctx.moveTo(cx, ct + 24);
-    ctx.lineTo(cx, ct + 34);
-    ctx.moveTo(cx - 6, ct + 28);
-    ctx.lineTo(cx + 6, ct + 28);
-    ctx.moveTo(cx, ct + 34);
-    ctx.lineTo(cx - 4, cb - 6);
-    ctx.moveTo(cx, ct + 34);
-    ctx.lineTo(cx + 4, cb - 6);
-    ctx.stroke();
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "center";
-    ctx.font = "bold 11px 'IBM Plex Mono', monospace";
-    ctx.fillText(`${oneDecimal(F.N(tt))} N`, cx, ct + 8);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  } else {
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "center";
-    ctx.fillText(`${m.M} kg`, cx, ct + ch / 2);
-  }
-  /* right side: a graph of the scale reading (missions 0 and 1) or the car's free body diagram (mission 2) */
-  const gx = 154,
-    gr = W - 12,
-    gt = 96,
-    gb = H - 40;
-  if (m.kind < 2) {
-    const nMax = Math.max(m.mass * (ELEVATOR_G + m.a), ...m.choices.map((q) => q.N)) * 1.12;
-    const GX = (u) => gx + (u / F.tEnd) * (gr - gx),
-      GY = (n) => gb - (n / nMax) * (gb - gt);
-    const [b0, b1] = F.band[m.cs.ph];
-    ctx.fillStyle = col("--accent");
-    ctx.globalAlpha = 0.13;
-    ctx.fillRect(GX(b0), gt, GX(b1) - GX(b0), gb - gt);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText(m.cs.short, (GX(b0) + GX(b1)) / 2, gt - 8);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(gx, gt - 2);
-    ctx.lineTo(gx, gb);
-    ctx.lineTo(gr, gb);
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText("0", gx - 4, gb);
-    ctx.strokeStyle = col("--grid-line");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(gx, GY(m.mg));
-    ctx.lineTo(gr, GY(m.mg));
-    ctx.stroke();
-    ctx.fillText(`mg ${m.mg}`, gx - 4, GY(m.mg));
-    ctx.textAlign = "left";
-    ctx.fillText("scale (N)", gx - 36, gt - 24);
-    ctx.textAlign = "center";
-    for (let s = 0; s <= 6; s += 2) ctx.fillText(`${s} s`, GX(s), gb + 12);
-    if (c) {
-      ctx.strokeStyle = col("--accent");
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      ctx.moveTo(GX(b0), GY(c.N));
-      ctx.lineTo(GX(b1), GY(c.N));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const ly = GY(c.N),
-        lx = Math.abs(ly - GY(m.mg)) < 14 ? (b0 < 1 ? GX(b1) + 4 : GX(b0) - 4) : (GX(b0) + GX(b1)) / 2;
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = Math.abs(ly - GY(m.mg)) < 14 ? (b0 < 1 ? "left" : "right") : "center";
-      ctx.fillText("you", lx, ly - 9);
-    }
-    if (!pre) {
-      ctx.strokeStyle = col("--ink");
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      for (let u = 0; u <= tt + 1e-9; u += 0.02) {
-        const x = GX(Math.min(u, tt)),
-          y = GY(F.N(Math.min(u, tt)));
-        if (u === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  } else {
-    const Tsel = c ? c.T : null,
-      wgt = m.M * ELEVATOR_G,
-      big = Math.max(wgt, ...m.choices.map((q) => q.T)),
-      L = (v) => 12 + (v / big) * ((gb - gt) / 2 - 18);
-    const bx = (gx + gr) / 2,
-      by = (gt + gb) / 2 + 4;
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText("forces on the car", bx, gt - 24);
-    ctx.fillStyle = col("--accent-soft");
-    ctx.fillRect(bx - 18, by - 14, 36, 28);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(bx - 18, by - 14, 36, 28);
-    const arrow = (y0, dy, color, lab) => {
-      ctx.strokeStyle = col(color);
-      ctx.fillStyle = col(color);
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(bx, y0);
-      ctx.lineTo(bx, y0 + dy);
-      ctx.stroke();
-      const s = Math.sign(dy);
-      ctx.beginPath();
-      ctx.moveTo(bx, y0 + dy + s * 2);
-      ctx.lineTo(bx - 5, y0 + dy - s * 7);
-      ctx.lineTo(bx + 5, y0 + dy - s * 7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.textAlign = "left";
-      ctx.fillText(lab, bx + 9, y0 + dy - s * 4);
-    };
-    arrow(by + 14, L(wgt), "--ink", `Mg ${oneDecimal(wgt)} N`);
-    if (Tsel != null) arrow(by - 14, -L(Tsel), "--accent", `T ${oneDecimal(Tsel)} N`);
-  }
-  /* readouts */
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  const dirw = (v) => (Math.abs(v) < 1e-9 ? "" : v > 0 ? " up" : " down");
-  ctx.fillText(
-    m.kind < 2
-      ? `t = ${tt.toFixed(2)} s   v = ${oneDecimal(Math.abs(p.vUp))} m/s${dirw(p.vUp)}   a = ${oneDecimal(Math.abs(p.aUp))}${dirw(p.aUp)}`
-      : `t = ${tt.toFixed(2)} s   y = ${oneDecimal(p.pos)} m   v = ${oneDecimal(p.vUp)} m/s`,
-    12,
-    14,
-  );
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.fillText(`sent: ${c.t}`, 12, 30);
-    if (m.kind === 2) {
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(`a = T/M − g = ${oneDecimal(F.a2)} m/s²`, W - 12, 30);
-      ctx.textAlign = "left";
-    }
-  }
-  if (ended) {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = col(F.hit ? "--good" : "--bad");
-    ctx.fillText(
-      F.hit
-        ? m.kind < 2
-          ? "Spot on"
-          : "Right at the sensor"
-        : m.kind < 2
-          ? `Off by ${oneDecimal(F.miss)} N`
-          : F.sank
-            ? "Safety brakes caught it"
-            : F.still
-              ? "It never moved"
-              : `Missed the sensor by ${oneDecimal(F.miss)} m`,
-      12,
-      46,
+/* ---------- the minigame's pictures ----------
+   The shaft and the car are cut open, like the toy, so you can see who is riding. */
+const LIFT_W = 68 /* how wide the car is, in pixels */,
+  LIFT_H = 68; /* how tall */
+const elevatorSceneArt = {
+  /* (0, 0) is the middle of the car's floor */
+  car: (sign) => {
+    const t = sketch(2003),
+      w = LIFT_W / 2,
+      h = LIFT_H;
+    return (
+      t.rod(
+        [
+          [-14, -h, 1],
+          [0, -h - 8, 1],
+          [14, -h, 1],
+        ],
+        "metal",
+        2.7,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-w, -h],
+            [w, -h],
+            [w, 0],
+            [-w, 0],
+          ],
+          3,
+        ),
+        "coral",
+        1.2,
+        0.6,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-w + 4, -h + 17.4],
+            [w - 4, -h + 17.4],
+            [w - 4, -4.4],
+            [-w + 4, -4.4],
+          ],
+          1.4,
+        ),
+        "cream",
+        0.95,
+        0,
+      ) +
+      t.line(
+        [
+          [-w + 4.6, -23],
+          [0, -23.4],
+          [w - 4.6, -23],
+        ],
+        0.75,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-w + 3.4, -h + 2.4],
+            [w - 3.4, -h + 2.4],
+            [w - 3.4, -h + 15],
+            [-w + 3.4, -h + 15],
+          ],
+          1.8,
+        ),
+        "page",
+        0.85,
+        0,
+      ) +
+      sign
     );
-    ctx.font = "11px 'IBM Plex Mono', monospace";
+  },
+  /* the open doors, in front of the riders */
+  doors: () => {
+    const t = sketch(2011),
+      w = LIFT_W / 2,
+      door = (s) =>
+        t.shape(
+          sketch.corners(
+            [
+              [s * (w - 4), -LIFT_H + 17.4],
+              [s * (w - 9), -LIFT_H + 17.4],
+              [s * (w - 9), -4.4],
+              [s * (w - 4), -4.4],
+            ],
+            1,
+          ),
+          "teal",
+          0.9,
+          0.2,
+        );
+    return door(-1) + door(1);
+  },
+  pulley: () => {
+    const t = sketch(2017);
+    return (
+      t.shape(sketch.ring(0, 0, 9.6, 12), "metal", 1.1, 0.4) +
+      t.shape(sketch.ring(0, 0, 6, 9), "white", 0.75, 0.2) +
+      t.lines(
+        [0.4, 1.45, 2.5].map((a) => [
+          [-5.4 * Math.cos(a), -5.4 * Math.sin(a)],
+          [5.4 * Math.cos(a), 5.4 * Math.sin(a)],
+        ]),
+        0.75,
+      ) +
+      t.shape(sketch.ring(0, 0, 1.9, 7), "coral", 0.75, 0)
+    );
+  },
+  scale: () => {
+    const t = sketch(2027);
+    return (
+      t.shape(
+        sketch.corners(
+          [
+            [-11, -5.6],
+            [11, -5.6],
+            [12, 0],
+            [-12, 0],
+          ],
+          1.4,
+        ),
+        "blue",
+        0.95,
+        0.3,
+      ) + t.shape(sketch.ring(0, -2.9, 3.2, 8, 1.7), "page", 0.55, 0)
+    );
+  },
+  /* a rider. (0, 0) is between the feet. hair: "short", "long" or "bun" */
+  rider: (seed, skin, hairTone, hair, shirt, pants) => {
+    const t = sketch(seed),
+      both = (f) => f(-1) + f(1);
+    return (
+      (hair === "long"
+        ? t.shape(
+            [
+              [-5.6, -32],
+              [-6.6, -25],
+              [-5.6, -20.4, 1],
+              [5.6, -20.4, 1],
+              [6.6, -25],
+              [5.6, -32],
+              [0, -36],
+            ],
+            hairTone,
+            0.85,
+            0,
+          )
+        : hair === "bun"
+          ? t.shape(sketch.ring(0, -38, 3, 7), hairTone, 0.85, 0)
+          : "") +
+      both(
+        (s) =>
+          t.shape(sketch.beam([s * 2.4, -13], [s * 2.8, -1.4], 4.2), pants, 0.85, 0.2) +
+          t.shape(sketch.ring(s * 3.2, -0.9, 2.9, 7, 1.6), "white", 0.75, 0),
+      ) +
+      both((s) =>
+        t.rod(
+          [
+            [s * 5, -22],
+            [s * 7.4, -17],
+            [s * 6.8, -12],
+          ],
+          skin,
+          3.1,
+        ),
+      ) +
+      t.shape(
+        [
+          [-5, -12.4, 1],
+          [-5.4, -21],
+          [-3, -23.8],
+          [3, -23.8],
+          [5.4, -21],
+          [5, -12.4, 1],
+        ],
+        shirt,
+        0.95,
+        0.3,
+      ) +
+      t.shape(sketch.ring(0, -29.4, 5.2, 10), skin, 0.95, 0) +
+      t.shape(
+        [
+          [-5.6, -29.6, 1],
+          [-5.4, -33.4],
+          [0, -36],
+          [5.4, -33.4],
+          [5.6, -29.6, 1],
+          [2.6, -32],
+          [-2.4, -32.4],
+        ],
+        hairTone,
+        0.85,
+        0,
+      ) +
+      t.dot(-1.9, -29, 0.8) +
+      t.dot(1.9, -29, 0.8) +
+      t.line(
+        [
+          [-1.7, -26.8],
+          [0, -26],
+          [1.7, -26.8],
+        ],
+        0.65,
+      )
+    );
+  },
+  cat: () => {
+    const t = sketch(2039);
+    return (
+      t.line(
+        [
+          [3, -1.6],
+          [6.2, -3],
+          [5.8, -8],
+        ],
+        2.3,
+      ) +
+      t.line(
+        [
+          [3, -1.6],
+          [6.2, -3],
+          [5.8, -8],
+        ],
+        1,
+        "orange",
+      ) +
+      t.shape(
+        [
+          [-3.8, 0, 1],
+          [-3.6, -6],
+          [0, -9],
+          [3.6, -6],
+          [3.8, 0, 1],
+        ],
+        "orange",
+        0.85,
+        0.2,
+      ) +
+      t.shape(
+        [
+          [-4.6, -15.4, 1],
+          [-1.8, -13.6],
+          [1.8, -13.6],
+          [4.6, -15.4, 1],
+          [4.8, -10],
+          [0, -6.8],
+          [-4.8, -10],
+        ],
+        "orange",
+        0.85,
+        0.2,
+      ) +
+      t.dot(-1.8, -10.8, 0.7) +
+      t.dot(1.8, -10.8, 0.7)
+    );
+  },
+  /* the clamps that hold the car when the cable can't */
+  brakes: () => {
+    const t = sketch(2053),
+      w = LIFT_W / 2;
+    return [-1, 1]
+      .flatMap((s) =>
+        [-20, -LIFT_H + 6].map((y) =>
+          t.shape(
+            sketch.corners(
+              [
+                [s * (w - 1), y],
+                [s * (w + 6.4), y],
+                [s * (w + 6.4), y + 14],
+                [s * (w - 1), y + 14],
+              ],
+              1.2,
+            ),
+            "yellow",
+            1,
+            0,
+          ),
+        ),
+      )
+      .join("");
+  },
+};
+/* where things go: the shaft on the left, the graph or the forces on the right */
+function elevatorStage(W, H, F, m) {
+  const x0 = 7,
+    x1 = 106,
+    top = 68,
+    bot = H - 14,
+    lo = m.kind < 2 ? 0 : -0.8,
+    hi = m.kind < 2 ? F.D : Math.max(m.h * 1.18, 1);
+  return {
+    x0,
+    x1,
+    cx: (x0 + x1) / 2,
+    top,
+    bot,
+    wheel: top + 18,
+    Y: (y) => bot - 5 - ((y - lo) / (hi - lo)) * (bot - top - LIFT_H - 46),
+    gx: 158,
+    gr: W - 12,
+    gt: 98,
+    gb: H - 38,
+  };
+}
+function elevatorScene(W, H, F, m) {
+  const { x0, x1, cx, top, bot, wheel, Y, gx, gr, gt, gb } = elevatorStage(W, H, F, m),
+    t = sketch(2063),
+    A = elevatorSceneArt,
+    c = GAME.pick == null ? null : m.choices[GAME.pick],
+    wall = (x) =>
+      sketch.corners(
+        [
+          [x, top + 4],
+          [x + 9, top + 4],
+          [x + 9, bot],
+          [x, bot],
+        ],
+        1.6,
+      ),
+    bricks = (x) => {
+      const rows = [],
+        ends = [];
+      for (let y = top + 14, i = 0; y < bot - 3; y += 10, i++) {
+        rows.push([
+          [x + 0.8, y],
+          [x + 8.2, y + 0.2],
+        ]);
+        if (i % 2)
+          ends.push([
+            [x + 4.5, y - 9.4],
+            [x + 4.5, y - 0.6],
+          ]);
+      }
+      return t.lines(rows, 0.55) + t.lines(ends, 0.55);
+    },
+    /* a floor the car stops at: a ledge on each side and a line along the back wall */
+    floor = (y) =>
+      t.line(
+        [
+          [x0 + 9, Y(y)],
+          [cx, Y(y) + 0.3],
+          [x1 - 9, Y(y)],
+        ],
+        0.75,
+      ) +
+      [x0 + 9, x1 - 14]
+        .map((x) =>
+          t.shape(
+            sketch.corners(
+              [
+                [x, Y(y)],
+                [x + 5, Y(y)],
+                [x + 5, Y(y) + 4.6],
+                [x, Y(y) + 4.6],
+              ],
+              0.6,
+            ),
+            "metal",
+            0.75,
+            0,
+          ),
+        )
+        .join("");
+  const riders =
+    m.kind < 2
+      ? sceneAt(-3, -4.4, A.scale()) +
+        sceneAt(-3, -10, A.rider(2081, "skin-brown", "hair-dark", "short", "yellow", "blue")) +
+        sceneAt(18, -4.8, A.cat())
+      : sceneAt(-17, -5, A.rider(2083, "skin-tan", "hair-brown", "long", "teal", "purple")) +
+        sceneAt(16.6, -5, A.rider(2087, "skin-brown", "hair-dark", "short", "orange", "blue")) +
+        sceneAt(0, -4.6, A.rider(2089, "skin-brown", "hair-dark", "bun", "pink", "tire"));
+  let side = "";
+  if (m.kind < 2) {
+    /* the graph of the scale's reading */
+    const nMax = Math.max(m.mass * (ELEVATOR_G + m.a), ...m.choices.map((q) => q.N)) * 1.12,
+      GX = (u) => gx + (u / F.tEnd) * (gr - gx),
+      GY = (n) => gb - (n / nMax) * (gb - gt),
+      [b0, b1] = F.band[m.cs.ph],
+      mid = (GX(b0) + GX(b1)) / 2;
+    side =
+      `<path d="M${GX(b0).toFixed(1)} ${gt}H${GX(b1).toFixed(1)}V${gb}H${GX(b0).toFixed(1)}Z" fill="var(--accent)" opacity=".15"/>` +
+      sceneText(Math.min(mid, W - 8 - m.cs.short.length * 3.3), gt - 6, m.cs.short, "accent", "middle") +
+      sceneText(gx - 40, gt - 22, "scale (N)", "muted") +
+      sceneLine(`M${gx} ${GY(m.mg).toFixed(1)}H${gr}`, "grid-line") +
+      sceneText(gx - 4, GY(m.mg) + 4, `mg ${m.mg}`, "muted", "end") +
+      sceneText(gx - 4, gb + 4, "0", "muted", "end") +
+      [0, 2, 4, 6].map((s) => sceneText(GX(s), gb + 17, `${s} s`, "muted", "middle")).join("") +
+      sceneLine(`M${gx} ${gt - 2}V${gb}H${gr}`, "ink", 1.6) +
+      scenePart("curve");
+    if (c) {
+      const y = GY(c.N),
+        near = Math.abs(y - GY(m.mg)) < 14,
+        first = b0 < 1;
+      side +=
+        sceneLine(`M${GX(b0).toFixed(1)} ${y.toFixed(1)}H${GX(b1).toFixed(1)}`, "accent", 2, "6 4") +
+        sceneText(
+          near ? (first ? GX(b1) + 4 : GX(b0) - 4) : mid,
+          y - 6,
+          "you",
+          "accent",
+          near ? (first ? "start" : "end") : "middle",
+        );
+    }
+  } else {
+    /* the forces on the car */
+    const wgt = m.M * ELEVATOR_G,
+      most = Math.max(wgt, ...m.choices.map((q) => q.T)),
+      L = (v) => 12 + (v / most) * ((gb - gt) / 2 - 20),
+      bx = Math.min((gx + gr) / 2, W - 86),
+      by = (gt + gb) / 2 + 8;
+    side =
+      sceneText(Math.min((gx + gr) / 2, W - 12 - 56), gt - 16, "forces on the car", "muted", "middle") +
+      sceneArrow(bx, by + 15, bx, by + 15 + L(wgt), "ink", 2.6) +
+      sceneText(bx + 10, by + 15 + L(wgt) - 1, `Mg ${oneDecimal(wgt)} N`) +
+      (c
+        ? sceneArrow(bx, by - 15, bx, by - 15 - L(c.T), "accent", 2.6) +
+          sceneText(bx + 10, by - 15 - L(c.T) + 9, `T ${oneDecimal(c.T)} N`, "accent")
+        : "") +
+      t.shape(
+        sketch.corners(
+          [
+            [bx - 18, by - 15],
+            [bx + 18, by - 15],
+            [bx + 18, by + 15],
+            [bx - 18, by + 15],
+          ],
+          2.4,
+        ),
+        "coral",
+        1.1,
+        0.5,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [bx - 13, by - 8],
+            [bx + 13, by - 8],
+            [bx + 13, by + 12],
+            [bx - 13, by + 12],
+          ],
+          1.4,
+        ),
+        "cream",
+        0.85,
+        0,
+      );
   }
+  return (
+    t.fill(
+      sketch.corners(
+        [
+          [x0 + 6, top + 4],
+          [x1 - 6, top + 4],
+          [x1 - 6, bot],
+          [x0 + 6, bot],
+        ],
+        1,
+      ),
+      "white",
+      0,
+    ) +
+    (m.kind < 2 ? floor(0) + floor(F.D) : floor(0)) +
+    scenePart("cable") +
+    sceneAt(cx, wheel, scenePart("pulley", A.pulley())) +
+    scenePart(
+      "car",
+      scenePart("brakes", A.brakes(), true) +
+        A.car(
+          scenePart("sign", sceneText(0, -LIFT_H + 12.6, m.kind < 2 ? "" : `${m.M} kg`, "art-pen", "middle", 0, "")),
+        ) +
+        riders +
+        A.doors(),
+    ) +
+    t.shape(wall(x0), "clay", 1.1, 0.4) +
+    t.shape(wall(x1 - 9), "clay", 1.1, 0.4) +
+    bricks(x0) +
+    bricks(x1 - 9) +
+    t.shape(
+      sketch.corners(
+        [
+          [x0 - 3, top - 2],
+          [x1 + 3, top - 2],
+          [x1 + 3, top + 6],
+          [x0 - 3, top + 6],
+        ],
+        1.6,
+      ),
+      "metal",
+      1.15,
+      0.5,
+    ) +
+    t.line(
+      [
+        [1, bot + 0.6],
+        [cx, bot],
+        [x1 + 12, bot + 0.8],
+      ],
+      1.2,
+      "ground",
+    ) +
+    (m.kind === 2
+      ? sceneText(x1 + 5, Y(0) + 1, "start", "muted") +
+        sceneLine(`M${x0 + 9} ${Y(m.h).toFixed(1)}H${x1 - 9}`, "art-red-back", 1.8, "5 3") +
+        t.shape(
+          sketch.corners(
+            [
+              [x1 - 12, Y(m.h) - 6],
+              [x1 + 2, Y(m.h) - 6],
+              [x1 + 2, Y(m.h) + 6],
+              [x1 - 12, Y(m.h) + 6],
+            ],
+            1.6,
+          ),
+          "teal",
+          1,
+          0.3,
+        ) +
+        scenePart("light", t.shape(sketch.ring(x1 - 5, Y(m.h), 3.2, 8), "yellow", 0.8, 0)) +
+        sceneText(x1 + 7, Y(m.h) - 2, "sensor", "accent") +
+        sceneText(x1 + 7, Y(m.h) + 12, `${elevatorN2(m.h)} m`, "accent")
+      : "") +
+    side +
+    scenePart("words")
+  );
+}
+function elevatorAnimation(t, F, m) {
+  const S = openScene((W, H) => elevatorScene(W, H, F, m));
+  if (!S) return;
+  const { W, H } = S,
+    { x1, cx, top, wheel, Y, gx, gr, gt, gb } = elevatorStage(W, H, F, m),
+    c = GAME.pick == null ? null : m.choices[GAME.pick],
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    tt = pre ? 0 : t,
+    p = F.at(tt),
+    y = Y(p.pos),
+    rope = `M${cx} ${wheel}V${(y - LIFT_H - 8).toFixed(1)}`;
+  S.move("car", cx, y);
+  S.fill("cable", sceneLine(rope, "art-pen", 3) + sceneLine(rope, "art-white", 1.3));
+  S.move("pulley", 0, 0, ((y - top) / 9.6) * (180 / Math.PI));
+  S.show("brakes", !!p.caught);
+  if (m.kind < 2) {
+    S.fill("sign", sceneText(0, -LIFT_H + 12.8, `${oneDecimal(F.N(tt))} N`, "art-pen", "middle", 11.5, ""));
+    const nMax = Math.max(m.mass * (ELEVATOR_G + m.a), ...m.choices.map((q) => q.N)) * 1.12,
+      q = (u) => `${(gx + (u / F.tEnd) * (gr - gx)).toFixed(1)} ${(gb - (F.N(u) / nMax) * (gb - gt)).toFixed(1)}`;
+    let d = `M${q(0)}`;
+    for (let u = 0.02; u < tt; u += 0.02) d += `L${q(u)}`;
+    S.fill("curve", pre ? "" : sceneLine(`${d}L${q(tt)}`, "ink", 2.3));
+  } else if (ended && F.hit) S.fill("light", sketch(2099).shape(sketch.ring(x1 - 5, Y(m.h), 3.2, 8), "leaf", 0.8, 0));
+  const way = (v) => (Math.abs(v) < 1e-9 ? "" : v > 0 ? " up" : " down"),
+    gap = "\u00a0\u00a0 ";
+  S.fill(
+    "words",
+    (m.kind < 2
+      ? sceneText(12, 18, `t = ${tt.toFixed(2)} s${gap}v = ${oneDecimal(Math.abs(p.vUp))} m/s${way(p.vUp)}`) +
+        sceneText(W - 12, 33, `a = ${oneDecimal(Math.abs(p.aUp))} m/s²${way(p.aUp)}`, "muted", "end")
+      : sceneText(12, 18, `t = ${tt.toFixed(2)} s${gap}y = ${oneDecimal(p.pos)} m${gap}v = ${oneDecimal(p.vUp)} m/s`)) +
+      (c && !pre
+        ? sceneText(12, 33, `sent: ${c.t}`, "accent") +
+          (m.kind === 2 ? sceneText(W - 12, 33, `a = T/M − g = ${oneDecimal(F.a2)} m/s²`, "muted", "end") : "")
+        : "") +
+      (ended
+        ? sceneText(
+            12,
+            51,
+            F.hit
+              ? m.kind < 2
+                ? "Spot on"
+                : "Right at the sensor"
+              : m.kind < 2
+                ? `Off by ${oneDecimal(F.miss)} N`
+                : F.sank
+                  ? "Safety brakes caught it"
+                  : F.still
+                    ? "It never moved"
+                    : `Missed the sensor by ${oneDecimal(F.miss)} m`,
+            F.hit ? "good" : "bad",
+            "start",
+            12,
+          )
+        : ""),
+  );
 }
 TOYS.elevator.game = {
   title: "Ride the elevator",
@@ -965,6 +1293,7 @@ TOYS.elevator.game = {
   make: elevatorNewMission,
   ms: (m) => (m.kind < 2 ? 5200 : 3600),
   sim: (m) => elevatorPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
+  svg: true,
   draw: elevatorAnimation,
   outcome: (F, m) => {
     if (m.kind < 2) {
