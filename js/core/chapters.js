@@ -108,7 +108,6 @@ const CHAPTER_EXTRAS = {
       "3.6",
       "3.6",
     ],
-    hero: () => heroGraph(),
     eqHint: "Search, for example “free fall” or “average”",
     toy: "rocket",
   },
