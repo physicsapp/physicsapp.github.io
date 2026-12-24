@@ -37,6 +37,74 @@ const titleBox = (x0, y0, x1, y1, r = 2) =>
     r,
   );
 
+/* a vector's letter on a small colored card, for a vector on top of a map. t is a sketch(seed), and (x, y) the card's middle. */
+const titleSign = (t, x, y, s, tone) =>
+  t.shape(titleBox(x - 11, y - 12, x + 11, y + 12, 4), tone, 1.05, 0.6) + titleVector(x, y + 6, s, 14);
+/* a car seen from above, 40 long. (x, y) is its middle. angle: 0 has its nose up, and it turns clockwise. */
+const titleCar = (t, x, y, angle = 0, k = 1, tone = "teal") => {
+  const at = (p) => sketch.place(p, x, y, angle, k);
+  return (
+    t.lines(
+      [-9, 9].flatMap((x) => [
+        at([
+          [x, -11],
+          [x, -5],
+        ]),
+        at([
+          [x, 8],
+          [x, 14],
+        ]),
+      ]),
+      3.4,
+    ) +
+    t.shape(
+      at([
+        [-8, -17, 1],
+        [-5, -20.4],
+        [0, -21],
+        [5, -20.4],
+        [8, -17, 1],
+        [9.4, -8],
+        [9.2, 8],
+        [8.4, 17, 1],
+        [5, 19],
+        [-5, 19],
+        [-8.4, 17, 1],
+        [-9.2, 8],
+        [-9.4, -8],
+      ]),
+      tone,
+      1.3,
+      0.5,
+    ) +
+    t.shape(
+      at([
+        [-7, -7, 1],
+        [0, -9],
+        [7, -7, 1],
+        [5.6, -1.6, 1],
+        [-5.6, -1.6, 1],
+      ]),
+      "glass",
+      0.95,
+      0,
+    ) +
+    t.shape(
+      at([
+        [-5.4, 10, 1],
+        [5.4, 10, 1],
+        [6.6, 14, 1],
+        [-6.6, 14, 1],
+      ]),
+      "glass",
+      0.9,
+      0,
+    ) +
+    t.fill(at(sketch.ring(-5.4, -18, 1.8, 6)), "yellow", 0) +
+    t.fill(at(sketch.ring(5.4, -18, 1.8, 6)), "yellow", 0)
+  );
+};
+
 const titleArt = {
   /* Chapter 1: a red pencil on a ruler (a gray tip can't be seen in dark mode). The magnifying glass shows how sure you can be:
      between 6.3 and 6.5 cm. */
@@ -196,9 +264,7 @@ const titleArt = {
       u = 34 /* one block */,
       [sx, sy] = [72, 137],
       [ex, ey] = [sx + 4 * u, sy - 3 * u],
-      walk = 9 /* half as wide as the sidewalk */,
-      sign = (x, y, s, tone) =>
-        t.shape(titleBox(x - 11, y - 12, x + 11, y + 12, 4), tone, 1.05, 0.6) + titleVector(x, y + 6, s, 14);
+      walk = 9; /* half as wide as the sidewalk */
     return titlePicture(
       "A map of a park. Vector A goes 4 blocks right, vector B goes 3 blocks up, and the resultant R cuts across the grass from start to end",
       t.shape(titleBox(6, 6, 294, 158, 7), "turf", 1.35) +
@@ -300,9 +366,9 @@ const titleArt = {
         sceneArrow(sx, sy, ex, sy, "art-pen", 2.8, "", "art-page") +
         sceneArrow(ex, sy, ex, ey, "art-pen", 2.8, "", "art-page") +
         sceneArrow(sx, sy, ex, ey, "art-red-back", 3.6, "", "art-page") +
-        sign(sx + 2 * u, sy - 1.5 * u, "R", "coral") +
-        sign(sx + 2 * u, sy, "A", "yellow") +
-        sign(ex, sy - 1.5 * u, "B", "yellow") +
+        titleSign(t, sx + 2 * u, sy - 1.5 * u, "R", "coral") +
+        titleSign(t, sx + 2 * u, sy, "A", "yellow") +
+        titleSign(t, ex, sy - 1.5 * u, "B", "yellow") +
         titleVector(120, 182, "R", 15, "ink") +
         titleWords(138, 182, "=", 15, "muted", "middle") +
         titleVector(156, 182, "A", 15, "ink") +
@@ -323,8 +389,7 @@ const titleArt = {
       curve = Array.from(
         { length: 41 },
         (_, i) => `${i ? "L" : "M"}${X(i / 10).toFixed(1)} ${Y((i * i) / 100).toFixed(1)}`,
-      ).join(""),
-      car = (p) => sketch.place(p, mid, Y(16) - 21);
+      ).join("");
     return titlePicture(
       "A car seen from above speeds up from rest and leaves a drop of oil each second, farther and farther apart. Beside it, the position versus time graph: a parabola from 0 to 16 meters in 4 seconds",
       /* the road */
@@ -345,64 +410,7 @@ const titleArt = {
         sceneLine(times.map((s) => `M${mid + 5} ${Y(s * s)}H${X(s)}`).join(""), "muted", 1, "2 3") +
         times.map((s) => t.shape(sketch.ring(mid, Y(s * s), 2.7, 7), "purple", 0.9, 0)).join("") +
         /* the car, nose up */
-        t.lines(
-          [-9, 9].flatMap((x) => [
-            car([
-              [x, -11],
-              [x, -5],
-            ]),
-            car([
-              [x, 8],
-              [x, 14],
-            ]),
-          ]),
-          3.4,
-        ) +
-        t.shape(
-          car([
-            [-8, -17, 1],
-            [-5, -20.4],
-            [0, -21],
-            [5, -20.4],
-            [8, -17, 1],
-            [9.4, -8],
-            [9.2, 8],
-            [8.4, 17, 1],
-            [5, 19],
-            [-5, 19],
-            [-8.4, 17, 1],
-            [-9.2, 8],
-            [-9.4, -8],
-          ]),
-          "teal",
-          1.3,
-          0.5,
-        ) +
-        t.shape(
-          car([
-            [-7, -7, 1],
-            [0, -9],
-            [7, -7, 1],
-            [5.6, -1.6, 1],
-            [-5.6, -1.6, 1],
-          ]),
-          "glass",
-          0.95,
-          0,
-        ) +
-        t.shape(
-          car([
-            [-5.4, 10, 1],
-            [5.4, 10, 1],
-            [6.6, 14, 1],
-            [-6.6, 14, 1],
-          ]),
-          "glass",
-          0.9,
-          0,
-        ) +
-        t.fill(car(sketch.ring(-5.4, -18, 1.8, 6)), "yellow", 0) +
-        t.fill(car(sketch.ring(5.4, -18, 1.8, 6)), "yellow", 0) +
+        titleCar(t, mid, Y(16) - 21) +
         /* the graph */
         sceneLine(`M${X(0)} ${Y(8)}H${X(4) + 6}M${X(0)} ${Y(16)}H${X(4) + 6}`, "grid-line") +
         sceneLine(`M${X(0)} 26V${Y(0)}H${X(4) + 12}`, "ink", 1.6) +
@@ -712,6 +720,519 @@ const titleArt = {
         titleVector(174, 184, "a", 15, "ink"),
     );
   },
+
+  /* Chapter 6: a car in a roundabout, seen from above. v runs along the road and a points at the middle. They're always at a right angle. */
+  6: () => {
+    const t = sketch(3079),
+      [cx, cy] = [150, 82],
+      out = 66,
+      inner = 36,
+      r = (out + inner) / 2,
+      half = 17 /* half as wide as the roads that lead in */,
+      gap = Math.asin(half / out),
+      at = (deg, d = r) => [cx + d * Math.cos((deg * Math.PI) / 180), cy + d * Math.sin((deg * Math.PI) / 180)],
+      /* the edge between two roads: from one road's side, around the circle, to the next road's side */
+      edge = (k) =>
+        Array.from({ length: 6 }, (_, i) => {
+          const a = (k * Math.PI) / 2 + gap + ((Math.PI / 2 - 2 * gap) * i) / 5;
+          return [cx + out * Math.cos(a), cy + out * Math.sin(a), i % 5 ? 0 : 1];
+        }),
+      /* where a road meets the edge of the map */
+      end = (x, y, dx, dy) => [-half, 2 - half, half - 2, half].map((d) => [x + d * dx, y + d * dy, 1]),
+      flower = (x, y, tone) => t.shape(sketch.ring(x, y, 3.3, 6), tone, 0.85, 0.2) + t.dot(x, y, 1, "center"),
+      A = 68 /* where the car is, clockwise from the right */,
+      [x, y] = at(A),
+      u = (A * Math.PI) / 180,
+      v = [x + 58 * Math.sin(u), y - 58 * Math.cos(u)],
+      a = [x - 40 * Math.cos(u), y - 40 * Math.sin(u)];
+    return titlePicture(
+      "A car in a roundabout, seen from above. Its velocity v points along the road, and its acceleration a points to the middle of the circle, at distance r",
+      t.shape(titleBox(6, 6, 294, 158, 7), "turf", 1.35) +
+        t.shape(
+          [
+            [292, cy + half, 1],
+            ...edge(0),
+            [cx + half, 156, 1],
+            ...end(cx, 158, -1, 0),
+            [cx - half, 156, 1],
+            ...edge(1),
+            [8, cy + half, 1],
+            ...end(6, cy, 0, -1),
+            [8, cy - half, 1],
+            ...edge(2),
+            [cx - half, 8, 1],
+            ...end(cx, 6, 1, 0),
+            [cx + half, 8, 1],
+            ...edge(3),
+            [292, cy - half, 1],
+            ...end(294, cy, 0, 1),
+          ],
+          "tire",
+          1.1,
+          0,
+        ) +
+        sceneLine(`M10 ${cy}H${cx - out - 6}M${cx + out + 6} ${cy}H290`, "art-page", 1.6, "7 6") +
+        t.line(titleBox(6, 6, 294, 158, 7), 1.35, "pen", true) +
+        /* the island */
+        t.shape(sketch.ring(cx, cy, inner, 16), "leaf", 1.2, 0.5) +
+        flower(cx + 6, cy - 24, "pink") +
+        flower(cx - 14, cy - 20, "yellow") +
+        flower(cx + 21, cy - 13, "coral") +
+        flower(cx - 14, cy + 23, "pink") +
+        props.tuft(t, cx - 3, cy - 14) +
+        props.tuft(t, cx - 27, cy + 13) +
+        /* around it */
+        props.tree(t, 34, 50, 38) +
+        props.tree(t, 66, 42, 32) +
+        props.tree(t, 262, 48, 40) +
+        props.tree(t, 40, 148, 38) +
+        props.tuft(t, 226, 34) +
+        props.tuft(t, 84, 140) +
+        props.tuft(t, 250, 146) +
+        /* the circle the car follows, and its radius */
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--art-page)" stroke-width="1.8" stroke-dasharray="1 6" stroke-linecap="round"/>` +
+        sceneLine(
+          `M${cx} ${cy}L${at(180)
+            .map((q) => q.toFixed(1))
+            .join(" ")}`,
+          "art-pen",
+          1.6,
+          "4 3",
+        ) +
+        titleCar(t, 36, cy + half / 2, 90, 0.66, "yellow") +
+        sceneArrow(x, y, ...v, "art-pen", 2.8, "", "art-page") +
+        sceneArrow(x, y, ...a, "art-red-back", 3.6, "", "art-page") +
+        titleCar(t, x, y, A, 0.76, "teal") +
+        t.dot(cx, cy, 2.6) +
+        titleWords(cx - 24, cy - 6, "r", 14, "art-pen", "middle", "") +
+        titleSign(t, v[0] + 15, v[1] - 1, "v", "yellow") +
+        titleSign(t, a[0] + 23, a[1] + 6, "a", "coral") +
+        titleWords(
+          150,
+          183,
+          `<tspan fill="var(--ink)" font-size="16">a = v²/r</tspan> toward the center`,
+          13,
+          "muted",
+          "middle",
+        ),
+    );
+  },
+
+  /* Chapter 7: someone clears a sidewalk. The snow piles up on the shovel, so the force grows along the way: 20 N at the start, 80 N
+     after 4 m. The sidewalk and the graph share the x axis. The area under the line is 50 N × 4 m = 200 J. */
+  7: () => {
+    const t = sketch(3083),
+      X = (m) => 92 + m * 38,
+      Y = (F) => 98 - F * 0.95,
+      ground = 183,
+      blade = X(4),
+      push = props
+        .person(t, {
+          shirt: "orange",
+          pants: "purple",
+          hair: "cap",
+          tone: "pink",
+          skin: "skin-tan",
+          shoes: "teal",
+          legs: "push",
+          back: [
+            [-3, -24],
+            [1.6, -17.6],
+            [8.4, -20.4],
+          ],
+          front: [
+            [4.6, -24],
+            [10.4, -16.6],
+            [18.4, -20.6],
+          ],
+        })
+        .replace('data-p="push1"', 'transform="rotate(12)"')
+        .replace('data-p="push2"', 'transform="rotate(-16)"');
+    return titlePicture(
+      "Someone pushes a snow shovel 4 meters along a sidewalk. The snow piles up, so the force grows from 20 to 80 newtons. The graph above shows force against position, and the shaded area under the line is the work, 200 joules",
+      /* the graph */
+      `<path d="M${X(0)} ${Y(0)}V${Y(20)}L${X(4)} ${Y(80)}V${Y(0)}Z" fill="var(--accent)" opacity=".24"/>` +
+        sceneLine(`M${X(0)} 13V${Y(0)}H${X(5)}`, "ink", 1.6) +
+        sceneLine(
+          [0, 1, 2, 3, 4].map((m) => `M${X(m)} ${Y(0)}v4`).join("") +
+            [20, 80].map((F) => `M${X(0)} ${Y(F)}h-4`).join(""),
+          "ink",
+          1.2,
+        ) +
+        sceneLine(`M${X(0)} ${Y(0) + 21}V${ground - 2}M${X(4)} ${Y(0) + 21}V${ground - 24}`, "muted", 1, "2 3") +
+        sceneLine(`M${X(0)} ${Y(20)}L${X(4)} ${Y(80)}`, "accent", 3) +
+        [0, 1, 2, 3, 4].map((m) => titleWords(X(m), Y(0) + 16, m, 12, "muted", "middle")).join("") +
+        [20, 80].map((F) => titleWords(X(0) - 7, Y(F) + 4, F, 12, "muted", "end")).join("") +
+        titleWords(X(0) + 8, 15, "F (N)", 12) +
+        titleWords(X(5) + 14, Y(0) + 16, "x (m)", 12, "muted", "end") +
+        titleWords(X(2.55), Y(0) - 25, "W = area", 14, "ink", "middle", "") +
+        titleWords(X(2.55), Y(0) - 9, "= 200 J", 12, "ink", "middle", "") +
+        /* the house, with snow on the roof, the sidewalk, and the snow that's still there */
+        t.shape(titleBox(18, ground - 40, 74, ground, 1), "cream", 1.2, 0.5) +
+        t.shape(titleBox(52, ground - 27, 67, ground, 1), "teal", 1, 0) +
+        t.dot(63.6, ground - 13, 1.2) +
+        t.shape(titleBox(26, ground - 28, 43, ground - 13, 1), "glass", 1, 0) +
+        t.lines(
+          [
+            [
+              [34.5, ground - 28],
+              [34.5, ground - 13],
+            ],
+            [
+              [26, ground - 20.5],
+              [43, ground - 20.5],
+            ],
+          ],
+          0.8,
+        ) +
+        t.shape(
+          [
+            [9, ground - 38, 1],
+            [24, ground - 61, 1],
+            [68, ground - 61, 1],
+            [83, ground - 38, 1],
+          ],
+          "coral",
+          1.25,
+          0.5,
+        ) +
+        t.shape(
+          [
+            [15, ground - 46, 1],
+            [22, ground - 63],
+            [46, ground - 66],
+            [70, ground - 63],
+            [77, ground - 46, 1],
+            [69, ground - 49],
+            [61, ground - 45],
+            [51, ground - 50],
+            [40, ground - 46],
+            [30, ground - 50],
+            [22, ground - 46],
+          ],
+          "white",
+          1.1,
+          0,
+        ) +
+        t.line(
+          [
+            [4, ground + 0.4],
+            [90, ground],
+            [180, ground + 0.5],
+            [296, ground],
+          ],
+          1.4,
+          "ground",
+        ) +
+        t.shape(
+          [
+            [blade + 6, ground, 1],
+            [blade + 8, ground - 12],
+            [blade + 24, ground - 11],
+            [blade + 40, ground - 12.4],
+            [294, ground - 11.6, 1],
+            [294, ground, 1],
+          ],
+          "white",
+          1.1,
+          0,
+        ) +
+        /* the shovel and its pile */
+        t.shape(
+          [
+            [blade - 1, ground - 1, 1],
+            [blade - 2, ground - 20, 1],
+            [blade + 6, ground - 28],
+            [blade + 14, ground - 27, 1],
+            [blade + 21, ground - 23],
+            [blade + 28, ground - 14, 1],
+            [blade + 34, ground - 8],
+            [blade + 37, ground - 1, 1],
+          ],
+          "white",
+          1.2,
+          0,
+        ) +
+        t.rod(
+          [
+            [blade - 48, ground - 31],
+            [blade - 26, ground - 20.4],
+            [blade - 3, ground - 9],
+          ],
+          "wood",
+          4,
+        ) +
+        t.shape(
+          [
+            [blade - 6, ground - 21, 1],
+            [blade - 1, ground - 20, 1],
+            [blade - 1.4, ground - 9],
+            [blade + 4, ground - 0.4, 1],
+            [blade - 2, ground - 0.2, 1],
+            [blade - 6.4, ground - 9],
+          ],
+          "red",
+          1.15,
+          0.4,
+        ) +
+        `<g transform="translate(${blade - 62} ${ground - 3}) rotate(16) scale(1.38)">${push}</g>` +
+        sceneArrow(blade + 3, ground - 13, blade + 33, ground - 13, "art-red-back", 3, "", "art-white") +
+        titleWords(blade + 34, ground - 26, "F", 15, "ink", "middle"),
+    );
+  },
+
+  /* Chapter 8: a child on a swing. The graph above shares the x axis: the swing turns around where U reaches E, and K is what's left
+     between them. The swing isn't drawn on the curve on purpose, because a U graph isn't the path. */
+  8: () => {
+    const t = sketch(3089),
+      x0 = 122,
+      L = 70 /* the rope */,
+      top = 96 /* where it hangs */,
+      ground = 183,
+      big = (44 * Math.PI) / 180 /* how far it swings */,
+      ax = 80 /* the x axis */,
+      E = 42 /* how tall the line for E is */,
+      U = (x) => ax - (E * (1 - Math.sqrt(1 - (x / L) ** 2))) / (1 - Math.cos(big)),
+      seat = (a) => [x0 + L * Math.sin(a), top + L * Math.cos(a)],
+      turn = L * Math.sin(big),
+      curve = Array.from({ length: 41 }, (_, i) => {
+        const x = -55 + i * 2.75;
+        return `${i ? "L" : "M"}${(x0 + x).toFixed(1)} ${U(x).toFixed(1)}`;
+      }).join(""),
+      ghost = (a) => {
+        const d = (a * 180) / Math.PI;
+        return (
+          t.missing([[x0, top + 3], seat(a)], false) +
+          t.missing(sketch.place(titleBox(-9, -1.6, 9, 2.4, 1), ...seat(a), -d), true)
+        );
+      };
+    return titlePicture(
+      "A child on a swing, and above it the graph of potential energy U against position x, shaped like a bowl. The dashed line is the total energy E. The swing turns around at the two places where U equals E",
+      /* the graph */
+      sceneLine(`M46 12V${ax}H${x0 + 82}`, "ink", 1.6) +
+        titleWords(52, 16, "U (J)", 12) +
+        titleWords(x0 + 86, ax + 4, "x (m)", 12) +
+        sceneLine(curve, "ink", 2.4) +
+        sceneLine(`M52 ${ax - E}H${x0 + 78}`, "accent", 2, "5 4") +
+        titleWords(x0 + 84, ax - E + 5, "E", 15, "accent") +
+        sceneArrow(x0, ax - E / 2, x0, ax - E + 1.5, "accent", 1.8) +
+        sceneArrow(x0, ax - E / 2, x0, ax - 1.5, "accent", 1.8) +
+        titleWords(x0 + 8, ax - E / 2 + 5, "K", 14, "accent") +
+        /* the same x on the swing */
+        [-1, 1].map((s) => sceneLine(`M${x0 + s * turn} ${ax - E}V${seat(big)[1] - 4}`, "muted", 1, "2 3")).join("") +
+        [-1, 1].map((s) => t.shape(sketch.ring(x0 + s * turn, ax - E, 3.8, 8), "purple", 1, 0)).join("") +
+        /* the swing set */
+        t.line(
+          [
+            [30, ground + 0.4],
+            [120, ground - 0.2],
+            [210, ground + 0.4],
+            [294, ground],
+          ],
+          1.4,
+          "ground",
+        ) +
+        t.rod(
+          [
+            [x0, top],
+            [x0 - 19, (top + ground) / 2],
+            [x0 - 38, ground],
+          ],
+          "red",
+          4.4,
+        ) +
+        t.rod(
+          [
+            [x0, top],
+            [x0 + 19, (top + ground) / 2],
+            [x0 + 38, ground],
+          ],
+          "red",
+          4.4,
+        ) +
+        ghost(-big) +
+        ghost(0) +
+        `<g transform="translate(${seat(big)
+          .map((q) => q.toFixed(1))
+          .join(" ")}) rotate(-44)">` +
+        t.line(
+          [
+            [0, -L],
+            [0, -L / 2],
+            [0, 0],
+          ],
+          1.5,
+          "ground",
+        ) +
+        `<g transform="scale(1.2)">` +
+        t.shape(titleBox(-10, -1, 9, 3, 1), "wood", 1.1, 0.3) +
+        t.rod(
+          [
+            [-7, -3],
+            [2, -3.8],
+            [9.6, -3],
+          ],
+          "purple",
+          5,
+        ) +
+        t.rod(
+          [
+            [9.6, -3],
+            [13, 1.4],
+            [15, 6.6],
+          ],
+          "purple",
+          4.6,
+        ) +
+        t.shape(
+          [
+            [12.6, 7, 1],
+            [17.2, 5.4, 1],
+            [20.6, 7],
+            [20.2, 9.2, 1],
+            [13.6, 10.6, 1],
+          ],
+          "teal",
+          0.9,
+          0.2,
+        ) +
+        sceneAt(
+          -7,
+          12,
+          props.person(t, {
+            shirt: "yellow",
+            hair: "long",
+            skin: "skin-brown",
+            legs: false,
+            back: [
+              [-3, -25],
+              [3, -21],
+              [8.4, -25.4],
+            ],
+            front: [
+              [-1, -24.6],
+              [1, -18.4],
+              [7.6, -20.6],
+            ],
+          }),
+        ) +
+        `</g></g>` +
+        t.shape(sketch.ring(x0, top, 4, 8), "metal", 1.1, 0) +
+        props.tree(t, 254, ground, 46) +
+        props.tuft(t, 228, ground, "ground") +
+        titleWords(x0 + 86, 110, "turns where", 13) +
+        titleWords(x0 + 86, 128, "U = E", 15, "ink"),
+    );
+  },
+
+  /* Chapter 9: bumper cars with the same mass. Before: 4 m/s and 0. After: 1 and 3 m/s. The arrows are each car's momentum, to scale,
+     tip to tail, so the total is as long after as before. */
+  9: () => {
+    const t = sketch(3109),
+      unit = 36 /* the arrow for 1 m/s */,
+      from = 92,
+      rows = [62, 142],
+      rider = [
+        { shirt: "yellow", hair: "short", skin: "skin-brown" },
+        { shirt: "orange", hair: "bun", skin: "skin-tan", tone: "hair-brown" },
+      ],
+      bumper = (n, x, y) =>
+        sceneAt(
+          x,
+          y,
+          sceneAt(
+            -5,
+            -1,
+            props.person(t, {
+              ...rider[n],
+              legs: false,
+              back: [
+                [-3, -24],
+                [4, -20],
+                [11, -20],
+              ],
+              front: [
+                [4.6, -24],
+                [8, -18],
+                [13, -19],
+              ],
+            }),
+          ) +
+            t.rod(
+              [
+                [16, -16],
+                [12.4, -20],
+                [9.4, -23.4],
+              ],
+              "metal",
+              3,
+            ) +
+            t.shape(
+              [
+                [-25, -20, 1],
+                [-20, -23, 1],
+                [-13, -17],
+                [8, -16, 1],
+                [19, -16],
+                [26, -9],
+                [27, -4, 1],
+                [-25, -4, 1],
+              ],
+              n ? "teal" : "coral",
+              1.25,
+              0.6,
+            ) +
+            t.shape(titleBox(-30, -8, 31, -1, 3.4), "tire", 1.2, 0.3) +
+            t.shape(sketch.ring(20, -12, 2.2, 7), "yellow", 0.8, 0),
+        ),
+      rush = (x, y, k) =>
+        t.lines(
+          [-9, -15, -21].map((d, i) => [
+            [x - 35 - k * (i % 2 ? 1.3 : 1), y + d],
+            [x - 35, y + d],
+          ]),
+          1.1,
+          "ground",
+        ),
+      floor = (y) =>
+        t.line(
+          [
+            [6, y + 0.4],
+            [100, y - 0.1],
+            [200, y + 0.4],
+            [294, y],
+          ],
+          1.3,
+          "ground",
+        );
+    return titlePicture(
+      "Two bumper cars with the same mass, before and after a collision. Before, one moves at 4 meters per second and the other is at rest. After, they move at 1 and 3. The momentum arrows add up to the same length",
+      sceneLine(
+        [from, from + 4 * unit].map((x) => `M${x} ${rows[0] + 6}V${rows[1] + 20}`).join(""),
+        "muted",
+        1,
+        "2 3",
+      ) +
+        rows.map(floor).join("") +
+        titleWords(6, rows[0] - 40, "before") +
+        rush(84, rows[0], 14) +
+        bumper(0, 84, rows[0]) +
+        bumper(1, 200, rows[0]) +
+        titleWords(98, rows[0] - 32, "4 m/s", 12, "ink") +
+        titleWords(214, rows[0] - 32, "0 m/s", 12, "ink") +
+        titleWords(6, rows[1] - 40, "after") +
+        rush(236, rows[1], 10) +
+        bumper(0, 122, rows[1]) +
+        bumper(1, 236, rows[1]) +
+        titleWords(136, rows[1] - 32, "1 m/s", 12, "ink") +
+        titleWords(250, rows[1] - 32, "3 m/s", 12, "ink") +
+        rows.map((y) => titleWords(from - 12, y + 16, "total p", 12, "muted", "end")).join("") +
+        sceneArrow(from, rows[0] + 12, from + 4 * unit, rows[0] + 12, "bad", 3.2) +
+        sceneArrow(from, rows[1] + 12, from + unit, rows[1] + 12, "bad", 3.2) +
+        sceneArrow(from + unit, rows[1] + 12, from + 4 * unit, rows[1] + 12, "accent", 3.2) +
+        titleWords(150, 185, "equal masses, total p stays the same", 12, "muted", "middle"),
+    );
+  },
 };
 
 /* the older drawings, for the chapters that aren't redrawn yet. viewBox 140 by 122. */
@@ -733,69 +1254,6 @@ function heroFor(n) {
   const A = heroArrow,
     svg = (label, body) =>
       `<svg viewBox="0 0 140 122" role="img" aria-label="${label}" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--muted)">${body}</svg>`;
-  const axes = (xl, yl) =>
-    `<line x1="30" y1="96" x2="132" y2="96" stroke="var(--ink)"/><line x1="30" y1="96" x2="30" y2="10" stroke="var(--ink)"/><text x="134" y="108" text-anchor="end">${xl}</text><text x="34" y="8">${yl}</text>`;
-  /* Chapter 6 */
-  if (n === 6)
-    return svg(
-      "A car going around a curve: velocity points along the track, the acceleration points toward the center",
-      `<circle cx="66" cy="66" r="42" fill="none" stroke="var(--muted)" stroke-width="7" opacity=".35"/><circle cx="66" cy="66" r="1.8" fill="var(--ink)"/>
-      <line x1="66" y1="66" x2="95.7" y2="95.7" stroke="var(--muted)" stroke-dasharray="2 2"/><text x="84" y="80">r</text>
-      <rect x="59" y="19" width="14" height="10" rx="3" fill="var(--accent)"/>${A(74, 24, 112, 24)}${A(66, 31, 66, 52, "var(--accent)", 2.2)}
-      <text x="114" y="27" fill="var(--ink)">v</text><text x="61" y="48" fill="var(--accent)" text-anchor="end">a</text><text x="70" y="118" text-anchor="middle">a = v²/r toward the center</text>`,
-    );
-  /* Chapter 7 */
-  if (n === 7) {
-    const X = (x) => 30 + x * 24,
-      Y = (F) => 96 - F * 4.2;
-    let d = "",
-      ar = `M${X(0.5)} 96`;
-    for (let i = 0; i <= 40; i++) {
-      const x = i / 10,
-        F = 4 + 3 * x;
-      d += (i ? "L" : "M") + X(x) + " " + Y(F).toFixed(1);
-      if (x >= 0.5 && x <= 3.5) ar += `L${X(x)} ${Y(F).toFixed(1)}`;
-    }
-    ar += `L${X(3.5)} 96Z`;
-    return svg(
-      "Force versus position graph; the shaded area under the line is the work done",
-      `<path d="${ar}" fill="var(--accent)" opacity=".25"/>${axes("x (m)", "F (N)")}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
-      <text x="${X(2)}" y="74" text-anchor="middle" fill="var(--ink)" font-size="10">W</text><text x="${X(2)}" y="84" text-anchor="middle">= area</text>`,
-    );
-  }
-  /* Chapter 8 */
-  if (n === 8) {
-    const X = (x) => 81 + x * 24,
-      Y = (U) => 96 - U * 7;
-    let d = "";
-    for (let i = 0; i <= 40; i++) {
-      const x = -2.1 + i * 0.105;
-      d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(2.6 * x * x).toFixed(1);
-    }
-    const E = 8.4,
-      xt = Math.sqrt(E / 2.6);
-    return svg(
-      "Potential energy curve shaped like a bowl with the total energy line; the object turns around where they meet",
-      `<line x1="22" y1="96" x2="136" y2="96" stroke="var(--ink)"/><line x1="22" y1="96" x2="22" y2="10" stroke="var(--ink)"/><text x="26" y="8">U (J)</text><text x="136" y="106" text-anchor="end">x (m)</text>
-      <path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="26" y1="${Y(E)}" x2="134" y2="${Y(E)}" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>
-      <circle cx="${X(-xt).toFixed(1)}" cy="${Y(E)}" r="3" fill="var(--accent)"/><circle cx="${X(xt).toFixed(1)}" cy="${Y(E)}" r="3" fill="var(--accent)"/>
-      <line x1="${X(0.55)}" y1="${Y(E) + 2}" x2="${X(0.55)}" y2="${Y(2.6 * 0.3) - 2}" stroke="var(--muted)"/><text x="${X(0.55) + 3}" y="70">K</text>
-      <text x="${X(0)}" y="${Y(E) - 5}" text-anchor="middle" fill="var(--accent)">E</text><text x="24" y="119">turns where U = E</text>`,
-    );
-  }
-  /* Chapter 9 */
-  if (n === 9) {
-    const ball = (x, y, r, c) =>
-      `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
-    return svg(
-      "Two balls before and after a collision; the total momentum is the same",
-      `<text x="8" y="16">before</text><line x1="8" y1="46" x2="132" y2="46" stroke="var(--grid-line)"/>
-      ${ball(30, 36, 9, "var(--accent)")}${A(41, 36, 76, 36)}${ball(104, 36, 7, "var(--muted)")}
-      <text x="8" y="66">after</text><line x1="8" y1="96" x2="132" y2="96" stroke="var(--grid-line)"/>
-      ${ball(58, 86, 9, "var(--accent)")}${A(69, 86, 80, 86)}${ball(104, 86, 7, "var(--muted)")}${A(113, 86, 136, 86)}
-      <text x="70" y="116" text-anchor="middle">total p stays the same</text>`,
-    );
-  }
   /* Chapter 10 */
   if (n === 10) {
     const cx = 56,
