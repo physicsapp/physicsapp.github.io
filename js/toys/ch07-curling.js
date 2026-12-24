@@ -3,6 +3,7 @@
    TOYS.curling: its name, the names of its parts, and its messages
    curlingToy: the toy itself, drawn part by part as plants bloom
    curlingQuestions: the minigame's questions and answers
+   curlingSceneArt, curlingScene: its pictures
    curlingAnimation: the minigame's animation
    TOYS.curling.game: the minigame's title and button words */
 "use strict";
@@ -321,9 +322,9 @@ function curlingToy(have, label) {
   );
 }
 /* ---------- Chapter 7: curling ----------
-   Top view of the sheet, x along the ice in meters from the release point, g = 10 m/s². A 20 kg stone glides with a
+   Side view of the sheet, x along the ice in meters from the release point, g = 10 m/s². A 20 kg stone glides with a
    constant friction force f, so it slows at a = f/m and stops after d = mv²/(2f) (the work energy theorem: −fd = 0 − ½mv²).
-   The sheet is drawn wider than true scale so the house shows; x is to scale. Under the sheet, a K versus x graph shares the x axis.
+   x is to scale, the people and the stone are bigger than that. Under the ice, a K versus x graph shares the x axis.
    Mission 0 (7.1, 7.2): sweepers hold friction at f; predict how far it slides (the house goes where the student says).
    Mission 1 (7.3): pick the release speed so it stops on the button D away, friction μk.
    Mission 2 (7.4): the thrower pushes for t seconds; pick the average power so it leaves at v and reaches the button.
@@ -460,188 +461,538 @@ function curlingNewMission(k) {
     return m;
   }
 }
-function curlingAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  const c = GAME.pick == null ? null : m.choices[GAME.pick],
-    pre = GAME.state === "pick",
-    ended = t >= F.tEnd - 1e-9 && !pre;
-  /* x range: from just behind the release point to the end of the sheet past the farthest house */
-  const far = m.kind === 0 ? Math.max(...m.choices.map((q) => q.x)) : m.D;
-  const x0 = -2,
+/* ---------- the minigame's pictures ----------
+   Seen exactly from the side: the ice is cut open, so the rings painted under it show as stripes of color. x is to scale, and the
+   graph below shares it. (0, 0) is a spot on the ice. */
+const CURLING_PUSH = 380 /* thousandths of a second the thrower pushes before the stone is let go */,
+  CURLING_REACH = 14; /* how far the push goes, in pixels */
+/* a stone that's still going when it hits the pads is quicker than one that glides to a stop */
+const curlingMs = (F) => CURLING_PUSH + Math.min(4400, 1300 + 170 * F.tEnd);
+const curlingSceneArt = {
+  stone: () => {
+    const t = sketch(1901),
+      body = [
+        [-12.4, -7],
+        [-11, -11.4],
+        [-6, -13.2],
+        [6, -13.2],
+        [11, -11.4],
+        [12.4, -7],
+        [11, -2.4],
+        [6, -0.4],
+        [-6, -0.4],
+        [-11, -2.4],
+      ],
+      grip = [
+        [-5, -13.6],
+        [-5.4, -17.4],
+        [-3, -19],
+        [5.6, -18.6],
+      ];
+    return (
+      t.shape(body, "metal", 1.15, 0.3) +
+      t.fill(
+        [
+          [-12, -8.6, 1],
+          [12, -8.6, 1],
+          [12, -4.8, 1],
+          [-12, -4.8, 1],
+        ],
+        "white",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [-12, -8.6],
+            [0, -8.2],
+            [12, -8.6],
+          ],
+          [
+            [-12, -4.8],
+            [0, -4.4],
+            [12, -4.8],
+          ],
+        ],
+        0.65,
+      ) +
+      t.line(body, 1.1, "pen", true) +
+      t.line(grip, 3.8) +
+      t.line(grip, 2.2, "coral")
+    );
+  },
+  /* the thrower, down in a lunge behind the stone. The throwing arm is drawn while it moves. */
+  thrower: () => {
+    const t = sketch(1907),
+      shoe = (x, y) =>
+        t.shape(
+          [
+            [x - 3, y - 4, 1],
+            [x + 1, y - 4.4],
+            [x + 6, y - 1.6],
+            [x + 5.6, y, 1],
+            [x - 3.4, y, 1],
+          ],
+          "red",
+          0.9,
+          0.2,
+        );
+    return (
+      /* the leg behind */
+      t.rod(
+        [
+          [-37, -12],
+          [-46, -7],
+          [-55, -4],
+        ],
+        "tire",
+        6,
+      ) +
+      sketchFlip(t, -56, -0.6) +
+      /* the leg under the body */
+      t.rod(
+        [
+          [-37, -12],
+          [-25, -15, 1],
+          [-28, -3],
+        ],
+        "tire",
+        6,
+      ) +
+      shoe(-28, 0) +
+      t.shape(
+        [
+          [-42.6, -13],
+          [-38, -19.6],
+          [-26, -31],
+          [-19, -30.6],
+          [-16.6, -25],
+          [-22, -18.6],
+          [-33, -9.4],
+          [-39.6, -8.6],
+        ],
+        "purple",
+        1.1,
+        0.6,
+      ) +
+      t.shape(sketch.ring(-13.6, -36.6, 6.6, 11), "skin-brown", 1.05, 0.2) +
+      t.shape(
+        [
+          [-20.4, -36, 1],
+          [-20, -41.4],
+          [-14, -44.4],
+          [-8, -42],
+          [-6.8, -38.6, 1],
+          [-13, -39.8],
+          [-17, -37.4],
+        ],
+        "hair-dark",
+        0.9,
+        0.2,
+      ) +
+      t.shape(sketch.ring(-21, -43, 3.4, 8), "hair-dark", 0.9, 0.2) +
+      t.dot(-12.4, -36, 0.85) +
+      t.dot(-8.8, -36, 0.85) +
+      t.line(
+        [
+          [-12, -33.4],
+          [-10.2, -32.8],
+          [-8.6, -33.8],
+        ],
+        0.85,
+      )
+    );
+  },
+  /* from the shoulder to the hand, bent at the elbow */
+  arm: (hx, hy) => {
+    const t = sketch(1913),
+      [sx, sy] = [-20.6, -25.6],
+      d = Math.min(24, Math.hypot(hx - sx, hy - sy)),
+      b = Math.sqrt(Math.max(0, 12 * 12 - (d * d) / 4)),
+      e = [(sx + hx) / 2 - ((hy - sy) / d) * b, (sy + hy) / 2 + ((hx - sx) / d) * b];
+    return (
+      t.rod([[sx, sy], e, [hx, hy]], "purple", 5.6) + t.shape(sketch.ring(hx, hy, 2.6, 7), "skin-brown", 0.85, 0.2)
+    );
+  },
+  /* the sweeper walks next to the stone. (0, 0) is where the stone is. down: sweeping, or just walking along with the broom up */
+  sweeper: (down) => {
+    const t = sketch(1931),
+      leg = (n) =>
+        `<g transform="translate(${n === 1 ? -9 : -5.6} -19)">${scenePart(
+          "leg" + n,
+          t.rod(
+            [
+              [0, 0],
+              [0.8, 8],
+              [0, 16],
+            ],
+            "blue",
+            5,
+          ) +
+            t.shape(
+              [
+                [-2.6, 14.6, 1],
+                [1, 14.6],
+                [5, 17],
+                [4.8, 19, 1],
+                [-2.8, 19, 1],
+              ],
+              "yellow",
+              0.85,
+              0.2,
+            ),
+        )}</g>`,
+      broom = (a, b) => {
+        const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+        return (
+          t.shape(sketch.beam(a, b, 2.8), "wood", 0.95, 0.2) +
+          t.shape(
+            sketch.place(
+              sketch.corners(
+                [
+                  [-7, -2.4],
+                  [7, -2.4],
+                  [7.4, 2.6],
+                  [-7.4, 2.6],
+                ],
+                1.2,
+              ),
+              b[0],
+              b[1],
+              down ? 0 : turn - 90,
+            ),
+            "purple",
+            0.95,
+            0.2,
+          )
+        );
+      },
+      hand = (x, y, from) =>
+        t.rod([from, [(from[0] + x) / 2 - 1, (from[1] + y) / 2 + 3], [x, y]], "leaf", 4.6) +
+        t.shape(sketch.ring(x, y, 2.2, 7), "skin-tan", 0.8, 0.2);
+    return (
+      leg(1) +
+      leg(2) +
+      (down ? "" : scenePart("broom", broom([6, -20], [-15, -53]))) +
+      t.shape(
+        down
+          ? [
+              [-13, -20, 1],
+              [-10, -29],
+              [-3, -38],
+              [4, -37],
+              [5, -32],
+              [-1, -24],
+              [-2.4, -17.6, 1],
+              [-12, -17, 1],
+            ]
+          : [
+              [-12.6, -20, 1],
+              [-12, -32],
+              [-8, -37],
+              [-3, -36.6],
+              [-0.4, -32],
+              [-1.6, -17.6, 1],
+              [-12.4, -17.2, 1],
+            ],
+        "leaf",
+        1.1,
+        0.5,
+      ) +
+      (down
+        ? scenePart("broom", hand(9, -29, [0, -34]) + broom([3, -38], [25, -2.6]) + hand(13.6, -21, [1, -33]))
+        : hand(3.4, -24, [-4, -33])) +
+      ((x, y) =>
+        t.shape(sketch.ring(x, y, 6.4, 11), "skin-tan", 1.05, 0.2) +
+        t.shape(
+          [
+            [x - 7, y - 0.6, 1],
+            [x - 6.2, y - 5.4],
+            [x - 1, y - 8],
+            [x + 5, y - 5.6],
+            [x + 6.8, y - 1.6, 1],
+            [x, y - 2.6],
+          ],
+          "yellow",
+          0.95,
+          0.3,
+        ) +
+        t.shape(sketch.ring(x - 1, y - 8.6, 2.1, 7), "page", 0.8, 0) +
+        t.dot(x + 1, y + 0.6, 0.85) +
+        t.dot(x + 4.4, y + 0.6, 0.85) +
+        t.line(
+          [
+            [x + 1, y + 3],
+            [x + 2.8, y + 3.6],
+            [x + 4.4, y + 2.8],
+          ],
+          0.85,
+        ))(...(down ? [6.4, -43] : [-4.6, -43]))
+    );
+  },
+};
+/* a shoe on its toe, for the leg stretched out behind */
+const sketchFlip = (t, x, y) =>
+  t.shape(
+    [
+      [x + 3.4, y - 6, 1],
+      [x + 4, y - 1.4],
+      [x + 1, y, 1],
+      [x - 4, y - 0.4],
+      [x - 4.6, y - 2.6, 1],
+      [x - 0.6, y - 5.4],
+    ],
+    "red",
+    0.9,
+    0.2,
+  );
+function curlingStage(W, H, m) {
+  const far = m.kind === 0 ? Math.max(...m.choices.map((q) => q.x)) : m.D,
     x1 = far + CURLING_END + 0.5,
-    lft = 14,
-    rgt = W - 14,
-    s = (rgt - lft) / (x1 - x0),
-    X = (x) => lft + (x - x0) * s;
-  const sy = Math.min(14, (H * 0.24) / 4.75),
-    yc = 72 + 2.375 * sy,
-    Y = (y) => yc - y * sy,
-    showHouse = m.kind !== 0 || !!c;
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  /* ice */
-  ctx.fillStyle = col("--accent-soft");
-  ctx.fillRect(X(x0), Y(2.375), X(x1) - X(x0), 4.75 * sy);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(X(x0), Y(2.375), X(x1) - X(x0), 4.75 * sy);
-  ctx.strokeStyle = col("--muted");
-  ctx.lineWidth = 1;
-  ctx.setLineDash([4, 3]);
-  ctx.beginPath();
-  ctx.moveTo(X(0), Y(2.375));
-  ctx.lineTo(X(0), Y(-2.375));
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "left";
-  ctx.fillText("let go", X(0) + 3, Y(-2.375) + 10);
-  /* the house, drawn where the target is (mission 0: where the student put it) */
-  const hx = m.kind === 0 ? (c ? c.x : null) : m.D;
-  if (hx != null && showHouse) {
-    const ring = (r, color) => {
-      ctx.fillStyle = col(color);
-      ctx.beginPath();
-      ctx.ellipse(X(hx), yc, r * s, Math.min(r * sy, 2.3 * sy), 0, 0, 7);
-      ctx.fill();
-    };
-    ring(1.83, "--petal-5");
-    ring(1.22, "--paper");
-    ring(0.61, "--petal-1");
-    ring(0.15, "--paper");
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.ellipse(X(hx), yc, 1.83 * s, Math.min(1.83 * sy, 2.3 * sy), 0, 0, 7);
-    ctx.stroke();
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "center";
-    ctx.fillText(
-      m.kind === 0 ? `house ${fmtNum(hx)} m` : `button ${fmtNum(hx)} m`,
-      Math.min(Math.max(X(hx), 48), W - 48),
-      Y(2.375) - 8,
-    );
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(X(hx + CURLING_END), Y(2.375));
-    ctx.lineTo(X(hx + CURLING_END), Y(-2.375));
-    ctx.stroke();
-  } else if (m.kind === 0) {
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText("house: your pick", (X(x0) + X(x1)) / 2, yc);
-  }
-  /* the stone */
-  const p = pre ? { x: 0, v: F.v } : F.at(t),
-    sx = X(p.x);
-  ctx.fillStyle = col("--muted");
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(sx, yc, 6, 0, 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = col("--accent");
-  ctx.fillRect(sx - 1.5, yc - 4, 3, 8);
-  /* K versus x, same x axis as the sheet */
-  const gTop = Y(-2.375) + 40,
-    gBot = H - 30,
+    lft = 60,
+    s = (W - lft - 14) / x1;
+  return { s, x1, lft, ice: 154, gTop: 206, gBot: H - 26, X: (x) => lft + x * s };
+}
+function curlingScene(W, H, m, F, c) {
+  const { s, x1, lft, ice, gTop, gBot, X } = curlingStage(W, H, m),
+    t = sketch(1949),
+    A = curlingSceneArt,
+    hx = m.kind === 0 ? (c ? c.x : null) : m.D,
+    wall = hx == null ? null : X(hx + CURLING_END),
+    end = wall == null ? W + 4 : wall + 9,
     K0 = 0.5 * CURLING_M * F.v * F.v,
-    KY = (k) => gBot - (k / K0) * (gBot - gTop);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(X(x0), gTop - 6);
-  ctx.lineTo(X(x0), gBot);
-  ctx.lineTo(X(x1), gBot);
-  ctx.stroke();
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "left";
-  ctx.fillText("K (J)", X(x0) + 4, gTop - 12);
-  ctx.textAlign = "right";
-  ctx.fillText("x (m)", X(x1), gBot + 20);
-  const st = [2, 5, 10, 20].find((v) => v * s >= 40) || 20;
-  ctx.textAlign = "center";
-  for (let g = 0; g <= x1; g += st) {
-    ctx.strokeStyle = col("--grid-line");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(X(g), gTop);
-    ctx.lineTo(X(g), gBot);
-    ctx.stroke();
-    if (X(g) < X(x1) - 40) {
-      ctx.fillStyle = col("--muted");
-      ctx.fillText(`${g}`, X(g), gBot + 11);
-    }
-  }
-  if (hx != null && showHouse) {
-    ctx.strokeStyle = col("--accent");
-    ctx.setLineDash([4, 3]);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(X(hx), gTop);
-    ctx.lineTo(X(hx), gBot);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.textAlign = "right";
-  ctx.fillStyle = col("--muted");
-  ctx.fillText(`K at let go: ${fmtNum(K0)} J`, X(x1), gTop - 12);
-  if (!pre) {
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(X(0), KY(K0));
-    const q = F.at(t);
-    ctx.lineTo(X(q.x), KY(0.5 * CURLING_M * q.v * q.v));
-    ctx.stroke();
-    if (F.boards && ended) {
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = col("--muted");
-      ctx.lineTo(X(q.x), KY(0));
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-  }
-  /* readout */
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`x = ${fmtNum(p.x)} m   v = ${p.v.toFixed(2)} m/s`, 12, 14);
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "right";
-  ctx.fillText(`friction ${fmtNum(m.f)} N`, W - 12, 30);
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText(`sent: ${c.t}`, 12, 30);
-  }
-  if (ended) {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(F.hit ? "--good" : "--bad");
-    ctx.fillText(
-      F.hit
-        ? "On the button"
-        : F.boards
-          ? "Through the house"
-          : F.house
-            ? `In the house, ${fmtNum(F.miss)} m off`
-            : `${F.dStop < F.target ? "Short" : "Long"} by ${fmtNum(F.miss)} m`,
-      12,
-      46,
-    );
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  }
+    KY = (k) => gBot - (k / K0) * (gBot - gTop),
+    step = [2, 5, 10, 20].find((v) => v * s >= 40) || 20,
+    ticks = [];
+  for (let g = 0; g <= x1 && X(g) < W - 62; g += step) ticks.push(g);
+  /* people watching from behind the boards, but not where the house's sign stands */
+  const fans = [
+      { shirt: "yellow", skin: "skin-tan", hair: "bun", tone: "hair-brown" },
+      { shirt: "teal", skin: "skin-brown", hair: "curly" },
+      { shirt: "pink", skin: "skin-brown", hair: "puffs" },
+      { shirt: "orange", skin: "skin-tan", hair: "cap", tone: "blue" },
+      { shirt: "coral", skin: "skin-brown", hair: "short" },
+    ],
+    spot = hx == null ? W * 0.55 : X(hx),
+    seats = [0.36, 0.5, 0.63, 0.77, 0.92].map((f) => f * W);
+  const rink = [
+      [-1.83, "sky"],
+      [-1.22, "page"],
+      [-0.61, "red"],
+      [0.61, "page"],
+      [1.22, "sky"],
+    ],
+    label = hx == null ? "house: your pick" : `${m.kind === 0 ? "house" : "button"} ${fmtNum(hx)} m`;
+  return (
+    /* the sign over the house, on a pole behind the boards */
+    t.rod(
+      [
+        [spot, ice - 22],
+        [spot + 0.2, 110],
+        [spot, 92],
+      ],
+      "metal",
+      3,
+    ) +
+    props.bullseye(t, spot, 88, 13) +
+    sceneText(
+      Math.min(Math.max(spot, 12 + label.length * 3.4), W - 12 - label.length * 3.4),
+      70,
+      label,
+      "ink",
+      "middle",
+    ) +
+    seats
+      .map((x, i) =>
+        Math.abs(x - spot) < 22
+          ? ""
+          : sceneAt(x, ice - 7 + (i % 2 ? 2.5 : 0), props.person(t, { ...fans[i], legs: false }), 0.84),
+      )
+      .join("") +
+    /* the boards around the rink */
+    t.shape(
+      [
+        [-6, ice - 23, 1],
+        [W * 0.5, ice - 23.4],
+        [W + 6, ice - 23, 1],
+        [W + 6, ice + 2, 1],
+        [-6, ice + 2, 1],
+      ],
+      "blue",
+      1.1,
+      0,
+    ) +
+    t.fill(
+      [
+        [-6, ice - 7, 1],
+        [W + 6, ice - 7, 1],
+        [W + 6, ice, 1],
+        [-6, ice, 1],
+      ],
+      "yellow",
+      0,
+    ) +
+    t.line(
+      [
+        [-6, ice - 7],
+        [W * 0.4, ice - 6.7],
+        [W + 6, ice - 7],
+      ],
+      0.7,
+    ) +
+    [0.44, 0.71, 0.86].map((f) => t.number("7", f * W, ice - 14.6, 9, 1.3, "page")).join("") +
+    /* the floor past the end of the rink, then the ice, cut open */
+    (wall == null ? "" : `<path d="M${end - 4} ${ice}H${W + 2}V${ice + 17}H${end - 4}Z" fill="var(--art-wood)"/>`) +
+    `<path d="M-2 ${ice}H${end}V${ice + 17}H-2Z" fill="var(--art-white)"/>` +
+    (hx == null
+      ? ""
+      : rink
+          .map(
+            ([r, tone], i) =>
+              `<rect x="${X(hx + r).toFixed(1)}" y="${ice + 3.4}" width="${(((i < 4 ? rink[i + 1][0] : 1.83) - r) * s).toFixed(1)}" height="8" fill="var(--art-${tone})"/>`,
+          )
+          .join("") +
+        sceneLine(
+          `M${X(hx - 1.83).toFixed(1)} ${ice + 3.4}H${X(hx + 1.83).toFixed(1)}v8H${X(hx - 1.83).toFixed(1)}Z`,
+          "art-pen",
+          0.8,
+        )) +
+    t.line(
+      [
+        [-6, ice],
+        [W * 0.3, ice + 0.4],
+        [W * 0.7, ice - 0.3],
+        [W + 6, ice],
+      ],
+      1.3,
+    ) +
+    t.line(
+      [
+        [-6, ice + 17],
+        [W * 0.4, ice + 17.4],
+        [W + 6, ice + 17],
+      ],
+      0.95,
+    ) +
+    t.lines(
+      [0.2, 0.47, 0.6, 0.88].map((f, i) => [
+        [f * end, ice + 14],
+        [f * end + 7, ice + 13.4 - (i % 2)],
+      ]),
+      1.2,
+      "sky",
+    ) +
+    /* where the stone is let go */
+    sceneLine(`M${lft} ${ice + 1}v18`, "art-pen", 1.4) +
+    sceneText(lft - 5, ice + 29.4, "let go", "muted", "end") +
+    (wall == null
+      ? ""
+      : t.shape(
+          sketch.corners(
+            [
+              [wall, ice - 21],
+              [wall + 9, ice - 21],
+              [wall + 9, ice + 1],
+              [wall, ice + 1],
+            ],
+            2.6,
+          ),
+          "coral",
+          1.1,
+          0.4,
+        ) +
+        t.lines(
+          [-14, -7].map((y) => [
+            [wall + 0.6, ice + y],
+            [wall + 8.4, ice + y],
+          ]),
+          0.7,
+        )) +
+    /* K against x, right under the ice */
+    sceneGraph(lft, gTop, W - 14, gBot, X, KY, ticks, [0, K0], "K (J)", "x (m)") +
+    (hx == null ? "" : sceneLine(`M${X(hx).toFixed(1)} ${ice + 19}V${gBot}`, "accent", 1.4, "4 3")) +
+    scenePart("curve") +
+    scenePart("walker", A.sweeper(m.kind === 0)) +
+    sceneAt(lft, ice, A.thrower()) +
+    scenePart("stone", A.stone()) +
+    `<g transform="translate(${lft} ${ice})">${scenePart("arm")}</g>` +
+    scenePart("bump", props.burst(t, -5, -20, 9, 200, 330, 5), true) +
+    scenePart("words")
+  );
+}
+function curlingAnimation(t, F, m) {
+  const c = GAME.pick == null ? null : m.choices[GAME.pick],
+    S = openScene((W, H) => curlingScene(W, H, m, F, c));
+  if (!S) return;
+  const { W, H } = S,
+    { s, lft, ice, gTop, gBot, X } = curlingStage(W, H, m),
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    /* first the push, then the stone's clock starts */
+    all = curlingMs(F),
+    played = pre ? 0 : (t / F.tEnd) * all,
+    gone = played >= CURLING_PUSH || ended,
+    now = ended ? F.tEnd : gone ? ((played - CURLING_PUSH) / (all - CURLING_PUSH)) * F.tEnd : 0,
+    push = gone ? 1 : (played / CURLING_PUSH) ** 2,
+    p = pre ? { x: 0, v: F.v } : F.at(now),
+    /* the front of the stone touches the pads when its middle is at the wall */
+    sx = X(p.x) - (F.boards ? Math.min(12, Math.max(0, X(p.x) - X(F.wall) + 12)) : 0) - CURLING_REACH * (1 - push);
+  S.move("stone", sx, ice);
+  S.fill("arm", curlingSceneArt.arm(gone ? 3 : sx - lft + 2, gone ? -21 : -19.4));
+  /* the sweeper waits a little down the ice and walks along once the stone gets there, but never past the pads */
+  const wall = GAME.pick == null && m.kind === 0 ? W * 2 : X(F.wall),
+    wait = lft + 34,
+    walk = wall < wait + 30 ? wall + 24 : Math.min(Math.max(wait, sx), wall - 32),
+    walking = walk > wait && walk < wall - 32.5 && !ended && !pre,
+    stride = walking ? 24 * Math.sin(walk / 6.5) : 0;
+  S.move("walker", walk, ice);
+  S.move("leg1", 0, 0, stride);
+  S.move("leg2", 0, 0, -stride);
+  if (m.kind === 0) S.move("broom", walking ? 2.6 * Math.sin(played / 38) : 0, 0);
+  S.show("bump", F.boards && ended);
+  if (F.boards && ended) S.move("bump", X(F.wall), ice);
+  /* the graph so far */
+  const K0 = 0.5 * CURLING_M * F.v * F.v,
+    KY = (k) => gBot - (k / K0) * (gBot - gTop),
+    K = 0.5 * CURLING_M * p.v * p.v,
+    tip = `${X(p.x).toFixed(1)} ${KY(K).toFixed(1)}`;
+  S.fill(
+    "curve",
+    pre
+      ? ""
+      : sceneLine(`M${lft} ${gTop}L${tip}`, "ink", 2.3) +
+          (F.boards && ended ? sceneLine(`M${tip}V${gBot}`, "muted", 1.6, "3 3") : "") +
+          `<circle cx="${X(p.x).toFixed(1)}" cy="${KY(K).toFixed(1)}" r="3" fill="var(--ink)"/>`,
+  );
+  S.fill(
+    "words",
+    sceneText(12, 18, `x = ${fmtNum(p.x)} m\u00a0\u00a0 v = ${p.v.toFixed(2)} m/s`) +
+      sceneText(W - 12, 34, `friction ${fmtNum(m.f)} N`, "muted", "end") +
+      (c && !pre ? sceneText(12, 34, `sent: ${c.t}`, "accent") : "") +
+      (ended
+        ? sceneText(
+            12,
+            50,
+            F.hit
+              ? "On the button"
+              : F.boards
+                ? "Through the house"
+                : F.house
+                  ? `In the house, ${fmtNum(F.miss)} m off`
+                  : `${F.dStop < F.target ? "Short" : "Long"} by ${fmtNum(F.miss)} m`,
+            F.hit ? "good" : "bad",
+            "start",
+            12,
+          )
+        : ""),
+  );
 }
 TOYS.curling.game = {
   title: "Curl to the button",
   intro: "The stone obeys the work energy theorem exactly. Get the energy right and it stops on the button.",
   names: CURLING_MISSIONS,
   make: curlingNewMission,
-  ms: (m) => 4600,
+  ms: (m) => curlingMs(curlingPhysics(m, m.choices[GAME.pick])),
   sim: (m) => curlingPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
   draw: curlingAnimation,
   outcome: (F, m) => {

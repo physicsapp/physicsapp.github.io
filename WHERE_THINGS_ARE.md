@@ -42,8 +42,10 @@ Inside each file the names follow the same pattern. For the Ferris wheel: `ferri
 the questions and feedback, `ferrisPhysics` the simulation, `ferrisTolerance` how close counts as right, and
 `ferrisAnimation` what plays on screen.
 
-In chapters 1, 4, 8 and 11 the pictures inside the minigame are in the same file: `probeSceneArt`, `catapultSceneArt`, `coasterSceneArt` and
-`merrySceneArt` hold the drawings, and `probeScene`, `catapultScene`, `coasterScene`, `merrySlideScene` and `merryTopScene` put them together.
+The pictures inside the minigame are in the same file too. Names that end in `SceneArt` hold the drawings, like `catapultSceneArt`, and
+names that end in `Scene` put them together, like `catapultScene`. What moves is in the animation. (Chapter 12 names its parts its own way.)
+How long the catapult's stone flies on screen is `catapultFlightMs`, and the curling stone `curlingMs`. For the other minigames it's the `ms` line near
+the end of the file.
 
 Chapter 12 also has free stacking, which opens after its three questions: `booksFree`. The list of books, with their sizes and
 masses, is `BOOKS_SHELF`.
@@ -62,7 +64,7 @@ The "New part" popup is `partPopup` in the same file.
 | Growth stage names (Sprout, Leafy, Budding) | `js/drawings/plants.js` | `stageName` |
 | The small plants, grass, signs and fence in the whole garden | `js/drawings/plants.js` | `miniPlant`, `grassSVG`, `signArt`, `fenceArt` |
 | The pen and color look of the redrawn pictures | `js/drawings/sketch.js` | `line`, `fill`, `shape`, `missing`, `rod`, `puff`, `corners`, `number` |
-| The minigame scenes in the pen and color look (Ch 1 to 6, 8 and 11 so far): words, arrows, moving parts, clouds, trees, signs, the speed trap | `js/drawings/scene.js` | `openScene`, `sceneText`, `sceneArrow`, `props` |
+| What the minigame scenes share: words, arrows, graphs, moving parts, people, clouds, trees, signs, the speed trap | `js/drawings/scene.js` | `openScene`, `sceneText`, `sceneArrow`, `sceneGraph`, `props` |
 | Graphs inside review questions | `js/drawings/question-graphs.js` | `graphSVG` |
 
 ## Pages
@@ -86,7 +88,7 @@ The "New part" popup is `partPopup` in the same file.
 
 All in `style.css`. The colors are near the top: search for `--paper`. The first place it's set is light mode
 and the next two are dark mode, so change a color in all three. Colors that start
-with `art` are for the redrawn pictures: the plants and all the toys. The title drawings and the minigames that aren't redrawn yet
+with `art` are for the pictures: the plants, the toys and the minigames. The title drawings aren't redrawn yet and
 still use `petal`, `stem` and `leaf`.
 
 ## Behind the scenes

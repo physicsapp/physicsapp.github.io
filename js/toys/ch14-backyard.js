@@ -3,6 +3,7 @@
    TOYS.yard: its name, the names of its parts, and its messages
    backyardToy: the toy itself, drawn part by part as plants bloom
    backyardQuestions: the minigame's questions and answers
+   backyardSceneArt, backyardScene: its pictures
    backyardAnimation: the minigame's animation
    TOYS.yard.game: the minigame's title and button words */
 "use strict";
@@ -807,41 +808,6 @@ function backyardNewMission(k) {
     return m;
   }
 }
-/* a kid in a swimsuit: sitting on the raft, or standing on the deck */
-function backyardKid(ctx, col, x, y, c, sit) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.strokeStyle = col(c);
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  if (sit) {
-    ctx.moveTo(0, -2);
-    ctx.lineTo(0, -14);
-    ctx.moveTo(0, -2);
-    ctx.lineTo(6, -2);
-    ctx.lineTo(8, 4);
-    ctx.moveTo(0, -11);
-    ctx.lineTo(5, -6);
-  } else {
-    ctx.moveTo(0, -12);
-    ctx.lineTo(0, -24);
-    ctx.moveTo(0, -12);
-    ctx.lineTo(-3, 0);
-    ctx.moveTo(0, -12);
-    ctx.lineTo(3, 0);
-    ctx.moveTo(0, -21);
-    ctx.lineTo(-5, -15);
-    ctx.moveTo(0, -21);
-    ctx.lineTo(5, -15);
-  }
-  ctx.stroke();
-  ctx.fillStyle = col(c);
-  ctx.beginPath();
-  ctx.arc(0, sit ? -18.5 : -28.5, 4.2, 0, 7);
-  ctx.fill();
-  ctx.restore();
-}
 /* open part of the hose end (a circular segment at the bottom) for a given open fraction */
 function backyardSeg(f) {
   let lo = 0,
@@ -854,395 +820,953 @@ function backyardSeg(f) {
   }
   return (lo + hi) / 2;
 }
+/* ---------- the minigame's pictures ----------
+   All three are flat side views with the ground cut open: the pool, the jack's cylinders under the garage floor, and the lawn. */
+/* the friends on the raft, in the order they climb on */
+const BACKYARD_KIDS = [
+  { shirt: "yellow", pants: "yellow", skin: "skin-brown", hair: "puffs" },
+  { shirt: "teal", pants: "teal", skin: "skin-tan", hair: "short", tone: "hair-brown" },
+  { shirt: "coral", pants: "coral", skin: "skin-brown", hair: "bun" },
+  { shirt: "purple", pants: "purple", skin: "skin-brown", hair: "curly" },
+  { shirt: "orange", pants: "orange", skin: "skin-tan", hair: "long" },
+  { shirt: "blue", pants: "blue", skin: "skin-brown", hair: "short" },
+  { shirt: "pink", pants: "pink", skin: "skin-tan", hair: "bun", tone: "hair-brown" },
+  { shirt: "leaf", pants: "leaf", skin: "skin-brown", hair: "cap", tone: "red" },
+];
+const backyardSceneArt = {
+  /* a friend sitting with the legs forward. (0, 0) is the seat */
+  sitter: (i) => {
+    const t = sketch(2301 + i),
+      o = BACKYARD_KIDS[i % 8],
+      leg = (dy) =>
+        t.rod(
+          [
+            [-1, -3.4 + dy],
+            [8, -4 + dy, 1],
+            [10, 3 + dy],
+          ],
+          o.skin,
+          3.8,
+        );
+    return (
+      leg(-0.8) +
+      sceneAt(
+        0,
+        14.6,
+        props.person(t, {
+          ...o,
+          legs: false,
+          front: [
+            [4.6, -25],
+            [9, -21.4],
+            [11, -18],
+          ],
+        }),
+      ) +
+      leg(0.6) +
+      t.shape(
+        [
+          [-5.6, -3.6, 1],
+          [1, -4.4, 1],
+          [3.6, -5.6],
+          [4, -0.6, 1],
+          [-5, 0, 1],
+        ],
+        o.pants,
+        0.85,
+        0.2,
+      )
+    );
+  },
+  waiter: (i) => props.person(sketch(2311 + i), { ...BACKYARD_KIDS[i % 8], shoes: BACKYARD_KIDS[i % 8].skin }),
+  /* the foam raft: (0, 0) is its top left corner */
+  raft: (w, h) => {
+    const t = sketch(2321),
+      box = sketch.corners(
+        [
+          [0, 0],
+          [w, 0],
+          [w, h],
+          [0, h],
+        ],
+        Math.min(6, h * 0.3),
+      );
+    return (
+      t.fill(box, "page", 0) +
+      t.fill(box, "pink", 0) +
+      [0.12, 0.42, 0.72]
+        .map((f) =>
+          t.fill(
+            [
+              [w * f, 1, 1],
+              [w * (f + 0.14), 1, 1],
+              [w * (f + 0.14), h - 1, 1],
+              [w * f, h - 1, 1],
+            ],
+            "blush",
+            0,
+          ),
+        )
+        .join("") +
+      t.line(box, 1.25, "pen", true)
+    );
+  },
+  /* the front of a car, facing left. (0, 0) is the middle of its front wheel */
+  car: (w) => {
+    const t = sketch(2333);
+    return (
+      t.shape(
+        [
+          [-58, 3, 1],
+          [-61, -9],
+          [-57, -19],
+          [-20, -27, 1],
+          [4, -29, 1],
+          [w, -29, 1],
+          [w, 5, 1],
+          [24, 5, 1],
+          [16, -13],
+          [0, -20],
+          [-16, -13],
+          [-24, 5, 1],
+        ],
+        "teal",
+        1.25,
+        0.8,
+      ) +
+      t.shape(
+        [
+          [-14, -28, 1],
+          [12, -51, 1],
+          [30, -54],
+          [w, -54, 1],
+          [w, -28, 1],
+        ],
+        "teal",
+        1.2,
+        0.4,
+      ) +
+      t.shape(
+        [
+          [-3, -29.6, 1],
+          [15.6, -47, 1],
+          [28, -48.4, 1],
+          [28, -29.6, 1],
+        ],
+        "glass",
+        0.95,
+        0.2,
+      ) +
+      t.shape(
+        [
+          [33, -48.6, 1],
+          [w, -48.6, 1],
+          [w, -29.6, 1],
+          [33, -29.6, 1],
+        ],
+        "glass",
+        0.95,
+        0.2,
+      ) +
+      t.line(
+        [
+          [4, -32],
+          [13, -42],
+        ],
+        1.4,
+        "page",
+      ) +
+      t.lines(
+        [
+          [
+            [30.4, -28],
+            [30.4, 4],
+          ],
+          [
+            [36, -21],
+            [43, -21],
+          ],
+        ],
+        0.95,
+      ) +
+      t.shape(sketch.ring(-55, -13, 4.4, 8, 5), "yellow", 1, 0) +
+      t.shape(
+        sketch.corners(
+          [
+            [-64, -4],
+            [-26, -4],
+            [-26, 4],
+            [-64, 4],
+          ],
+          2.4,
+        ),
+        "metal",
+        1,
+        0.3,
+      ) +
+      t.shape(sketch.ring(0, 0, 18, 14), "tire", 1.2, 0.4) +
+      t.shape(sketch.ring(0, 0, 9.4, 11), "white", 1, 0.2) +
+      t.lines(
+        [0, 1, 2, 3, 4].map((i) => {
+          const a = (i * 2 * Math.PI) / 5 - 1.57;
+          return [
+            [2 * Math.cos(a), 2 * Math.sin(a)],
+            [8 * Math.cos(a), 8 * Math.sin(a)],
+          ];
+        }),
+        0.8,
+      ) +
+      t.dot(0, 0, 1.8)
+    );
+  },
+  /* a jack stand, h tall. (0, 0) is the middle of its foot */
+  stand: (h) => {
+    const t = sketch(2341);
+    return (
+      t.shape(
+        [
+          [-12, 0, 1],
+          [-4, -h + 8, 1],
+          [4, -h + 8, 1],
+          [12, 0, 1],
+          [7, 0, 1],
+          [0, -h + 16, 1],
+          [-7, 0, 1],
+        ],
+        "red",
+        1,
+        0.3,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-6, -h],
+            [6, -h],
+            [6, -h + 8],
+            [-6, -h + 8],
+          ],
+          1,
+        ),
+        "metal",
+        0.95,
+        0.2,
+      )
+    );
+  },
+  /* the end of the hose up close, with your thumb over the top. (0, 0) is its middle, r how wide it is inside */
+  hose: (r, open) => {
+    const t = sketch(2351),
+      cut = open == null ? null : r - backyardSeg(open) * r,
+      w = r + 6;
+    return (
+      t.shape(sketch.ring(0, 0, r + 6, 14), "leaf", 1.15, 0.3) +
+      `<circle r="${r}" fill="var(--art-blue)" stroke="var(--art-pen)" stroke-width="1.2"/>` +
+      t.lines(
+        [
+          [
+            [-r * 0.5, r * 0.5],
+            [-r * 0.1, r * 0.62],
+          ],
+          [
+            [r * 0.24, r * 0.3],
+            [r * 0.56, r * 0.42],
+          ],
+        ],
+        1.2,
+        "page",
+      ) +
+      (cut == null
+        ? ""
+        : t.shape(
+            [
+              [-w + 3, -r - 23, 1],
+              [-w, -r],
+              [-w + 0.6, cut - 6, 1],
+              [-w + 5, cut, 1],
+              [w - 5, cut, 1],
+              [w - 0.6, cut - 6, 1],
+              [w, -r],
+              [w - 3, -r - 23, 1],
+            ],
+            "skin-brown",
+            1.15,
+            0,
+          ) +
+          t.shape(
+            sketch.place(
+              [
+                [-9, -9, 1],
+                [9, -9, 1],
+                [10, 1],
+                [6, 7],
+                [-6, 7],
+                [-10, 1],
+              ],
+              0,
+              cut - 10,
+            ),
+            "blush",
+            0.9,
+            0,
+          ) +
+          t.lines(
+            [-r - 12, -r - 7].map((y) => [
+              [-8, y],
+              [0, y + 1.4],
+              [8, y],
+            ]),
+            0.9,
+          ))
+    );
+  },
+  bucket: (w, h) => {
+    const t = sketch(2357);
+    return (
+      t.shape(
+        [
+          [-w / 2, -h, 1],
+          [w / 2, -h, 1],
+          [w * 0.38, 0, 1],
+          [-w * 0.38, 0, 1],
+        ],
+        "red",
+        1.1,
+        0.3,
+      ) +
+      t.line(
+        [
+          [-w * 0.46, -h + 4],
+          [w * 0.46, -h + 4],
+        ],
+        0.8,
+      )
+    );
+  },
+};
+/* from a shoulder to a hand, bent down at the elbow */
+const backyardArm = (t, [sx, sy], [hx, hy], reach, tone, w) => {
+  const d = Math.min(reach - 0.5, Math.hypot(hx - sx, hy - sy)),
+    b = Math.sqrt(Math.max(0, (reach * reach) / 4 - (d * d) / 4));
+  return t.rod(
+    [
+      [sx, sy],
+      [(sx + hx) / 2 - ((hy - sy) / d) * b, (sy + hy) / 2 + ((hx - sx) / d) * b],
+      [hx, hy],
+    ],
+    tone,
+    w,
+  );
+};
+function backyardStage(W, H, m) {
+  if (m.kind === 0) {
+    const water = Math.round(H * 0.6),
+      sc = (W * 0.56) / m.L,
+      rw = m.L * sc,
+      x0 = (W - rw) / 2 + 8;
+    /* heights are drawn twice as tall, so the raft's few centimeters show */
+    return { water, up: sc * 2, rw, x0, high: m.t * sc * 2, deck: Math.max(18, x0 - 44), wall: W - 14 };
+  }
+  if (m.kind === 1) {
+    const floor = H - 126,
+      bot = H - 30,
+      px = Math.min(13, (W * 0.34) / m.d2);
+    return {
+      floor,
+      bot,
+      small: { x: W * 0.235, w: m.d1 * px },
+      big: { x: W * 0.64, w: m.d2 * px },
+      piston: floor + 38,
+      wheel: floor - 18 - BACKYARD_DOWN * 240,
+      wx: W * 0.64 + 42,
+    };
+  }
+  const x0 = 34,
+    sc = Math.min(46, (W - x0 - 14) / (1.55 * m.D)),
+    ground = H - 30;
+  return { x0, sc, ground, X: (x) => x0 + x * sc, Y: (y) => ground - y * sc, far: (W - x0 - 14) / sc };
+}
+function backyardScene(W, H, m, F, c) {
+  const t = sketch(2371),
+    A = backyardSceneArt,
+    G = backyardStage(W, H, m),
+    say = (x, y, s, anchor = "start", tone = "art-pen") => sceneText(x, y, s, tone, anchor, 0, "");
+  if (m.kind === 0) {
+    const { water, rw, x0, high, deck, wall } = G,
+      n = F.show || m.N + 1,
+      hedge = Array.from({ length: Math.round(W / 26) + 2 }, (_, i) => [
+        -14 + i * 26,
+        water - 40 - (i % 2 ? 9 : 0) - 5 * Math.sin(i * 1.7),
+        i % 2 ? 0 : 1,
+      ]);
+    return (
+      props.sun(t, W - 34, 96, 10) +
+      props.cloud(t, W * 0.24, 92, 1.1) +
+      props.cloud(t, W * 0.58, 78, 0.85) +
+      /* a hedge behind the pool */
+      t.shape([...hedge, [W + 14, water + 8, 1], [-14, water + 8, 1]], "leaf", 1.05, 0.4) +
+      t.lines(
+        [0.18, 0.4, 0.61, 0.83].map((f, i) => [
+          [W * f, water - 24 - (i % 2) * 5],
+          [W * f + 5, water - 21 - (i % 2) * 5],
+          [W * f + 10, water - 24.6 - (i % 2) * 5],
+        ]),
+        0.8,
+      ) +
+      /* the pool, cut open */
+      `<rect x="-2" y="${water}" width="${W + 4}" height="${H - water + 2}" fill="var(--art-blue)"/>` +
+      `<g transform="translate(${x0.toFixed(1)} 0)">${scenePart("raft", A.raft(rw, high))}</g>` +
+      Array.from({ length: Math.min(n, 9) }, (_, i) => scenePart(`kid${i + 1}`, A.sitter(i), true)).join("") +
+      /* water in front, so what's under the surface looks wet */
+      `<rect x="-2" y="${water}" width="${W + 4}" height="${H - water + 2}" fill="var(--art-blue)" opacity=".5"/>` +
+      t.lines(
+        [
+          [0.3, 0.52],
+          [0.62, 0.4],
+          [0.44, 0.74],
+          [0.78, 0.66],
+          [0.24, 0.86],
+        ].map(([f, g]) => {
+          const x = W * f,
+            y = water + (H - water) * g;
+          return [
+            [x, y],
+            [x + 6, y - 2],
+            [x + 12, y],
+            [x + 18, y - 2],
+          ];
+        }),
+        1,
+        "page",
+      ) +
+      scenePart(
+        "bubbles",
+        t.lines(
+          [0.2, 0.36, 0.52, 0.7, 0.84].map((f, i) =>
+            sketch
+              .ring(x0 + rw * f, water + 46 + ((i * 17) % 30), 2.6 + (i % 2), 6)
+              .concat([[x0 + rw * f + 2.6 + (i % 2), water + 46 + ((i * 17) % 30)]]),
+          ),
+          0.9,
+          "page",
+        ),
+        true,
+      ) +
+      t.line(
+        Array.from({ length: Math.round(W / 22) + 2 }, (_, i) => [i * 22 - 8, water + (i % 2 ? 1.1 : -0.9)]),
+        1.35,
+      ) +
+      /* the two sides */
+      [
+        [-6, deck],
+        [wall, W + 6],
+      ]
+        .map(
+          ([a, b], i) =>
+            t.shape(
+              sketch.corners(
+                [
+                  [a, water - 9],
+                  [b, water - 9],
+                  [b, H + 8],
+                  [a, H + 8],
+                ],
+                2,
+              ),
+              "white",
+              1.15,
+              0,
+            ) +
+            t.shape(
+              sketch.corners(
+                [
+                  [a, water - 15],
+                  [i ? b : b + 5, water - 15],
+                  [i ? b : b + 5, water - 8],
+                  [i ? a - 5 : a, water - 8],
+                ],
+                1.4,
+              ),
+              "wood",
+              1.05,
+              0.3,
+            ),
+        )
+        .join("") +
+      Array.from({ length: 8 }, (_, i) =>
+        scenePart(`wait${i}`, `<g transform="scale(.72)">${A.waiter(i)}</g>`, true),
+      ).join("") +
+      scenePart("depth") +
+      sceneText(W - 22, H - 8, "heights drawn 2 times taller", "art-pen", "end", 0, "") +
+      scenePart("words")
+    );
+  }
+  if (m.kind === 1) {
+    const { floor, bot, small: a, big: b } = G,
+      wellA = [a.x - a.w / 2, a.x + a.w / 2],
+      wellB = [b.x - b.w / 2, b.x + b.w / 2],
+      pipe = bot - 13,
+      cut = `M${wellA[0]} ${floor}V${bot}H${wellB[1]}V${floor}M${wellA[1]} ${floor}V${pipe}H${wellB[0]}V${floor}`;
+    return (
+      /* the garage: a wall with tools on it */
+      `<rect x="-2" y="74" width="${W + 4}" height="${floor - 74}" fill="var(--art-cream)"/>` +
+      t.line(
+        [
+          [-6, 74],
+          [W * 0.5, 74.4],
+          [W + 6, 74],
+        ],
+        1,
+        "ground",
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [14, 88],
+            [W * 0.3, 88],
+            [W * 0.3, 122],
+            [14, 122],
+          ],
+          2,
+        ),
+        "wood",
+        1,
+        0.4,
+      ) +
+      t.rod(
+        [
+          [26, 96],
+          [26.4, 105],
+          [26, 114],
+        ],
+        "metal",
+        3.4,
+      ) +
+      t.shape(sketch.ring(26, 95, 4, 8), "metal", 0.95, 0) +
+      t.rod(
+        [
+          [44, 100],
+          [44.2, 108],
+          [44, 116],
+        ],
+        "red",
+        4,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [37, 93],
+            [51, 93],
+            [51, 100],
+            [37, 100],
+          ],
+          1.6,
+        ),
+        "metal",
+        0.95,
+        0,
+      ) +
+      t.shape(sketch.ring(68, 104, 8, 10), "tire", 0.95, 0) +
+      t.shape(sketch.ring(68, 104, 4, 8), "cream", 0.8, 0) +
+      scenePart("stand", A.stand(floor - G.wheel - 5)) +
+      /* under the floor: the two cylinders and the pipe between them */
+      `<rect x="-2" y="${floor}" width="${W + 4}" height="${H - floor + 2}" fill="var(--art-white)"/>` +
+      t.lines(
+        [0.06, 0.42, 0.93, 0.5].map((f, i) => [
+          [W * f, floor + 22 + ((i * 23) % 50)],
+          [W * f + 6, floor + 21.4 + ((i * 23) % 50)],
+        ]),
+        0.8,
+      ) +
+      `<path d="M${wellA[0]} ${floor}V${bot}H${wellB[1]}V${floor}H${wellB[0]}V${pipe}H${wellA[1]}V${floor}Z" fill="var(--art-page)"/>` +
+      scenePart("oil") +
+      sceneLine(cut, "art-pen", 1.6) +
+      t.lines(
+        [
+          [-6, wellA[0]],
+          [wellA[1], wellB[0]],
+          [wellB[1], W + 6],
+        ].map(([p, q]) => [
+          [p, floor],
+          [(p + q) / 2, floor + 0.4],
+          [q, floor],
+        ]),
+        1.4,
+      ) +
+      say(a.x, bot + 15, `${m.d1} cm`, "middle") +
+      say(b.x, bot + 15, `${m.d2} cm`, "middle") +
+      scenePart(
+        "small",
+        t.rod(
+          [
+            [0, 0],
+            [0.2, -36],
+            [0, -70],
+          ],
+          "metal",
+          4,
+        ) +
+          t.rod(
+            [
+              [-9, -71],
+              [0, -71.4],
+              [9, -71],
+            ],
+            "red",
+            4.6,
+          ) +
+          t.shape(
+            sketch.corners(
+              [
+                [-a.w / 2 + 1, 0],
+                [a.w / 2 - 1, 0],
+                [a.w / 2 - 1, 9],
+                [-a.w / 2 + 1, 9],
+              ],
+              1.4,
+            ),
+            "metal",
+            1,
+            0,
+          ),
+      ) +
+      scenePart(
+        "big",
+        t.shape(
+          sketch.corners(
+            [
+              [-7, 0],
+              [-7, G.wheel - G.piston - 3],
+              [7, G.wheel - G.piston - 3],
+              [7, 0],
+            ],
+            1.4,
+          ),
+          "metal",
+          1.1,
+          0.2,
+        ) +
+          t.shape(
+            sketch.corners(
+              [
+                [-15, G.wheel - G.piston - 1],
+                [15, G.wheel - G.piston - 1],
+                [15, G.wheel - G.piston + 5],
+                [-15, G.wheel - G.piston + 5],
+              ],
+              1.6,
+            ),
+            "red",
+            1.05,
+            0.2,
+          ) +
+          t.shape(
+            sketch.corners(
+              [
+                [-b.w / 2 + 1, 0],
+                [b.w / 2 - 1, 0],
+                [b.w / 2 - 1, 10],
+                [-b.w / 2 + 1, 10],
+              ],
+              1.4,
+            ),
+            "metal",
+            1.05,
+            0,
+          ),
+      ) +
+      scenePart("car", A.car(W - G.wx + 12)) +
+      sceneAt(
+        a.x - 25,
+        floor,
+        props.person(t, {
+          shirt: "orange",
+          pants: "blue",
+          skin: "skin-brown",
+          hair: "curly",
+          back: [
+            [0, -25],
+            [0.2, -24.6],
+            [0.4, -24],
+          ],
+          front: [
+            [0, -25],
+            [0.2, -24.6],
+            [0.4, -24],
+          ],
+        }),
+        1.2,
+      ) +
+      scenePart("push") +
+      scenePart("words")
+    );
+  }
+  /* mission 2: the lawn, to scale */
+  const { x0, sc, ground, X, Y, far } = G,
+    size = (1.6 * sc) / 44,
+    /* your hand, in the drawing's own size */
+    hand = [13, (-m.h * sc) / size],
+    step = sc < 40 && far > 7 ? 2 : 1,
+    bx = W - 12 - 78,
+    by = 60,
+    r = 21;
+  let ticks = "";
+  for (let x = 0; x <= far + 1e-9; x += step)
+    ticks +=
+      sceneLine(`M${X(x).toFixed(1)} ${ground + 9}v4`, "art-pen", 1.2) +
+      say(Math.min(X(x), W - 18), H - 5, `${x} m`, "middle");
+  return (
+    props.sun(t, 32, 84, 10) +
+    props.cloud(t, W * 0.36, 82, 1.1) +
+    props.cloud(t, W * 0.56, 112, 0.8) +
+    props.tree(t, W * 0.42, ground, 74) +
+    props.bush(t, W * 0.56, ground, 1.05) +
+    /* the fence at the far end */
+    t.lines(
+      [-24, -11].map((y) => [
+        [W - 74, ground + y],
+        [W + 6, ground + y + 0.4],
+      ]),
+      2.4,
+    ) +
+    [0, 1, 2, 3, 4]
+      .map((i) =>
+        t.shape(
+          [
+            [W - 72 + i * 16, ground + 1, 1],
+            [W - 72 + i * 16, ground - 29, 1],
+            [W - 67 + i * 16, ground - 35, 1],
+            [W - 62 + i * 16, ground - 29, 1],
+            [W - 62 + i * 16, ground + 1, 1],
+          ],
+          "wood",
+          0.95,
+          0.3,
+        ),
+      )
+      .join("") +
+    props.band(W, ground, H + 2, "turf") +
+    t.line(
+      [
+        [-6, ground],
+        [W * 0.5, ground + 0.4],
+        [W + 6, ground],
+      ],
+      1.3,
+    ) +
+    ticks +
+    scenePart("still", "", true) +
+    /* the hose lies on the grass and comes up to your hand */
+    t.rod(
+      [
+        [-8, ground - 2],
+        [X(0) - 22, ground - 2.4],
+        [X(0) - 13, ground - 9],
+        [X(0) - 11, Y(m.h) + 10],
+        [X(0) - 4, Y(m.h) + 0.6],
+        [X(0), Y(m.h)],
+      ],
+      "leaf",
+      5,
+    ) +
+    scenePart("jet") +
+    sceneAt(
+      X(0) - hand[0] * size,
+      ground + 1,
+      props.person(t, {
+        shirt: "coral",
+        pants: "blue",
+        skin: "skin-brown",
+        hair: "bun",
+        back: [
+          [-4.4, -25],
+          [2, -22],
+          [hand[0] - 3, hand[1] + 1.4],
+        ],
+        front: [[4.6, -25], [8, (-25 + hand[1]) / 2 + 3.4], hand],
+      }),
+      size,
+    ) +
+    sceneAt(X(m.D), ground + 1, A.bucket(Math.max(18, 0.4 * sc), Math.max(14, 0.34 * sc))) +
+    scenePart("splash", "", true) +
+    /* the end of the hose, up close */
+    t.shape(
+      sketch.corners(
+        [
+          [bx, by],
+          [bx + 78, by],
+          [bx + 78, by + 98],
+          [bx, by + 98],
+        ],
+        5,
+      ),
+      "cream",
+      1.1,
+      0.3,
+    ) +
+    `<svg x="${bx + 1}" y="${by + 1}" width="76" height="80" viewBox="-38 -45 76 80">${A.hose(r, c ? c.f : null)}</svg>` +
+    sceneLine(`M${bx + 1} ${by + 81}h76`, "art-pen", 0.9) +
+    say(bx + 39, by + 93, c ? `${fmtNum(100 * c.f)}% open` : "hose end", "middle") +
+    scenePart("words")
+  );
+}
 function backyardAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
   const c = GAME.pick == null ? null : m.choices[GAME.pick],
     pre = GAME.state === "pick",
+    S = openScene((W, H) => backyardScene(W, H, m, F, c));
+  if (!S) return;
+  const { W, H } = S,
+    G = backyardStage(W, H, m),
     ended = t >= F.tEnd - 1e-9 && !pre,
-    tt = pre ? 0 : Math.min(t, F.tEnd);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  const result = (ok, txt) => {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(ok ? "--good" : "--bad");
-    ctx.fillText(txt, 12, 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  };
+    tt = pre ? 0 : Math.min(t, F.tEnd),
+    sp = "\u00a0\u00a0 ",
+    say = (y, s, tone, bold) => sceneText(12, y, s, tone, "start", bold),
+    right = (y, s, tone = "muted") => sceneText(W - 12, y, s, tone, "end"),
+    result = (s) => (ended ? say(50, s, F.hit ? "good" : "bad", 12) : "");
   if (m.kind === 0) {
-    const Ys = Math.round(H * 0.6),
-      sc = (W * 0.56) / m.L,
-      VX = 2,
-      rw = m.L * sc,
-      rx0 = (W - rw) / 2 + 8,
-      th = m.t * sc * VX,
-      dk = Math.max(16, rx0 - 46);
-    const d = F.depth(pre ? 0 : tt),
-      top = Ys - (m.t - d) * sc * VX,
-      bot = top + th;
-    /* deck on both sides, pool water between */
-    ctx.fillStyle = col("--muted");
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(0, Ys - 14, dk, H);
-    ctx.fillRect(W - 14, Ys - 14, 14, H);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(0, Ys - 14);
-    ctx.lineTo(dk, Ys - 14);
-    ctx.lineTo(dk, H);
-    ctx.moveTo(W, Ys - 14);
-    ctx.lineTo(W - 14, Ys - 14);
-    ctx.lineTo(W - 14, H);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent-soft");
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.3;
-    ctx.fillRect(rx0, top, rw, th);
-    ctx.strokeRect(rx0, top, rw, th);
-    const nOn = pre ? 0 : F.count(tt),
-      show = pre ? 0 : F.show;
-    const cols = ["--petal-1", "--petal-3", "--petal-4", "--petal-6", "--leaf", "--petal-2", "--petal-5", "--accent"];
-    for (let k = 1; k <= nOn; k++) {
-      const xk = rx0 + (rw * (k - 0.5)) / show - 4,
-        u = Math.min(1, (tt - F.arrive(k)) / 0.3),
-        yk = top - (1 - u) * (1 - u) * 34;
-      backyardKid(ctx, col, xk, yk, cols[(k - 1) % 8], true);
-    }
-    /* water drawn over the raft so the part below the surface looks wet */
-    ctx.fillStyle = col("--petal-5");
-    ctx.globalAlpha = 0.28;
-    ctx.fillRect(dk, Ys, W - 14 - dk, H - Ys);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--petal-5");
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(dk, Ys);
-    ctx.lineTo(W - 14, Ys);
-    ctx.stroke();
-    /* friends still waiting on the deck */
-    if (c) {
-      const wait = pre ? c.n : c.n - nOn,
-        showW = Math.min(2, Math.max(0, wait));
-      for (let i = 0; i < showW; i++) backyardKid(ctx, col, 10 + i * 14, Ys - 14, cols[(nOn + i) % 8], false);
-      if (wait > 0 && !pre) {
-        ctx.fillStyle = col("--muted");
-        ctx.textAlign = "left";
-        ctx.fillText(wait > 2 ? `+${(wait - 2).toLocaleString("en-US")} more` : "waiting", 4, Ys - 58);
+    const { water, up, rw, x0, high, deck } = G,
+      d = F.depth(tt),
+      top = water - (m.t - d) * up,
+      on = pre ? 0 : F.count(tt),
+      show = F.show,
+      k = Math.max(0.52, Math.min(0.86, rw / show / 27)),
+      seat = (i) => x0 + (rw * (i - 0.5)) / show - 3 * k;
+    S.move("raft", 0, top);
+    for (let i = 1; i <= show; i++) {
+      /* a hop from the deck onto the raft */
+      const u = pre ? 0 : Math.min(1, (tt - F.arrive(i) + 0.26) / 0.56);
+      S.show(`kid${i}`, u > 0);
+      if (u > 0) {
+        const x1 = seat(i),
+          x = deck - 6 + (x1 - deck + 6) * u,
+          y = water - 24 + (top - water + 24) * u - 30 * 4 * u * (1 - u) * (0.5 + (x1 - deck) / W);
+        S.move(`kid${i}`, x, y, 0, k);
       }
     }
-    /* depth of the raft's bottom, and the gauge pressure there */
-    const ax = rx0 + rw + 12;
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.moveTo(ax, Ys);
-    ctx.lineTo(ax, bot);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(ax - 4, bot);
-    ctx.lineTo(ax + 4, bot);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText("d", ax + 4, (Ys + bot) / 2);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText("heights drawn 2 times taller", W - 20, H - 12);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`friends on: ${nOn}   d = ${(Math.min(d, m.t + 0.1) * 100).toFixed(1)} cm`, 12, 14);
-    ctx.textAlign = "right";
-    ctx.fillText(`gauge p = ${((BACKYARD_RHO * BACKYARD_G * Math.min(d, m.t)) / 1000).toFixed(2)} kPa`, W - 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText(`you said: ${c.t}`, 12, 30);
-      const fb = (m.t - d) * 100;
-      ctx.textAlign = "right";
-      ctx.fillStyle = col(fb > 0 ? "--muted" : "--bad");
-      ctx.fillText(fb > 0 ? `top ${fb.toFixed(1)} cm above water` : "top under water", W - 12, 30);
+    /* friends still waiting on the deck */
+    const gone = pre ? 0 : Array.from({ length: show }, (_, i) => tt > F.arrive(i + 1) - 0.26).filter(Boolean).length,
+      wait = c ? (pre ? c.n : c.n - gone) : 0,
+      spots = Math.min(wait, deck > 34 ? 2 : 1);
+    for (let i = 0; i < 8; i++) {
+      const place = (i - (gone % 8) + 8) % 8;
+      S.show(`wait${i}`, place < spots);
+      if (place < spots) S.move(`wait${i}`, deck - 8 - place * 17, water - 15);
     }
-    if (ended) result(F.hit, F.hit ? "Spot on" : F.sunk ? "It went under" : "Room to spare");
+    S.show("bubbles", !pre && F.sunk && d > m.t);
+    if (!pre && F.sunk && d > m.t) S.move("bubbles", 0, -18 * ((d - m.t) / 0.1));
+    const ax = x0 + rw + 12,
+      bot = top + high;
+    S.fill(
+      "depth",
+      (bot - water > 1
+        ? sceneLine(`M${ax} ${water}V${bot.toFixed(1)}`, "art-pen", 1.3, "3 3") +
+          sceneLine(`M${ax - 5} ${bot.toFixed(1)}h10`, "art-pen", 1.3)
+        : "") +
+        (bot - water > 13 ? sceneText(ax + 4, (water + bot) / 2 + 4, "d", "art-pen", "start", 0, "") : "") +
+        (wait > spots && !pre
+          ? sceneText(4, water - 58, `+${(wait - spots).toLocaleString("en-US")} more`, "ink")
+          : ""),
+    );
+    const free = (m.t - d) * 100;
+    S.fill(
+      "words",
+      say(18, `friends on: ${on}${sp}d = ${(Math.min(d, m.t + 0.1) * 100).toFixed(1)} cm`) +
+        right(34, `gauge p = ${((BACKYARD_RHO * BACKYARD_G * Math.min(d, m.t)) / 1000).toFixed(2)} kPa`, "ink") +
+        (c && !pre
+          ? say(34, `you said: ${c.t}`, "accent") +
+            right(
+              50,
+              free > 0 ? `top ${free.toFixed(1)} cm above water` : "top under water",
+              free > 0 ? "muted" : "bad",
+            )
+          : "") +
+        result(F.hit ? "Spot on" : F.sunk ? "It went under" : "Room to spare"),
+    );
     return;
   }
   if (m.kind === 1) {
-    const gy = H - 26,
-      px = Math.min(14, (W * 0.36) / m.d2),
-      xs = W * 0.2,
-      xb = W * 0.62,
-      ws = m.d1 * px,
-      wb = m.d2 * px,
-      cylTop = gy - 150,
-      base = gy - 14;
-    const y = pre ? 0 : F.y(tt),
+    const { floor, bot, small: a, big: b, piston, wheel, wx } = G,
+      y = pre ? 0 : F.y(tt),
       ly = y * 240,
-      /* oil only moves from one cylinder to the other: when the big piston rises, the small one goes down */
-      sy = Math.max(-30, Math.min(70, ly * m.ratio));
-    const pb = gy - 118 - ly,
-      ps = gy - 118 + sy;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(W, gy);
-    ctx.stroke();
-    /* oil: both cylinders and the channel under them */
-    ctx.fillStyle = col("--petal-2");
-    ctx.globalAlpha = 0.45;
-    ctx.fillRect(xs - ws / 2, ps + 10, ws, base - ps - 10);
-    ctx.fillRect(xb - wb / 2, pb + 10, wb, base - pb - 10);
-    ctx.fillRect(xs + ws / 2, base - 14, xb - wb / 2 - xs - ws / 2, 14);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(xs - ws / 2, cylTop);
-    ctx.lineTo(xs - ws / 2, base);
-    ctx.lineTo(xb + wb / 2, base);
-    ctx.lineTo(xb + wb / 2, cylTop);
-    ctx.moveTo(xs + ws / 2, cylTop);
-    ctx.lineTo(xs + ws / 2, base - 14);
-    ctx.lineTo(xb - wb / 2, base - 14);
-    ctx.lineTo(xb - wb / 2, cylTop);
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.fillRect(xs - ws / 2 + 1, ps, ws - 2, 10);
-    ctx.fillRect(xb - wb / 2 + 1, pb, wb - 2, 10);
-    ctx.strokeRect(xs - ws / 2 + 1, ps, ws - 2, 10);
-    ctx.strokeRect(xb - wb / 2 + 1, pb, wb - 2, 10);
-    /* lift rod and the front of the car */
-    const cb = pb - 36;
-    ctx.fillStyle = col("--muted");
-    ctx.fillRect(xb - 6, cb, 12, pb - cb);
-    ctx.strokeRect(xb - 6, cb, 12, pb - cb);
-    const wx = Math.min(W - 24, xb + wb / 2 + 26),
-      wr = 18;
-    ctx.fillStyle = col("--card");
-    ctx.beginPath();
-    ctx.roundRect(xb - 80, cb - 30, W - xb + 100, 30, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = col("--accent-soft");
-    ctx.beginPath();
-    ctx.roundRect(xb - 40, cb - 52, W - xb + 60, 24, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = col("--ink");
-    ctx.beginPath();
-    ctx.arc(wx, cb - 4, wr, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = col("--muted");
-    ctx.beginPath();
-    ctx.arc(wx, cb - 4, 7, 0, 7);
-    ctx.fill();
-    /* your push */
-    const ah = pre ? 0 : 1;
-    ctx.strokeStyle = col("--accent");
-    ctx.fillStyle = col("--accent");
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(xs, ps - 44);
-    ctx.lineTo(xs, ps - 6);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(xs - 6, ps - 12);
-    ctx.lineTo(xs, ps - 2);
-    ctx.lineTo(xs + 6, ps - 12);
-    ctx.fill();
-    ctx.textAlign = "left";
-    ctx.fillText("F₁", xs - 5, ps - 60);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText(`${m.d1} cm`, xs, base + 8);
-    ctx.fillText(`${m.d2} cm`, xb, base + 8);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(1)} s   car moved ${(y * 100).toFixed(1)} cm`, 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`push: ${c.t}`, 12, 30);
-      const p = c.F / m.A1;
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(`oil p = ${fmtNum(p / 1e6)} MPa`, W - 12, 30);
-      ctx.fillText(`lift ${numberText(c.F * m.ratio)} N`, W - 12, 46);
-      ctx.fillText(`weight ${numberText(m.F2)} N`, W - 12, 62);
-    } else {
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(`weight on jack ${numberText(m.F2)} N`, W - 12, 30);
-    }
-    if (ended) result(F.hit, F.hit ? "Held steady" : F.up ? "Shot up" : "Car dropped");
+      /* oil only moves from one cylinder to the other: when the big piston rises, the small one goes down. It's drawn less than it is. */
+      sy = Math.max(-24, Math.min(24, ly * 1.2)),
+      ps = piston + sy;
+    S.move("small", a.x, ps);
+    S.move("big", b.x, piston - ly);
+    S.move("car", wx, wheel - ly);
+    S.fill(
+      "oil",
+      `<path d="M${a.x - a.w / 2} ${(ps + 5).toFixed(1)}V${bot}H${b.x + b.w / 2}V${(piston - ly + 5).toFixed(1)}H${b.x - b.w / 2}V${bot - 13}H${a.x + a.w / 2}V${(ps + 5).toFixed(1)}Z" fill="var(--art-orange)"/>`,
+    );
+    /* the jack stand slides under once the car holds still */
+    const under = F.hit && !pre ? Math.max(0, Math.min(1, (tt - 0.8) / 1.2)) : 0,
+      ease = under * under * (3 - 2 * under);
+    S.move("stand", W + 6 - ease * (W + 6 - (wx + 34 < W - 10 ? wx + 34 : W - 12)), floor);
+    /* your arms, and the push */
+    const s = sketch(2381),
+      hx = a.x - 5,
+      hy = ps - 73,
+      px = a.x - 25;
+    S.fill(
+      "push",
+      backyardArm(s, [px - 2, floor - 30], [hx - 1, hy], 34, "skin-brown", 4) +
+        backyardArm(s, [px + 4, floor - 30], [hx + 7, hy], 34, "skin-brown", 4) +
+        sceneArrow(a.x + 17, hy - 24, a.x + 17, hy + 5, "art-plum-back", 2.8) +
+        sceneText(a.x + 25, hy - 10, "F₁", "art-plum-back", "start", 0, ""),
+    );
+    S.fill(
+      "words",
+      say(18, `t = ${tt.toFixed(1)} s${sp}car moved ${(y * 100).toFixed(1).replace("-", "−")} cm`) +
+        (c && !pre
+          ? say(34, `push: ${c.t}`, "accent") +
+            right(34, `oil p = ${fmtNum(c.F / m.A1 / 1e6)} MPa`) +
+            right(50, `lift ${numberText(c.F * m.ratio)} N`) +
+            right(66, `weight ${numberText(m.F2)} N`)
+          : right(34, `weight on jack ${numberText(m.F2)} N`)) +
+        result(F.hit ? "Held steady" : F.up ? "Shot up" : "Car dropped"),
+    );
     return;
   }
-  /* mission 2: side view of the lawn, to scale */
-  const Xmax = 1.55 * m.D,
-    x0 = 26,
-    sc = (W - x0 - 14) / Xmax,
-    gy = H - 28,
-    X = (x) => x0 + x * sc,
-    Y = (y) => gy - y * sc;
-  ctx.fillStyle = col("--leaf");
-  ctx.globalAlpha = 0.25;
-  ctx.fillRect(0, gy, W, H - gy);
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, gy);
-  ctx.lineTo(W, gy);
-  ctx.stroke();
-  const stp = sc < 34 ? 2 : 1;
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "center";
-  for (let x = 0; x <= Xmax + 1e-9; x += stp) {
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(X(x), gy);
-    ctx.lineTo(X(x), gy + 4);
-    ctx.stroke();
-    ctx.fillText(`${x} m`, Math.min(X(x), W - 18), gy + 14);
-  }
-  /* you, holding the hose level at h */
-  const hy = Y(m.h),
-    hx = X(0);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = "round";
-  const sh = Y(1.7);
-  ctx.beginPath();
-  ctx.moveTo(hx - 10, gy);
-  ctx.lineTo(hx - 6, Y(0.9));
-  ctx.lineTo(hx - 2, gy);
-  ctx.moveTo(hx - 6, Y(0.9));
-  ctx.lineTo(hx - 6, Y(1.45));
-  ctx.moveTo(hx - 6, Y(1.35));
-  ctx.lineTo(hx, hy);
-  ctx.stroke();
-  ctx.fillStyle = col("--ink");
-  ctx.beginPath();
-  ctx.arc(hx - 6, sh + 0.12 * sc, Math.max(4, 0.12 * sc), 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = col("--leaf");
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(hx, hy);
-  ctx.quadraticCurveTo(hx - 20, gy - 4, 0, gy - 2);
-  ctx.stroke();
-  ctx.lineCap = "butt";
-  /* the bucket */
-  const bw = 0.34 * sc,
-    bh = 0.32 * sc,
-    bx = X(m.D);
-  ctx.fillStyle = col("--petal-1");
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(bx - bw / 2, gy - bh);
-  ctx.lineTo(bx + bw / 2, gy - bh);
-  ctx.lineTo(bx + bw * 0.38, gy);
-  ctx.lineTo(bx - bw * 0.38, gy);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  /* fence at the far edge */
-  ctx.strokeStyle = col("--muted");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let i = 0; i < 3; i++) {
-    ctx.moveTo(W - 6 - i * 6, gy);
-    ctx.lineTo(W - 6 - i * 6, gy - 26);
-  }
-  ctx.moveTo(W - 20, gy - 8);
-  ctx.lineTo(W - 2, gy - 8);
-  ctx.moveTo(W - 20, gy - 20);
-  ctx.lineTo(W - 2, gy - 20);
-  ctx.stroke();
-  const arc = (v, s1, color, lw, dash) => {
-    ctx.strokeStyle = col(color);
-    ctx.lineWidth = lw;
-    ctx.setLineDash(dash || []);
-    ctx.beginPath();
-    let first = true;
-    for (let s = 0; s <= s1 + 1e-9; s += s1 / 60) {
-      const x = v * s,
-        y = m.h - 5 * s * s;
-      if (X(x) > W - 8) break;
-      if (first) {
-        ctx.moveTo(X(x), Y(y));
-        first = false;
-      } else ctx.lineTo(X(x), Y(y));
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-  };
-  if (!pre) {
-    arc(m.v1, m.tf, "--muted", 1.2, [3, 3]);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    ctx.textAlign = "left";
-    ctx.fillText("no thumb", Math.max(X(m.R0) + 4, x0 + 16), gy - 10);
-    const s = Math.min(m.tf, tt - F.T0);
-    if (s > 0) {
-      arc(F.v, s, "--petal-5", 3);
-      if (s >= m.tf && X(F.R) < W - 8) {
-        ctx.strokeStyle = col("--petal-5");
-        ctx.lineWidth = 1.4;
-        const sx = X(F.R);
-        for (let i = -1; i <= 1; i++) {
-          ctx.beginPath();
-          ctx.moveTo(sx, gy - 2);
-          ctx.lineTo(sx + i * 7, gy - 10 - (i ? 0 : 4));
-          ctx.stroke();
-        }
+  const { X, Y, ground } = G,
+    arc = (v, s1) => {
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const s = (s1 * i) / 40;
+        if (X(v * s) > W + 20) break;
+        pts.push(`${X(v * s).toFixed(1)} ${Y(m.h - 5 * s * s).toFixed(1)}`);
       }
-    }
+      return "M" + pts.join("L");
+    },
+    s = pre ? 0 : Math.min(m.tf, tt - F.T0),
+    land = X(F.R);
+  S.show("still", !pre);
+  if (!pre)
+    S.fill(
+      "still",
+      sceneLine(arc(m.v1, m.tf), "ink", 1.3, "3 3") +
+        sceneText(Math.max(X(m.R0) + 6, Math.abs(land - X(m.R0)) < 70 ? land + 14 : 0), ground - 8, "no thumb", "ink"),
+    );
+  const water = s > 0 ? arc(F.v, s) : "";
+  S.fill("jet", water ? sceneLine(water, "art-pen", 5.4) + sceneLine(water, "art-blue", 3) : "");
+  const wet = s >= m.tf && land < W + 10;
+  S.show("splash", wet);
+  if (wet) {
+    const q = sketch(2391),
+      up = F.hit ? Math.max(14, 0.34 * G.sc) : 0;
+    S.fill(
+      "splash",
+      props.burst(q, 0, -up, 7, 205, 335, 5, "sky-back") +
+        q.shape(sketch.ring(-9, -up - 11, 1.8, 6), "blue", 0.7, 0) +
+        q.shape(sketch.ring(10, -up - 14, 1.6, 6), "blue", 0.7, 0),
+    );
+    S.move("splash", land, ground);
   }
-  /* end view of the hose with your thumb over the top */
-  const ix = W - 36,
-    iy = 96,
-    ir = 20;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(ix, iy, ir, 0, 7);
-  ctx.clip();
-  ctx.fillStyle = col("--petal-5");
-  ctx.globalAlpha = 0.6;
-  ctx.fillRect(ix - ir, iy - ir, 2 * ir, 2 * ir);
-  ctx.globalAlpha = 1;
-  if (c) {
-    const hs = backyardSeg(c.f);
-    ctx.fillStyle = col("--pot");
-    ctx.fillRect(ix - ir, iy - ir, 2 * ir, (2 - hs) * ir);
-  }
-  ctx.restore();
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.arc(ix, iy, ir, 0, 7);
-  ctx.stroke();
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "center";
-  ctx.fillText(c ? `${fmtNum(100 * c.f)}% open` : "hose end", ix, iy + ir + 12);
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`t = ${tt.toFixed(2)} s${!pre ? `   jet ${fmtNum(F.v)} m/s` : ""}`, 12, 14);
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "right";
-  ctx.fillText(`flow ${m.Q} L/min`, W - 12, 14);
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText(`you left ${c.t}`, 12, 30);
-  }
-  if (ended) result(F.hit, F.hit ? "In the bucket" : F.R < m.D ? "Fell short" : "Overshot");
+  S.fill(
+    "words",
+    say(18, `t = ${tt.toFixed(2)} s${!pre ? `${sp}jet ${fmtNum(F.v)} m/s` : ""}`) +
+      right(18, `flow ${m.Q} L/min`) +
+      (c && !pre ? say(34, `you left ${c.t}`, "accent") : "") +
+      result(F.hit ? "In the bucket" : F.R < m.D ? "Fell short" : "Overshot"),
+  );
 }
 TOYS.yard.game = {
   title: "Backyard water day",

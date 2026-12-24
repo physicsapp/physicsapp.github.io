@@ -1,6 +1,6 @@
 /* What every toy shares. The drawings themselves are in the chapter files next to this one.
    renderGame = the minigame page around the animation; runGame = plays it; partPopup = the "New part" popup;
-   arrow and number helpers used by more than one toy. */
+   number helpers used by more than one toy. */
 "use strict";
 
 /* Each chapter's toy gets one part per bloomed section. A chapter without a toy yet just has its garden. */
@@ -95,38 +95,6 @@ function partPopup(T, idx, haveIn) {
   else d.setAttribute("open", "");
   (d.querySelector("#pp-go") || d.querySelector("#pp-x")).focus();
 }
-/* Every minigame's animation starts with this: it clears the canvas, keeps it sharp on phone screens, and gives back
-   ctx (to draw with), W and H (its size), and col, which looks up a color from style.css, like col("--accent"). */
-function startCanvas() {
-  const cv = document.getElementById("cv");
-  if (!cv) return null;
-  const W = cv.clientWidth || 320,
-    H = cv.clientHeight || 340,
-    dpr = window.devicePixelRatio || 1;
-  if (cv.width !== Math.round(W * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-  }
-  const ctx = cv.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  const cs = getComputedStyle(document.documentElement),
-    col = (n) => cs.getPropertyValue(n).trim() || "#888";
-  return { ctx, W, H, col };
-}
-/* a label with a soft edge in the background color, so it stays readable where it crosses a line or a path */
-function clearLabel(ctx, col, text, x, y) {
-  const color = ctx.fillStyle;
-  ctx.save();
-  ctx.setLineDash([]);
-  ctx.lineJoin = "round";
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = col("--card");
-  ctx.strokeText(text, x, y);
-  ctx.fillStyle = color;
-  ctx.fillText(text, x, y);
-  ctx.restore();
-}
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 function dedupe(cs) {
   const seen = new Set();
@@ -141,8 +109,8 @@ function dedupe(cs) {
 let GAME = { k: 0, m: null, pick: null, state: "pick", raf: 0 };
 /* Every toy's minigame works the same way: pick a mission, pick a prediction or a command, run it, see the result.
    Each toy gives a game object: title, names, make(k), sim(m) returning {tEnd,...}, draw(t,F,m), outcome(F,m), and button words.
-   Two extras: svg: true gives draw an SVG instead of a canvas, and free: {name, go, open} adds free play that opens once every
-   mission has been played (k is then "free"). */
+   One extra: free: {name, go, open} adds free play that opens once every mission has been played (k is then "free").
+   The animation is an SVG with the id "cv". js/drawings/scene.js draws in it. */
 function renderGame() {
   const T = toy(),
     G = T.game;
@@ -179,7 +147,7 @@ function renderGame() {
     <div class="opts">${m.choices.map((c, j) => `<button class="opt${flown ? (c.ok ? " right" : GAME.pick === j ? " wrong" : "") : GAME.pick === j ? " chosen" : ""}" data-j="${j}" ${flown ? "disabled" : ""} aria-pressed="${GAME.pick === j}">${esc(c.t)}</button>`).join("")}</div>
     ${GAME.state === "pick" ? `<button class="btn big" id="launch" ${GAME.pick == null ? "disabled" : ""}>${GAME.pick == null ? G.pickFirst : G.go}</button>` : ""}
   </section>
-  <div class="flightwrap paper">${G.svg ? `<svg id="cv" viewBox="0 0 180 170" preserveAspectRatio="xMidYMax meet" aria-label="${G.cvLabel}" role="img"></svg>` : `<canvas id="cv" aria-label="${G.cvLabel}" role="img"></canvas>`}</div>
+  <div class="flightwrap paper"><svg id="cv" viewBox="0 0 180 170" preserveAspectRatio="xMidYMax meet" aria-label="${G.cvLabel}" role="img"></svg></div>
   <div id="lres" aria-live="polite">${GAME.state === "done" ? gameResult() : ""}</div>
   <a class="btn quiet" href="${H("review")}" style="width:max-content">Back to your garden</a>`;
   main.querySelectorAll("[data-k]").forEach(

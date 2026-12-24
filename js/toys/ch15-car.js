@@ -3,6 +3,7 @@
    TOYS.car: its name, the names of its parts, and its messages
    carToy: the toy itself, drawn part by part as plants bloom
    carQuestions: the minigame's questions and answers
+   carSceneArt, carScene: its pictures
    carAnimation: the minigame's animation
    TOYS.car.game: the minigame's title and button words */
 "use strict";
@@ -431,7 +432,7 @@ function carToy(have, label) {
    g = 10 m/s², as in the other chapters.
    Mission 0 (15.1, 15.2, 15.3, prediction): a friend climbs in and the car sinks x, so k = mg/x. Push the hood and let go:
      predict the bounce period T = 2π√(M/k), M = car plus friend. A turntable peg beside the car is the reference circle.
-     Energy (½kA², max speed Aω) in the after text and as bars on the canvas.
+     Energy (½kA², max speed Aω) in the after text and as bars in the picture.
    Mission 1 (15.4, prediction): fuzzy dice on a string L swing with T = 2π√(L/g).
    Mission 2 (15.5, 15.6, command): rippled road with bumps d apart. Worst bounce at v = f₀d, f₀ = (1/2π)√(4k/M).
      The bounce is a base driven oscillator with worn shocks (ζ = 0.1); the graph also shows critical shocks (ζ = 1).
@@ -655,397 +656,668 @@ function carNewMission(k) {
     return m;
   }
 }
-/* side view of a car: body bottom at yb, wheels on the ground at gy; dash draws an outline only */
-function carBody(ctx, col, x0, cw, yb, dash) {
-  const bh = cw * 0.15,
-    rh = cw * 0.13;
-  ctx.save();
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = col(dash ? "--accent" : "--ink");
-  ctx.setLineDash(dash ? [5, 4] : []);
-  ctx.beginPath();
-  ctx.moveTo(x0, yb);
-  ctx.lineTo(x0, yb - bh + 6);
-  ctx.quadraticCurveTo(x0, yb - bh, x0 + 8, yb - bh);
-  ctx.lineTo(x0 + cw * 0.24, yb - bh);
-  ctx.lineTo(x0 + cw * 0.36, yb - bh - rh);
-  ctx.lineTo(x0 + cw * 0.7, yb - bh - rh);
-  ctx.lineTo(x0 + cw * 0.82, yb - bh);
-  ctx.lineTo(x0 + cw - 6, yb - bh + 2);
-  ctx.quadraticCurveTo(x0 + cw, yb - bh + 4, x0 + cw, yb - bh + 10);
-  ctx.lineTo(x0 + cw, yb);
-  ctx.closePath();
-  if (!dash) {
-    ctx.fillStyle = col("--accent-soft");
-    ctx.fill();
-  }
-  ctx.stroke();
-  if (!dash) {
-    ctx.fillStyle = col("--card");
-    ctx.beginPath();
-    ctx.moveTo(x0 + cw * 0.29, yb - bh);
-    ctx.lineTo(x0 + cw * 0.38, yb - bh - rh + 4);
-    ctx.lineTo(x0 + cw * 0.52, yb - bh - rh + 4);
-    ctx.lineTo(x0 + cw * 0.52, yb - bh);
-    ctx.closePath();
-    ctx.moveTo(x0 + cw * 0.56, yb - bh);
-    ctx.lineTo(x0 + cw * 0.56, yb - bh - rh + 4);
-    ctx.lineTo(x0 + cw * 0.68, yb - bh - rh + 4);
-    ctx.lineTo(x0 + cw * 0.77, yb - bh);
-    ctx.closePath();
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  ctx.restore();
-  return yb - bh - rh;
+/* ---------- the minigame's pictures ----------
+   The toy's own car, seen from the side. The dice hang in front of the windshield, seen from the seats. */
+const carSceneArt = {
+  /* the car without its wheels and springs. (0, 0) is the middle of its bottom, and it's 145 long */
+  body: (friend) => {
+    const t = sketch(2401);
+    return (
+      '<g transform="translate(-71.5 -86)">' +
+      carArt.body(true) +
+      (friend
+        ? t.shape(
+            [
+              [48.6, 60.6, 1],
+              [50, 57.4],
+              [55, 56],
+              [60, 57.4],
+              [61.6, 60.6, 1],
+            ],
+            "pink",
+            0.95,
+            0,
+          ) +
+          t.shape(sketch.ring(51, 47.8, 2.8, 7), "hair-dark", 0.9, 0) +
+          t.shape(sketch.ring(55.6, 52.2, 5, 10), "skin-brown", 1.05, 0.2) +
+          t.shape(
+            [
+              [50.4, 52.4, 1],
+              [51, 48],
+              [55, 46.4],
+              [59.4, 47.8],
+              [60.6, 51, 1],
+              [56, 49.6],
+            ],
+            "hair-dark",
+            0.9,
+            0,
+          ) +
+          t.dot(56.8, 52, 0.75) +
+          t.dot(59.2, 52, 0.75) +
+          t.line(
+            [
+              [56, 54.6],
+              [57.8, 55],
+              [59, 54.4],
+            ],
+            0.7,
+          )
+        : "") +
+      carArt.driver() +
+      carArt.dice(true) +
+      "</g>"
+    );
+  },
+  /* just the outline, dashed, for the car that bounces at your answer */
+  ghost: () =>
+    '<g transform="translate(-71.5 -86)">' +
+    sketch(2411)
+      .missing([
+        [3, 86, 1],
+        [2.4, 74],
+        [4.4, 65, 1],
+        [20, 62.4],
+        [34, 61.6, 1],
+        [45, 46],
+        [54, 39.4],
+        [70, 38],
+        [88, 39],
+        [97, 45],
+        [110, 61, 1],
+        [128, 63.4],
+        [138, 68],
+        [140.6, 76],
+        [140.4, 86, 1],
+        [72, 87],
+      ])
+      .replace("--art-missing", "--accent")
+      .replace('dasharray="3 3"', 'dasharray="5 3.4"')
+      .replace('stroke-width="1.5"', 'stroke-width="1.7"') +
+    "</g>",
+  /* a wheel. (0, 0) is its middle */
+  wheel: () => {
+    const t = sketch(2417),
+      at = (a, d) => [d * Math.cos(a), d * Math.sin(a)];
+    return (
+      t.shape(sketch.ring(0, 0, 14.4, 14), "tire", 1.25, 0.4) +
+      t.lines(
+        Array.from({ length: 12 }, (_, k) => [at((k * Math.PI) / 6 + 0.1, 11), at((k * Math.PI) / 6 + 0.26, 13.8)]),
+        0.75,
+      ) +
+      t.shape(sketch.ring(0, 0, 8.8, 11), "white", 1, 0.2) +
+      t.lines(
+        [0, 1.05, 2.1].map((a) => [at(a, -7), at(a, 7)]),
+        0.7,
+      ) +
+      t.shape(sketch.ring(0, 0, 3, 8), "yellow", 0.85, 0)
+    );
+  },
+  /* a spring from (x, y1) down to (x, y2) */
+  coil: (x, y1, y2, w) => {
+    const t = sketch(2423),
+      n = 7,
+      s = (y2 - y1 - 5) / n,
+      pts = [
+        [x, y1, 1],
+        [x, y1 + 2, 1],
+        ...Array.from({ length: n }, (_, i) => [x + (i % 2 ? -w : w), y1 + 2.5 + s * (i + 0.5), 1]),
+        [x, y2 - 2, 1],
+        [x, y2, 1],
+      ];
+    return t.line(pts, 3.6) + t.line(pts, 1.7, "coral");
+  },
+  /* fluffy dice on a string: (0, 0) is where the string is tied, L how far down the first one's middle is */
+  dice: (L) => {
+    const t = sketch(2437),
+      die = (x, y, a, tone, dots) => {
+        const s = 12.5,
+          side = (i) => {
+            const [x0, y0, x1, y1] = [
+              [-s, -s, s, -s],
+              [s, -s, s, s],
+              [s, s, -s, s],
+              [-s, s, -s, -s],
+            ][i];
+            return Array.from({ length: 7 }, (_, j) => {
+              const f = j / 7,
+                out = j % 2 ? 1.12 : 0.98;
+              return [(x0 + (x1 - x0) * f) * out, (y0 + (y1 - y0) * f) * out, j % 2 ? 0 : 1];
+            });
+          },
+          at = (p) => sketch.place(p, x, y, a);
+        return (
+          t.shape(at([0, 1, 2, 3].flatMap(side)), tone, 1.05, 0.4) +
+          at(dots)
+            .map(([u, v]) => t.dot(u, v, 2))
+            .join("")
+        );
+      };
+    return (
+      t.line(
+        [
+          [0, 0],
+          [9, (L - 22) * 0.6],
+          [14, L - 26],
+        ],
+        1.1,
+      ) +
+      die(17, L - 14, -12, "yellow", [
+        [-5, -5],
+        [5, 5],
+      ]) +
+      t.line(
+        [
+          [0, 0],
+          [0.3, (L - 12) / 2],
+          [0, L - 12],
+        ],
+        1.4,
+      ) +
+      die(0, L, 5, "pink", [
+        [-6, -6],
+        [6, -6],
+        [0, 0],
+        [-6, 6],
+        [6, 6],
+      ])
+    );
+  },
+  mirror: (words) => {
+    const t = sketch(2441),
+      w = 44;
+    return (
+      t.shape(
+        [
+          [-4, -22, 1],
+          [4, -22, 1],
+          [3, -14, 1],
+          [-3, -14, 1],
+        ],
+        "metal",
+        1,
+        0,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-w, -16],
+            [w, -16],
+            [w - 3, 1],
+            [-w + 3, 1],
+          ],
+          4,
+        ),
+        "white",
+        1.2,
+        0.4,
+      ) +
+      sceneText(0, -3.6, words, "art-pen", "middle", 0, "")
+    );
+  },
+};
+/* a small graph of something that goes up and down between −1 and 1 for three periods: yours dashed, the real one solid */
+function carWave(x0, x1, y0, y1, F, m, tt, real, guess, tone, mine) {
+  const X = (t) => x0 + (t / F.tEnd) * (x1 - x0),
+    Y = (v) => (y0 + y1) / 2 - v * (y1 - y0) * 0.42,
+    draw = (f, color, w, dash) => {
+      const pts = [];
+      for (let i = 0; i <= 120; i++) {
+        const t = (F.tEnd * i) / 120;
+        if (t > tt) break;
+        pts.push(`${X(t).toFixed(1)} ${Y(f(t)).toFixed(1)}`);
+      }
+      pts.push(`${X(tt).toFixed(1)} ${Y(f(tt)).toFixed(1)}`);
+      return sceneLine("M" + pts.join("L"), color, w, dash);
+    };
+  return (
+    draw(guess, mine, 1.8, "5 3.4") +
+    draw(real, tone, 2.2) +
+    `<circle cx="${X(tt).toFixed(1)}" cy="${Y(real(tt)).toFixed(1)}" r="2.8" fill="var(--${tone})"/>`
+  );
 }
-function carWheel(ctx, col, x, y, r) {
-  ctx.fillStyle = col("--ink");
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = col("--muted");
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.42, 0, 7);
-  ctx.fill();
-}
-function carSpring(ctx, col, x, y1, y2) {
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.moveTo(x, y1);
-  const n = 6,
-    dy = (y2 - y1) / (n + 1);
-  ctx.lineTo(x, y1 + dy / 2);
-  for (let i = 0; i < n; i++) ctx.lineTo(x + (i % 2 ? -5 : 5), y1 + dy / 2 + dy * (i + 0.5));
-  ctx.lineTo(x, y2 - dy / 2);
-  ctx.lineTo(x, y2);
-  ctx.stroke();
-}
-function carDie(ctx, col, x, y, s, a, dash) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(a);
-  ctx.lineWidth = 1.3;
-  if (dash) {
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = col("--accent");
-    ctx.strokeRect(-s / 2, 0, s, s);
-  } else {
-    ctx.fillStyle = col("--petal-1");
-    ctx.strokeStyle = col("--ink");
-    ctx.fillRect(-s / 2, 0, s, s);
-    ctx.strokeRect(-s / 2, 0, s, s);
-    ctx.fillStyle = col("--ink");
-    [
-      [-0.25, 0.25],
-      [0.25, 0.75],
-      [0, 0.5],
-    ].forEach(([u, v]) => {
-      ctx.beginPath();
-      ctx.arc(u * s, v * s, s * 0.08, 0, 7);
-      ctx.fill();
-    });
+function carStage(W, H, m) {
+  if (m.kind === 0) {
+    const wide = Math.min(W * 0.56, 196),
+      size = wide / 145,
+      ground = H - 32,
+      px = wide / 4.5;
+    /* the bounce is drawn 8 times bigger */
+    return {
+      wide,
+      size,
+      ground,
+      x: 12 + wide / 2,
+      big: px * 8,
+      rest: ground - 14.4 * size - 32 * size,
+      gx: 48,
+      gy0: 64,
+      gy1: 120,
+    };
   }
-  ctx.restore();
+  if (m.kind === 1) {
+    const sc = Math.min(560, (H - 200) / 0.25);
+    return { sc, L: m.L * sc, tie: 84, xa: W * 0.27, xb: W * 0.73, dash: 84 + 0.25 * sc + 28 };
+  }
+  const px = W / (1.6 * m.d),
+    wide = 4.5 * px,
+    size = wide / 145;
+  return {
+    px,
+    wide,
+    size,
+    ground: H - 38,
+    /* how much taller heights are drawn */
+    tall: Math.max(4, Math.round(30 / (0.1 * px))),
+    x0: 38,
+    x1: W - 14,
+    y0: 76,
+    y1: Math.round(H * 0.44),
+    vmax: 2.5 * m.v0,
+    amax: CAR_ROAD * carTr(1, CAR_ZW) * 1.15,
+  };
+}
+function carScene(W, H, m, F, c, pre) {
+  const t = sketch(2459),
+    A = carSceneArt,
+    G = carStage(W, H, m);
+  if (m.kind === 0) {
+    const { wide, size, ground, x, big, rest, gx, gy0, gy1 } = G,
+      R = m.Am * big,
+      tx = W - Math.max(28, R + 14),
+      cy = rest - 48 * size,
+      bx = 12 + wide + Math.max(6, (tx - R - 8 - 12 - wide - 46) / 2);
+    return (
+      /* the graph */
+      sceneText(gx - 6, gy0 + 10, "up", "muted", "end") +
+      sceneText(gx - 6, gy1 - 3, "down", "muted", "end") +
+      sceneLine(`M${gx} ${(gy0 + gy1) / 2}H${W - 14}`, "grid-line", 1.4) +
+      sceneLine(`M${gx} ${gy0}V${gy1}H${W - 14}`, "ink", 1.5) +
+      sceneText(W - 14, gy1 + 15, "t", "muted", "end") +
+      scenePart("wave") +
+      props.cloud(t, W * 0.36, gy1 + 34, 1) +
+      props.cloud(t, W * 0.7, gy1 + 24, 0.8) +
+      /* the driveway */
+      props.band(W, ground, H + 2, "tire") +
+      t.line(
+        [
+          [-6, ground],
+          [W * 0.5, ground + 0.4],
+          [W + 6, ground],
+        ],
+        1.35,
+      ) +
+      /* the turntable: its peg is always as high as the car */
+      t.shape(
+        [
+          [tx - 3, cy + R, 1],
+          [tx + 3, cy + R, 1],
+          [tx + 4, ground - 4, 1],
+          [tx + 14, ground + 1, 1],
+          [tx - 14, ground + 1, 1],
+          [tx - 4, ground - 4, 1],
+        ],
+        "metal",
+        1.05,
+        0.3,
+      ) +
+      t.shape(sketch.ring(tx, cy, R + 7, 14), "lilac", 1.2, 0.6) +
+      t.line(sketch.ring(tx, cy, R, 13), 0.7, "pen", true) +
+      scenePart(
+        "arm",
+        t.line(
+          [
+            [0, 0],
+            [0, -R],
+          ],
+          1.6,
+        ),
+      ) +
+      t.shape(sketch.ring(tx, cy, 2.4, 8), "page", 0.9, 0) +
+      /* the energy bars, on a board */
+      t.shape(
+        sketch.corners(
+          [
+            [bx, ground - 74],
+            [bx + 45, ground - 74],
+            [bx + 45, ground - 6],
+            [bx, ground - 6],
+          ],
+          3,
+        ),
+        "white",
+        1.1,
+        0.5,
+      ) +
+      t.lines(
+        [9, 36].map((d) => [
+          [bx + d, ground - 6],
+          [bx + d, ground],
+        ]),
+        1.6,
+      ) +
+      sceneText(bx + 13, ground - 11, "PE", "art-pen", "middle", 0, "") +
+      sceneText(bx + 32, ground - 11, "KE", "art-pen", "middle", 0, "") +
+      scenePart("bars") +
+      scenePart("springs") +
+      [-35.5, 36.5].map((d) => sceneAt(x + d * size, ground - 14.4 * size, A.wheel(), size)).join("") +
+      scenePart("car", A.body(true)) +
+      scenePart("ghost", A.ghost(), true) +
+      scenePart("level") +
+      scenePart("peg", t.shape(sketch.ring(0, 0, 4.2, 9), "orange", 1.1, 0)) +
+      sceneText(12, H - 9, "bounce drawn 8 times bigger", "art-pen", "start", 0, "") +
+      sceneText(W - 10, H - 9, "turntable", "art-pen", "end", 0, "") +
+      scenePart("words")
+    );
+  }
+  if (m.kind === 1) {
+    const { L, tie, xa, xb, dash } = G;
+    return (
+      /* the windshield, with the world outside */
+      `<rect x="-2" y="58" width="${W + 4}" height="${dash - 56}" fill="var(--art-blue)"/>` +
+      props.cloud(t, W * 0.5, tie + 48, 1.2).replace(/art-sky/g, "art-page") +
+      props.cloud(t, W * 0.92, tie + 58, 1).replace(/art-sky/g, "art-page") +
+      props.cloud(t, W * 0.06, tie + 70, 0.9).replace(/art-sky/g, "art-page") +
+      t.shape(
+        [
+          [-8, dash + 8, 1],
+          [-8, dash - 34, 1],
+          [W * 0.16, dash - 46],
+          [W * 0.4, dash - 24],
+          [W * 0.6, dash - 38],
+          [W * 0.84, dash - 52],
+          [W + 8, dash - 28, 1],
+          [W + 8, dash + 8, 1],
+        ],
+        "leaf",
+        1.05,
+        0.3,
+      ) +
+      props.tree(t, W * 0.52, dash - 16, 34) +
+      props.tree(t, W * 0.95, dash - 20, 40) +
+      props.tree(t, W * 0.06, dash - 20, 36) +
+      /* the roof above, the dashboard below */
+      t.shape(
+        [
+          [-8, 56, 1],
+          [W + 8, 56, 1],
+          [W + 8, 66, 1],
+          [W * 0.5, 63],
+          [-8, 66, 1],
+        ],
+        "tire",
+        1.1,
+        0,
+      ) +
+      t.shape(
+        [
+          [-8, H + 8, 1],
+          [-8, dash - 2, 1],
+          [W * 0.5, dash - 8],
+          [W + 8, dash - 2, 1],
+          [W + 8, H + 8, 1],
+        ],
+        "tire",
+        1.25,
+        0,
+      ) +
+      /* the graph is on the dashboard's screen */
+      t.shape(
+        sketch.corners(
+          [
+            [12, dash + 7],
+            [W - 12, dash + 7],
+            [W - 12, H - 9],
+            [12, H - 9],
+          ],
+          5,
+        ),
+        "white",
+        1.1,
+        0.4,
+      ) +
+      sceneText(20, dash + 21, "swing", "art-pen", "start", 0, "") +
+      sceneText(W - 20, H - 15, "t", "art-pen", "end", 0, "") +
+      sceneLine(`M62 ${(dash + 7 + H - 9) / 2}H${W - 26}`, "art-white-back", 1.4) +
+      sceneLine(`M62 ${dash + 13}V${H - 15}`, "art-pen", 1.2) +
+      scenePart("wave") +
+      sceneText(W * 0.5, tie + 20, `string ${m.Lc} cm`, "art-pen", "middle", 0, "art-blue") +
+      `<path d="M${(xa - (L + 0) * Math.sin(0.3)).toFixed(1)} ${(tie + L * Math.cos(0.3)).toFixed(1)}A${L.toFixed(1)} ${L.toFixed(1)} 0 0 0 ${(xa + L * Math.sin(0.3)).toFixed(1)} ${(tie + L * Math.cos(0.3)).toFixed(1)}" fill="none" stroke="var(--art-page)" stroke-width="1.4" stroke-dasharray="2 4"/>` +
+      scenePart("dice", A.dice(L)) +
+      sceneAt(xa, tie, A.mirror("your car")) +
+      (c
+        ? scenePart(
+            "ghost",
+            sceneLine(
+              `M0 0V${(L - 12.5).toFixed(1)}M-12.5 ${(L - 12.5).toFixed(1)}h25v25h-25z`,
+              "art-page",
+              2,
+              "5 3.4",
+            ),
+          ) + sceneAt(xb, tie, A.mirror(`you: ${c.t}`))
+        : "") +
+      scenePart("words")
+    );
+  }
+  /* mission 2: the bounce graph on top, the car on the road below */
+  const { x0, x1, y0, y1, vmax, amax, ground, size, tall, px } = G,
+    X = (v) => x0 + ((x1 - x0) * v) / vmax,
+    Y = (a) => y1 - ((y1 - y0) * a) / amax,
+    curve = (z, tone, dash) => {
+      const pts = [];
+      for (let i = 0; i <= 100; i++) {
+        const v = (vmax * i) / 100;
+        pts.push(`${X(v).toFixed(1)} ${Y(CAR_ROAD * carTr(v / m.v0, z)).toFixed(1)}`);
+      }
+      return sceneLine("M" + pts.join("L"), tone, 2.1, dash);
+    },
+    off = c && c.v > vmax,
+    side = c && X(c.v) > W * 0.6;
+  return (
+    sceneText(x0 - 5, y0 + 4, `${Math.round(amax * 100)}`, "muted", "end") +
+    sceneText(x0 - 5, y1 + 4, "0", "muted", "end") +
+    sceneText(x0 + 6, y0 - 5, "bounce (cm)", "muted") +
+    sceneText(x1, y1 + 15, "speed", "muted", "end") +
+    scenePart("worn", curve(CAR_ZW, "bad") + sceneText(x1, y0 - 5, "worn shocks", "bad", "end"), true) +
+    scenePart("good", curve(1, "good", "5 4") + sceneText(x1, y0 + 10, "good shocks (dashed)", "good", "end"), true) +
+    sceneLine(`M${x0} ${y0 - 4}V${y1}H${x1}`, "ink", 1.6) +
+    (c
+      ? off
+        ? sceneText(x1, y0 + 26, `${c.t} →`, "accent", "end")
+        : sceneLine(`M${X(c.v).toFixed(1)} ${y0 + 12}V${y1}`, "accent", 1.7, "4 3") +
+          sceneText(X(c.v) + (side ? -5 : 5), y1 - 30, c.t, "accent", side ? "end" : "start")
+      : "") +
+    /* far hills, then bushes that go by */
+    t.shape(
+      [
+        [-8, H - 6, 1],
+        [-8, ground - 26, 1],
+        [W * 0.2, ground - 44],
+        [W * 0.42, ground - 28],
+        [W * 0.7, ground - 50],
+        [W + 8, ground - 30, 1],
+        [W + 8, H - 6, 1],
+      ],
+      "cream",
+      0.95,
+      0.3,
+    ) +
+    scenePart(
+      "by",
+      [0, 1]
+        .map(
+          (i) =>
+            `<g transform="translate(${i * (W + 90)} 0)">${props.bush(t, 40, ground + 2, 0.9)}${props.tree(t, W * 0.42, ground + 2, 58)}${props.bush(t, W * 0.72, ground + 2, 1.1)}${props.tree(t, W * 0.98, ground + 2, 46)}</g>`,
+        )
+        .join(""),
+    ) +
+    scenePart("road") +
+    scenePart("springs") +
+    scenePart("wheel1", A.wheel()) +
+    scenePart("wheel2", A.wheel()) +
+    scenePart("car", A.body(false)) +
+    scenePart("dust", t.puff(-8, 0, 3) + t.puff(-19, -5, 4.2) + t.puff(-31, 1, 3), true) +
+    sceneText(12, H - 8, `heights ${tall} times taller`, "art-pen", "start", 0, "") +
+    sceneText(W - 12, H - 8, `bumps ${m.d} m apart`, "art-pen", "end", 0, "") +
+    scenePart("words")
+  );
 }
 function carAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
   const c = GAME.pick == null ? null : m.choices[GAME.pick],
     pre = GAME.state === "pick",
+    S = openScene((W, H) => carScene(W, H, m, F, c, pre));
+  if (!S) return;
+  const { W, H } = S,
+    G = carStage(W, H, m),
     ended = t >= F.tEnd - 1e-9 && !pre,
-    tt = pre ? 0 : Math.min(t, F.tEnd);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  const result = (ok, txt) => {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(ok ? "--good" : "--bad");
-    ctx.fillText(txt, 12, 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  };
+    tt = pre ? 0 : Math.min(t, F.tEnd),
+    sp = "\u00a0\u00a0 ",
+    say = (y, s, tone, bold) => sceneText(12, y, s, tone, "start", bold),
+    right = (y, s, tone = "ink") => sceneText(W - 12, y, s, tone, "end"),
+    result = (s) => (ended ? say(50, s, F.hit ? "good" : "bad", 12) : "");
   if (m.kind === 0) {
-    const gy = H - 30,
-      cw = Math.min(W * 0.6, 240),
-      x0 = 14,
-      pxm = cw / 4.5,
-      VX = 8,
-      wr = Math.max(12, cw * 0.075),
-      rest = gy - wr - 34;
-    const y = pre ? -m.Am : F.y(tt),
+    const { size, ground, x, big, rest, wide, gx, gy0, gy1 } = G,
+      y = pre ? -m.Am : F.y(tt),
       yg = pre ? -m.Am : F.yg(tt),
-      dy = -y * pxm * VX,
-      dyg = -yg * pxm * VX;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(W, gy);
-    ctx.stroke();
-    const xa = x0 + cw * 0.2,
-      xb = x0 + cw * 0.8;
-    carSpring(ctx, col, xa, gy - wr, rest + dy);
-    carSpring(ctx, col, xb, gy - wr, rest + dy);
-    const top = carBody(ctx, col, x0, cw, rest + dy, false);
-    carWheel(ctx, col, xa, gy - wr, wr);
-    carWheel(ctx, col, xb, gy - wr, wr);
-    if (c && !pre) carBody(ctx, col, x0, cw, rest + dyg, true);
-    /* the turntable peg: its height matches the car body's at every moment */
-    const R = m.Am * pxm * VX,
-      tx = W - Math.max(30, R + 18),
-      cyc = top - dy;
-    const ang = pre ? Math.PI : m.w * tt + Math.PI,
+      at = rest - y * big,
+      R = m.Am * big,
+      tx = W - Math.max(28, R + 14),
+      cy = rest - 48 * size,
+      ang = pre ? Math.PI : m.w * tt + Math.PI,
       px = tx + R * Math.sin(ang),
-      py = cyc - R * Math.cos(ang);
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.fillStyle = col("--card");
-    ctx.beginPath();
-    ctx.arc(tx, cyc, R + 5, 0, 7);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(tx, cyc + R + 5);
-    ctx.lineTo(tx, gy);
-    ctx.moveTo(tx - 12, gy);
-    ctx.lineTo(tx + 12, gy);
-    ctx.stroke();
-    ctx.strokeStyle = col("--muted");
-    ctx.beginPath();
-    ctx.moveTo(tx, cyc);
-    ctx.lineTo(px, py);
-    ctx.stroke();
-    ctx.fillStyle = col("--petal-6");
-    ctx.beginPath();
-    ctx.arc(px, py, 4, 0, 7);
-    ctx.fill();
-    ctx.strokeStyle = col("--muted");
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.moveTo(px - 5, py);
-    ctx.lineTo(x0 + cw * 0.53, top);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText("turntable", tx, gy + 12);
-    ctx.textAlign = "left";
-    ctx.fillText("bounce drawn 8 times bigger", x0, gy + 12);
-    /* energy bars: spring PE and kinetic energy always add to ½kA² */
-    const pe = (y * y) / (m.Am * m.Am),
-      bx = W - 110,
-      bw = 60;
-    [
-      ["PE", pe, "--petal-2"],
-      ["KE", 1 - pe, "--leaf"],
-    ].forEach(([n, f, cl], i) => {
-      const yy = 70 + i * 14;
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(n, bx - 4, yy);
-      ctx.strokeStyle = col("--rule");
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx, yy - 5, bw, 10);
-      ctx.fillStyle = col(cl);
-      ctx.fillRect(bx, yy - 5, bw * Math.max(0, Math.min(1, f)), 10);
-    });
-    const vnow = pre ? 0 : m.vmax * Math.sin(m.w * tt);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(2)} s   bounces: ${Math.floor(tt / m.T + 1e-6)}`, 12, 14);
-    ctx.textAlign = "right";
-    ctx.fillText(`v = ${Math.abs(vnow).toFixed(2)} m/s`, W - 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "left";
-      ctx.fillText(`dashed: your ${c.t}`, 12, 30);
-    }
-    if (ended) result(F.hit, F.hit ? "In step" : F.slow ? "Too slow" : "Too fast");
+      py = cy - R * Math.cos(ang),
+      bx = 12 + wide + Math.max(6, (tx - R - 8 - 12 - wide - 46) / 2);
+    S.move("car", x, at, 0, size);
+    S.show("ghost", !!c && !pre);
+    S.move("ghost", x, rest - yg * big, 0, size);
+    S.fill(
+      "springs",
+      [-35.5, 36.5].map((d) => carSceneArt.coil(x + d * size, at - 4, ground - 14.4 * size, 5.4 * size)).join(""),
+    );
+    S.move("arm", tx, cy, (ang * 180) / Math.PI);
+    S.move("peg", px, py);
+    S.fill(
+      "level",
+      sceneLine(`M${(x + 10 * size).toFixed(1)} ${py.toFixed(1)}H${(px - 5).toFixed(1)}`, "ink", 1.2, "3 3"),
+    );
+    /* spring energy and kinetic energy always add up to the same total */
+    const pe = Math.max(0, Math.min(1, (y * y) / (m.Am * m.Am))),
+      bar = (bx, f, tone) =>
+        `<rect x="${bx}" y="${ground - 68}" width="13" height="45" fill="var(--art-page)"/>` +
+        `<rect x="${bx}" y="${(ground - 23 - 45 * f).toFixed(1)}" width="13" height="${(45 * f).toFixed(1)}" fill="var(--art-${tone})"/>` +
+        sceneLine(`M${bx} ${ground - 68}h13v45h-13z`, "art-pen", 1);
+    S.fill("bars", bar(bx + 6.5, pe, "yellow") + bar(bx + 25.5, 1 - pe, "leaf"));
+    S.fill(
+      "wave",
+      pre
+        ? ""
+        : carWave(
+            gx,
+            W - 14,
+            gy0,
+            gy1,
+            F,
+            m,
+            tt,
+            (u) => F.y(u) / m.Am,
+            (u) => F.yg(u) / m.Am,
+            "ink",
+            "accent",
+          ),
+    );
+    const v = pre ? 0 : m.vmax * Math.sin(m.w * tt);
+    S.fill(
+      "words",
+      say(18, `t = ${tt.toFixed(2)} s${sp}bounces: ${Math.floor(tt / m.T + 1e-6)}`) +
+        right(18, `v = ${Math.abs(v).toFixed(2)} m/s`) +
+        (c && !pre ? say(34, `dashed: your ${c.t}`, "accent") : "") +
+        result(F.hit ? "In step" : F.slow ? "Too slow" : "Too fast"),
+    );
     return;
   }
   if (m.kind === 1) {
-    const sc = Math.min(640, (H - 110) / 0.27),
-      Lp = m.L * sc,
-      s = 22,
-      py = 78,
-      xa = W * 0.3,
-      xb = W * 0.72;
-    /* windshield frame and mirror */
-    ctx.strokeStyle = col("--muted");
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(0, py - 14);
-    ctx.lineTo(W, py - 14);
-    ctx.stroke();
-    const mir = (x, lab) => {
-      ctx.fillStyle = col("--card");
-      ctx.strokeStyle = col("--ink");
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.roundRect(x - 28, py - 12, 56, 12, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "center";
-      ctx.fillText(lab, x, H - 14);
-    };
-    mir(xa, "your car");
-    if (c && !pre) mir(xb, `dashed: ${c.t}`);
-    const swing = (x, th, dash) => {
-      const ex = x + Lp * Math.sin(th),
-        ey = py + Lp * Math.cos(th);
-      ctx.strokeStyle = col(dash ? "--accent" : "--ink");
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash(dash ? [4, 3] : []);
-      ctx.beginPath();
-      ctx.moveTo(x, py);
-      ctx.lineTo(ex - s * 0.5 * Math.sin(th), ey - s * 0.5 * Math.cos(th));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      carDie(ctx, col, ex - s * 0.5 * Math.sin(th), ey - s * 0.5 * Math.cos(th), s, -th, dash);
-    };
-    /* faint arc showing the swing range */
-    ctx.strokeStyle = col("--rule");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(xa, py, Lp, Math.PI / 2 - 0.3, Math.PI / 2 + 0.3);
-    ctx.stroke();
-    swing(xa, pre ? 0.26 : F.th(tt), false);
-    if (c && !pre) swing(xb, F.thg(tt), true);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(`string ${m.Lc} cm`, 12, py + Lp + 30 > H - 30 ? H - 30 : py + Lp + 30);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(2)} s   swings: ${Math.floor(tt / m.T + 1e-6)}`, 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`you said: ${c.t}`, 12, 30);
+    const { tie, xa, xb, dash } = G,
+      deg = (a) => (-a * 180) / Math.PI;
+    S.move("dice", xa, tie, deg(pre ? 0.26 : F.th(tt)));
+    if (c) {
+      S.show("ghost", true);
+      S.move("ghost", xb, tie, deg(pre ? 0.26 : F.thg(tt)));
     }
-    if (ended) result(F.hit, F.hit ? "In step" : F.slow ? "Too slow" : "Too fast");
+    S.fill(
+      "wave",
+      pre
+        ? ""
+        : carWave(
+            62,
+            W - 26,
+            dash + 10,
+            H - 12,
+            F,
+            m,
+            tt,
+            (u) => F.th(u) / 0.26,
+            (u) => F.thg(u) / 0.26,
+            "art-pen",
+            "art-plum-back",
+          ),
+    );
+    S.fill(
+      "words",
+      say(18, `t = ${tt.toFixed(2)} s${sp}swings: ${Math.floor(tt / m.T + 1e-6)}`) +
+        (c && !pre ? say(34, `you said: ${c.t}`, "accent") : "") +
+        (ended
+          ? sceneText(
+              W - 12,
+              34,
+              F.hit ? "In step" : F.slow ? "Too slow" : "Too fast",
+              F.hit ? "good" : "bad",
+              "end",
+              12,
+            )
+          : ""),
+    );
     return;
   }
-  /* mission 2: bounce graph on top, the car on the road below */
-  const vmax = 2.5 * m.v0,
-    gx0 = 34,
-    gx1 = W - 12,
-    gt = 72,
-    gb = Math.round(H * 0.42),
-    Amax = CAR_ROAD * carTr(1, CAR_ZW) * 1.15;
-  const GX = (v) => gx0 + ((gx1 - gx0) * v) / vmax,
-    GY = (a) => gb - ((gb - gt) * a) / Amax;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(gx0, gt);
-  ctx.lineTo(gx0, gb);
-  ctx.lineTo(gx1, gb);
-  ctx.stroke();
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "right";
-  ctx.fillText(`${Math.round(Amax * 100)}`, gx0 - 3, gt + 4);
-  ctx.fillText("0", gx0 - 3, gb);
-  ctx.textAlign = "right";
-  ctx.fillText("speed", gx1, gb + 11);
-  ctx.textAlign = "left";
-  ctx.fillText("bounce (cm)", gx0 + 6, gt + 4);
-  const curve = (z, cl, dash) => {
-    ctx.strokeStyle = col(cl);
-    ctx.lineWidth = 1.8;
-    ctx.setLineDash(dash ? [5, 4] : []);
-    ctx.beginPath();
-    for (let i = 0; i <= 160; i++) {
-      const v = (vmax * i) / 160,
-        a = CAR_ROAD * carTr(v / m.v0, z);
-      i ? ctx.lineTo(GX(v), GY(a)) : ctx.moveTo(GX(v), GY(a));
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-  };
-  if (!pre) {
-    curve(CAR_ZW, "--bad", false);
-    if (ended) curve(1, "--good", true);
-    ctx.fillStyle = col("--bad");
-    ctx.textAlign = "right";
-    ctx.fillText("worn shocks", gx1, gt + 4);
-    if (ended) {
-      ctx.fillStyle = col("--good");
-      ctx.fillText("good shocks (dashed)", gx1, gt + 18);
-    }
-  }
-  if (c) {
-    const off = c.v > vmax,
-      xg = off ? gx1 : GX(c.v);
-    ctx.fillStyle = col("--accent");
-    if (off) {
-      ctx.textAlign = "right";
-      ctx.fillText(`${c.t} →`, gx1, gt + 34);
-    } else {
-      ctx.strokeStyle = col("--accent");
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(xg, gt + 12);
-      ctx.lineTo(xg, gb);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.textAlign = xg > W * 0.6 ? "right" : "left";
-      clearLabel(ctx, col, c.t, xg + (xg > W * 0.6 ? -4 : 4), gb - 34);
-    }
-  }
-  const gy = H - 36,
-    pxm = W / (1.6 * m.d),
-    vx = Math.max(4, Math.round(30 / (0.1 * pxm))),
-    cw = 4.5 * pxm,
-    cx = W / 2;
-  const s0 = pre ? 0 : F.v * tt,
-    RY = (x) => gy - F.road(x) * pxm * vx;
-  ctx.fillStyle = col("--soil");
-  ctx.globalAlpha = 0.4;
-  ctx.beginPath();
-  ctx.moveTo(0, H);
-  for (let i = 0; i <= W; i += 3) ctx.lineTo(i, RY(s0 + (i - cx) / pxm));
-  ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  for (let i = 0; i <= W; i += 3) {
-    const yy = RY(s0 + (i - cx) / pxm);
-    i ? ctx.lineTo(i, yy) : ctx.moveTo(i, yy);
-  }
-  ctx.stroke();
-  const wr = Math.max(9, 0.33 * pxm),
-    xa = cx - cw * 0.3,
-    xb = cx + cw * 0.3,
-    ya = RY(s0 - (cw * 0.3) / pxm) - wr,
-    yb = RY(s0 + (cw * 0.3) / pxm) - wr;
-  const zb = pre ? 0 : F.z(tt),
-    rest = gy - wr - Math.max(18, 0.7 * pxm),
-    yb0 = rest - zb * pxm * vx;
-  carSpring(ctx, col, xa, ya, yb0);
-  carSpring(ctx, col, xb, yb, yb0);
-  carBody(ctx, col, cx - cw / 2, cw, yb0, false);
-  carWheel(ctx, col, xa, ya, wr);
-  carWheel(ctx, col, xb, yb, wr);
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "left";
-  ctx.fillText(`heights drawn ${vx} times taller`, 12, H - 12);
-  ctx.textAlign = "right";
-  ctx.fillText(`bumps ${m.d} m apart`, W - 12, H - 12);
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(c && !pre ? `${c.t} = ${Math.round(c.v * 3.6)} km/h` : `t = ${tt.toFixed(1)} s`, 12, 14);
-  if (!pre) {
-    ctx.textAlign = "right";
-    ctx.fillText(`bounce ${(Math.abs(F.X) * 100 * (1 - Math.exp(-tt * CAR_ZW * m.w0))).toFixed(1)} cm`, W - 12, 14);
-  }
-  if (ended) result(F.hit, F.hit ? "Worst bounce found" : F.fast ? "Too fast to feel it" : "Too slow to feel it");
+  const { px, size, wide, ground, tall } = G,
+    cx = W / 2,
+    s0 = pre ? 0 : F.v * tt,
+    RY = (x) => ground - F.road(s0 + (x - cx) / px) * px * tall,
+    pts = [];
+  for (let i = -6; i <= W + 6; i += 6) pts.push(`${i} ${RY(i).toFixed(1)}`);
+  S.fill(
+    "road",
+    `<path d="M-6 ${H + 2}L${pts.join("L")}L${W + 6} ${H + 2}Z" fill="var(--art-seed)"/>` +
+      sceneLine("M" + pts.join("L"), "art-pen", 1.5),
+  );
+  S.move("by", -((s0 * px * 0.45) % (W + 90)), 0);
+  const wr = 14.4 * size,
+    xa = cx - 35.5 * size,
+    xb = cx + 36.5 * size,
+    ya = RY(xa) - wr,
+    yb = RY(xb) - wr,
+    at = ground - wr - 32 * size - (pre ? 0 : F.z(tt)) * px * tall,
+    roll = ((s0 * px) / wr) * (180 / Math.PI);
+  S.move("wheel1", xa, ya, roll % 360, size);
+  S.move("wheel2", xb, yb, roll % 360, size);
+  S.fill("springs", carSceneArt.coil(xa, at - 4, ya, 5.4 * size) + carSceneArt.coil(xb, at - 4, yb, 5.4 * size));
+  S.move("car", cx, at, 0, size);
+  S.show("dust", !pre && !ended);
+  S.move("dust", cx - wide / 2 + 6, RY(cx - wide / 2) - 5 + 1.5 * Math.sin(tt * 9));
+  S.show("worn", !pre);
+  S.show("good", ended);
+  S.fill(
+    "words",
+    say(18, c && !pre ? `${c.t} = ${Math.round(c.v * 3.6)} km/h` : `t = ${tt.toFixed(1)} s`) +
+      (pre ? "" : right(18, `bounce ${(Math.abs(F.X) * 100 * (1 - Math.exp(-tt * CAR_ZW * m.w0))).toFixed(1)} cm`)) +
+      (ended
+        ? say(
+            36,
+            F.hit ? "Worst bounce found" : F.fast ? "Too fast to feel it" : "Too slow to feel it",
+            F.hit ? "good" : "bad",
+            12,
+          )
+        : ""),
+  );
 }
 TOYS.car.game = {
   title: "Bouncy car",

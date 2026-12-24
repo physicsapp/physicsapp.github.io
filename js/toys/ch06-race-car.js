@@ -1297,7 +1297,6 @@ TOYS.race.game = {
   make: raceNewMission,
   ms: 4600,
   sim: (m) => racePhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
-  svg: true,
   draw: raceAnimation,
   outcome: (F, m) => {
     const v = fmtNum(m.vok);

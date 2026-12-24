@@ -1,7 +1,8 @@
 /* What the redrawn minigame scenes share. A scene is an SVG that is drawn once with sketch.js; after that only its parts move.
    openScene = starts a scene and gives back what's needed to move its parts; sceneText, sceneLine, sceneArrow = words, thin lines and arrows on it;
    sceneAt = puts a drawing somewhere;
-   props = things that show up in more than one scene: clouds, grass, trees, flags, the speed trap, smoke. */
+   sceneGraph = the axes of a small graph;
+   props = things that show up in more than one scene: clouds, grass, trees, people, flags, the speed trap, smoke. */
 "use strict";
 
 /* 11 px words, the same size as on the other minigames. halo: a soft edge in the background color, for words that cross a line.
@@ -24,6 +25,26 @@ const sceneArrow = (x0, y0, x1, y1, tone, w = 2, dash = "", halo = "") => {
     `<path d="${head}" fill="var(--${tone})"/>`
   );
 };
+/* the axes of a graph from (x0, y0) at the top left to (x1, y1) at the bottom right. X, Y: where a value goes. xs, ys: the values
+   that get a number. name: what's on the y axis, and xName on the x axis (left out when it's empty). */
+const sceneGraph = (x0, y0, x1, y1, X, Y, xs, ys, name, xName = "", unit = "") =>
+  sceneText(x0 - 4, y0 - 12, name, "muted") +
+  ys
+    .map(
+      (v) =>
+        sceneText(x0 - 6, Y(v) + 4, fmtNum(v), "muted", "end") +
+        (v ? sceneLine(`M${x0} ${Y(v).toFixed(1)}H${x1}`, "grid-line") : ""),
+    )
+    .join("") +
+  xs
+    .map(
+      (v) =>
+        sceneLine(`M${X(v).toFixed(1)} ${y0}V${y1}`, "grid-line") +
+        sceneText(X(v), y1 + 16, `${fmtNum(v)}${unit}`, "muted", "middle"),
+    )
+    .join("") +
+  (xName ? sceneText(x1, y1 + 16, xName, "muted", "end") : "") +
+  sceneLine(`M${x0} ${y0 - 5}V${y1}H${x1}`, "ink", 1.6);
 /* puts a drawing at (x, y), k times its size */
 const sceneAt = (x, y, art, k = 1) =>
   `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})${k === 1 ? "" : ` scale(${k.toFixed(3)})`}">${art}</g>`;
@@ -32,11 +53,13 @@ const scenePart = (id, art = "", hidden = false) =>
   `<g data-p="${id}"${hidden ? ' style="display:none"' : ""}>${art}</g>`;
 
 /* build(W, H) gives the whole picture for a scene W wide and H high, in the same pixels as the page. It runs once: renderGame puts
-   in a new empty SVG for every new question, pick or result. Gives back null when the page is already gone. */
-function openScene(build) {
+   in a new empty SVG for every new question, pick or result. Gives back null when the page is already gone.
+   key: a picture that has to be drawn again when the animation starts gives another word here from then on. */
+function openScene(build, key = "") {
   const sv = document.getElementById("cv");
   if (!sv) return null;
-  if (!sv.firstChild) {
+  if (!sv.firstChild || (sv.dataset.key || "") !== key) {
+    sv.dataset.key = key;
     const box = sv.getBoundingClientRect(),
       W = Math.round(box.width) || 320,
       H = Math.round(box.height) || 340;
@@ -304,6 +327,167 @@ const props = {
       )
     );
   },
+  /* a person, 44 tall, facing right (put it in a scale(-1 1) to face left). (0, 0) is between the feet.
+     hair: "short", "bun", "puffs", "long", "curly", "cap" or "helmet" (tone is then the color of the cap or helmet).
+     back, front: the arms, as three points from the shoulder to the hand. legs: false leaves them out, for someone behind something.
+     A name, like legs: "leg", makes them the parts leg1 and leg2, which turn around the hip, so the person can walk. */
+  person: (t, o = {}) => {
+    const {
+        shirt = "teal",
+        pants = "sky",
+        skin = "skin-brown",
+        hair = "short",
+        tone = "hair-dark",
+        shoes = "red",
+        legs = true,
+        smile = 1,
+        back = [
+          [-5, -25],
+          [-8.6, -20],
+          [-8, -14.6],
+        ],
+        front = [
+          [4.6, -25],
+          [8.4, -20],
+          [7.8, -14.6],
+        ],
+      } = o,
+      leg = (x, n) => {
+        const art =
+          t.rod(
+            [
+              [0, 0],
+              [0.2, 6],
+              [0, 12],
+            ],
+            pants,
+            4.4,
+          ) +
+          t.shape(
+            [
+              [-2.4, 11.4, 1],
+              [1, 11.2],
+              [4, 13.2],
+              [3.8, 15, 1],
+              [-2.4, 15, 1],
+            ],
+            shoes,
+            0.85,
+            0.2,
+          );
+        return `<g transform="translate(${x} -14)">${typeof legs === "string" ? scenePart(legs + n, art) : art}</g>`;
+      },
+      cap = (pts, c = tone) => t.shape(pts, c, 0.9, 0.2);
+    return (
+      (legs ? leg(-2.7, 1) + leg(2.7, 2) : "") +
+      t.rod(back, skin, 3.4) +
+      (hair === "long"
+        ? cap([
+            [-6.6, -36],
+            [0, -42],
+            [6, -37],
+            [5, -27, 1],
+            [-7.6, -26, 1],
+          ])
+        : hair === "puffs"
+          ? cap(sketch.ring(-7, -39.6, 4, 8)) + cap(sketch.ring(7, -39.6, 4, 8))
+          : hair === "bun"
+            ? cap(sketch.ring(-3, -44, 3.6, 8))
+            : hair === "curly"
+              ? cap(
+                  Array.from({ length: 9 }, (_, i) => {
+                    const a = Math.PI * (0.92 + (i * 1.16) / 8);
+                    return [8.6 * Math.cos(a), -36.4 + 8.8 * Math.sin(a), i % 2 ? 0 : 1];
+                  }).concat([[0, -31]]),
+                )
+              : "") +
+      (legs
+        ? t.shape(
+            [
+              [-5.4, -17, 1],
+              [5.4, -17, 1],
+              [5.6, -11, 1],
+              [0.6, -10.8, 1],
+              [0, -12.4, 1],
+              [-0.6, -10.8, 1],
+              [-5.6, -11, 1],
+            ],
+            pants,
+            0.95,
+            0.2,
+          )
+        : "") +
+      t.shape(
+        [
+          [-4, -28.4],
+          [0, -29.4],
+          [4, -28.4],
+          [6, -25.4, 1],
+          [5.4, -15.4, 1],
+          [-5.4, -15.4, 1],
+          [-6, -25.4, 1],
+        ],
+        shirt,
+        1,
+        0.4,
+      ) +
+      t.rod(front, skin, 3.4) +
+      t.shape(sketch.ring(0, -35, 6.6, 11), skin, 1.05, 0.2) +
+      (hair === "cap"
+        ? cap([
+            [-6.8, -36, 1],
+            [-5.6, -41],
+            [0, -42.8],
+            [5.6, -40.4],
+            [6.6, -37.6, 1],
+            [11, -36.4, 1],
+            [6, -35.6, 1],
+          ])
+        : hair === "helmet"
+          ? cap([
+              [-7.6, -34.6, 1],
+              [-7, -40],
+              [0, -43.6],
+              [7, -40],
+              [7.6, -36, 1],
+              [0, -37],
+            ])
+          : cap([
+              [-6.8, -35, 1],
+              [-6, -40],
+              [0, -42.6],
+              [6, -40],
+              [6.8, -35, 1],
+              [3.6, -38.4],
+              [0, -39.6, 1],
+              [-3.6, -38.4],
+            ])) +
+      t.dot(0.4, -34.6, 0.85) +
+      t.dot(4.2, -34.6, 0.85) +
+      (smile
+        ? t.line(
+            [
+              [0.6, -32],
+              [2.4, -31.2],
+              [4.2, -32.2],
+            ],
+            0.85,
+          )
+        : t.line(
+            [
+              [1.2, -31.4],
+              [2.4, -32],
+              [3.6, -31.4],
+            ],
+            0.85,
+          ))
+    );
+  },
+  /* a round target with colored rings, seen flat. (x, y) is its middle. */
+  bullseye: (t, x, y, r) =>
+    t.shape(sketch.ring(x, y, r, 14), "sky", 1, 0.2) +
+    t.shape(sketch.ring(x, y, r * 0.67, 11), "page", 0.7, 0) +
+    t.shape(sketch.ring(x, y, r * 0.34, 9), "red", 0.7, 0),
   /* a pole with a small pennant. side: 1 waves to the right, -1 to the left */
   flag: (t, x, y, h, tone, side = 1) =>
     t.line(

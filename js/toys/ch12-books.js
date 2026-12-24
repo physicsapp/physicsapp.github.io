@@ -2302,7 +2302,6 @@ const booksFree = (() => {
 })();
 
 TOYS.books.game = {
-  svg: true,
   title: "Stack the books",
   intro: "A stack of books follows the rules of balance exactly. Predict what happens, then watch.",
   names: BOOKS_MISSIONS,
