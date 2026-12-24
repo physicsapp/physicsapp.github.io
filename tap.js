@@ -1,0 +1,22 @@
+// first visit on a slow connection: quick taps, a file that fails, boxes, retry of the equation file
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');const os=require('os'),fs=require('fs');
+const S=require('./server.js')(()=>__dirname+'/t/new',8474),U='https://localhost:8474/';let bad=0;const ok=(n,c,x='')=>{console.log(c?'ok  ':'FAIL',n,x);if(!c)bad++;};
+const mk=async()=>{S.reset();Object.assign(S.net,{delay:900,kbps:800,mode:process.env.MODE||'fair'});const x=await chromium.launchPersistentContext(fs.mkdtempSync(os.tmpdir()+'/pw'),{headless:true,ignoreHTTPSErrors:true,args:['--ignore-certificate-errors'],viewport:{width:390,height:844},isMobile:true,hasTouch:true});return x;};
+const er=[];const pg=async(c,h='')=>{const p=await c.newPage();p.on('pageerror',e=>er.push(h+' '+e.message));await p.goto(U+h,{waitUntil:'commit'});return p;};
+const shot=async(p,f)=>{const c=await p.context().newCDPSession(p);const r=await c.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(f,Buffer.from(r.data,'base64'));};
+(async()=>{let c,p,t;
+ for(const [name,click,sel] of [['chapter','.secrow[href="#ch3"]','main h1:has-text("Motion Along")'],['calculator','.tabs a[data-tab=calc]','.calcpage'],['equations','.tabs a[data-tab=equations]','main h1:has-text("quation")'],['review','.tabs a[data-tab=review]','main h1:has-text("arden")']]){
+  c=await mk();p=await pg(c);await p.waitForSelector('.chlist .secrow');t=Date.now();await p.click(click);await p.waitForSelector(sel,{timeout:40000});ok('tap right away: '+name,true,(Date.now()-t)+' ms after the tap');await c.close();}
+ c=await mk();p=await pg(c,'#ch5/5.3');await p.waitForSelector('main .eqwait');await p.waitForTimeout(300);await shot(p,'boxes.png');ok('boxes while equations load, no raw code showing',await p.locator('.eqwait').count()>5);
+ await p.evaluate(()=>scrollTo(0,1200));await p.waitForTimeout(200);await shot(p,'boxes2.png');await p.evaluate(()=>scrollTo(0,300));await p.waitForSelector('main mjx-container',{timeout:40000});await p.waitForTimeout(500);ok('boxes gone after',await p.locator('.eqwait').count()===0&&!/\\\(/.test(await p.locator('main').innerText()));await c.close();
+ // equation file fails twice, then works
+ c=await mk();let n=0;await c.route('**/tex-svg.js',r=>++n<=2?r.abort():r.continue());p=await pg(c,'#ch5/5.3');await p.waitForSelector('main mjx-container',{timeout:60000});ok('equation file is tried again after a dropped connection',n===3,'tries '+n);await c.close();
+ // a page file fails
+ c=await mk();await c.route('**/calculator.js*',r=>r.abort());p=await pg(c);await p.waitForSelector('.chlist .secrow');await p.waitForTimeout(3500);ok('list stays when another page fails',await p.locator('.chlist .secrow').count()===15);await p.click('.tabs a[data-tab=calc]');await p.waitForSelector('main .err',{timeout:20000});ok('and that tab says so',/didn.t load/.test(await p.locator('main').innerText()));await c.close();
+ // a list file fails
+ c=await mk();await c.route('**/chapter-list.js*',r=>r.abort());p=await pg(c);await p.waitForSelector('main .err',{timeout:20000});ok('message when the list itself fails',true);await c.close();
+ // a toy fails: other gardens fine
+ c=await mk();await c.route('**/ch05-elevator.js*',r=>r.abort());p=await pg(c,'#ch5/review');await p.waitForSelector('main .err',{timeout:20000});await p.evaluate(()=>{location.hash='#ch6/review'});await p.waitForFunction(()=>!document.querySelector('main .err')&&document.querySelector('main h1,main h2'),null,{timeout:30000});ok('a toy that fails only stops its own garden',true);await c.close();
+ // everything ends up saved
+ c=await mk();S.net.delay=30;S.net.kbps=0;p=await pg(c);await p.waitForFunction(()=>localStorage.getItem('fb:warm'),null,{timeout:60000,polling:300});const k=await p.evaluate(async()=>{const c=await caches.open('freebody-app'),v='.json?v='+encodeURIComponent(APP_VERSION),l=[];for(const n of [2,3])l.push((await(await c.match('saved/part'+n+v)).json()).length);return l.join('+')+' files, math '+!!(await c.match('vendor/mathjax/tex-svg.js'))+', page '+/const SAVED=\/\*saved\*\/\{/.test(await(await c.match('./')).text())+', others '+(await savedNames()).size});ok('first visit still saves everything',/^21\+15 files, math true, page true, others 199/.test(k),k);await c.close();
+ console.log('page errors',er.length,er);console.log(bad?'FAILED':'ALL OK');process.exit(0)})().catch(e=>{console.log('CRASH',e.message,er);process.exit(1)});
