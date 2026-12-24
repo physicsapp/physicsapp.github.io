@@ -3,6 +3,7 @@
    TOYS.mgr: its name, the names of its parts, and its messages
    merryToy: the toy itself, drawn part by part as plants bloom
    merryQuestions: the minigame's questions and answers
+   merrySceneArt, merrySlideScene, merryTopScene: its pictures
    merryAnimation: the minigame's animation
    TOYS.mgr.game: the minigame's title and button words */
 "use strict";
@@ -506,338 +507,556 @@ function merryNewMission(k) {
     return m;
   }
 }
-/* top view of the platform: solid disk with four handrails, turned counterclockwise on screen by ang */
-function merryTop(ctx, col, cx, cy, R, ang) {
-  const pal = ["--petal-1", "--petal-2", "--petal-5", "--petal-6"];
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = col(pal[i]);
-    ctx.globalAlpha = 0.28;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, R, -ang - (i * Math.PI) / 2 - Math.PI / 2, -ang - (i * Math.PI) / 2, false);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, 7);
-  ctx.stroke();
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = ang + (i * Math.PI) / 2 + Math.PI / 4;
-    ctx.moveTo(cx + R * 0.18 * Math.cos(a), cy - R * 0.18 * Math.sin(a));
-    ctx.lineTo(cx + R * 0.84 * Math.cos(a), cy - R * 0.84 * Math.sin(a));
-  }
-  ctx.stroke();
-  ctx.lineCap = "butt";
-  ctx.fillStyle = col("--muted");
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.12, 0, 7);
-  ctx.fill();
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+/* ---------- the minigame's pictures ----------
+   The same merry go round and the same girl as the toy: from the side at the slide, from straight above on the platform. */
+const merrySceneArt = {
+  /* the platform's painted top, a circle R in radius that turns. The scene flattens it, because it's seen from the side. */
+  top: (R) => {
+    const t = sketch(1801),
+      at = (deg, r = R) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)],
+      paint = ["yellow", "coral", "yellow", "teal", "yellow", "coral", "yellow", "teal"];
+    return (
+      paint
+        .map((c, i) =>
+          t.fill([[0, 0, 1], ...Array.from({ length: 6 }, (_, k) => [...at(i * 45 + k * 9), k % 5 ? 0 : 1])], c, 0),
+        )
+        .join("") +
+      t.lines(
+        paint.map((_, i) => [[0, 0], at(i * 45)]),
+        1.1,
+      )
+    );
+  },
+  /* the girl, 44 tall, facing right. (0, 0) is between her feet. Her legs are the parts id + 1 and id + 2, so she can run.
+     arms: "reach" lets go of the ball, "ride" holds her arms out */
+  kid: (id, arms) => {
+    const t = sketch(1823),
+      leg = (n) =>
+        `<g transform="translate(${n === 1 ? -2.6 : 2.6} -15)">${scenePart(
+          id + n,
+          t.rod(
+            [
+              [0, 0],
+              [0.1, 7],
+              [0, 13.6],
+            ],
+            "skin-brown",
+            3.6,
+          ) +
+            t.shape(
+              [
+                [-2.4, 12.6, 1],
+                [1, 12.6],
+                [4, 14.6],
+                [3.6, 16.4, 1],
+                [-2.6, 16.4, 1],
+              ],
+              "red",
+              0.85,
+              0.2,
+            ),
+        )}</g>`,
+      ride = arms === "ride";
+    return (
+      leg(1) +
+      leg(2) +
+      t.rod(
+        ride
+          ? [
+              [-5, -25],
+              [-11, -25.6],
+              [-14.6, -30],
+            ]
+          : [
+              [-5, -25],
+              [-9.4, -20],
+              [-8, -15],
+            ],
+        "skin-brown",
+        3.4,
+      ) +
+      t.shape(sketch.ring(-7, -39.6, 4, 8), "hair-dark", 0.95, 0.2) +
+      t.shape(sketch.ring(7, -39.6, 4, 8), "hair-dark", 0.95, 0.2) +
+      t.shape(
+        [
+          [-5.4, -17, 1],
+          [5.4, -17, 1],
+          [5.8, -10.4, 1],
+          [0.8, -10.2, 1],
+          [0, -12.6, 1],
+          [-0.8, -10.2, 1],
+          [-5.8, -10.4, 1],
+        ],
+        "sky",
+        0.95,
+        0.3,
+      ) +
+      t.shape(
+        [
+          [-4, -28.4],
+          [0, -29.4],
+          [4, -28.4],
+          [6, -25.4, 1],
+          [5.4, -15.8, 1],
+          [-5.4, -15.8, 1],
+          [-6, -25.4, 1],
+        ],
+        "yellow",
+        1,
+        0.4,
+      ) +
+      t.rod(
+        ride
+          ? [
+              [4.8, -25],
+              [10.6, -24.4],
+              [15, -28],
+            ]
+          : [
+              [4.6, -25],
+              [9.6, -22],
+              [14, -17.6],
+            ],
+        "skin-brown",
+        3.4,
+      ) +
+      t.shape(sketch.ring(0, -35, 6.6, 11), "skin-brown", 1.05, 0.2) +
+      t.shape(
+        [
+          [-6.8, -35, 1],
+          [-6, -40],
+          [0, -42.6],
+          [6, -40],
+          [6.8, -35, 1],
+          [3.6, -38.4],
+          [0, -39.6, 1],
+          [-3.6, -38.4],
+        ],
+        "hair-dark",
+        0.9,
+        0.2,
+      ) +
+      t.dot(0.2, -35, 0.85) +
+      t.dot(4.2, -35, 0.85) +
+      t.line(
+        [
+          [0.4, -32.4],
+          [2.4, -31.4],
+          [4.2, -32.6],
+        ],
+        0.9,
+      )
+    );
+  },
+  ball: (solid) => {
+    const t = sketch(1831),
+      r = 8;
+    return (
+      t.shape(sketch.ring(0, 0, r, 11), solid ? "coral" : "sky", 1.1, 0) +
+      (solid
+        ? t.fill(
+            [
+              [-7.4, -2, 1],
+              [0, -2.6],
+              [7.4, -2, 1],
+              [7.4, 2, 1],
+              [0, 2.6],
+              [-7.4, 2, 1],
+            ],
+            "yellow",
+            0,
+          ) +
+          t.lines(
+            [
+              [
+                [-7.6, -2.2],
+                [0, -2.8],
+                [7.6, -2.2],
+              ],
+              [
+                [-7.6, 2.2],
+                [0, 2.8],
+                [7.6, 2.2],
+              ],
+            ],
+            0.7,
+          )
+        : t.lines(
+            [
+              [
+                [-6.6, -4],
+                [-1.6, 0],
+                [-6.6, 4],
+              ],
+              [
+                [6.6, -4],
+                [1.6, 0],
+                [6.6, 4],
+              ],
+              [
+                [0, -7.8],
+                [0, 7.8],
+              ],
+            ],
+            0.8,
+          )) +
+      t.line(sketch.ring(0, 0, r, 11), 1.05, "pen", true)
+    );
+  },
+};
+/* the slide mission, from the side. In meters, same scale both ways; the bottom of the slide is at (0, 0). */
+function merrySlideStage(W, H, m) {
+  const run = m.h * Math.sqrt(3),
+    xTop = -run,
+    x0 = xTop - 1,
+    x1 = Math.max(...m.choices.map((q) => q.v)) * 0.45 + 0.9,
+    s = Math.min((W - 24) / (x1 - x0), (H - 170) / (m.h + 0.4)),
+    gy = H - 50,
+    left = 12 + (W - 24 - (x1 - x0) * s) / 2;
+  return { run, xTop, x0, x1, s, gy, br: 8, X: (x) => left + (x - x0) * s, Y: (y) => gy - y * s };
 }
-function merryKid(ctx, col, x, y, ghost) {
-  ctx.lineWidth = ghost ? 1.6 : 2;
-  ctx.strokeStyle = col(ghost ? "--accent" : "--ink");
-  ctx.fillStyle = col("--petal-1");
-  if (ghost) ctx.setLineDash([3, 3]);
-  ctx.beginPath();
-  ctx.arc(x, y, 7, 0, 7);
-  if (!ghost) ctx.fill();
-  ctx.stroke();
-  ctx.setLineDash([]);
+function merrySlideScene(W, H, m) {
+  const { xTop, x0, x1, s, gy, X, Y } = merrySlideStage(W, H, m),
+    t = sketch(1847),
+    A = merrySceneArt,
+    px = X(xTop),
+    py = Y(m.h),
+    lx = X(x0) + 4,
+    deck = sketch.corners(
+      [
+        [lx - 3, py],
+        [px + 2, py],
+        [px + 2, py + 6],
+        [lx - 3, py + 6],
+      ],
+      1.4,
+    ),
+    /* the slide's top edge is where the ball rolls */
+    a = Math.PI / 6,
+    under = (d) => [Math.sin(a) * -d, Math.cos(a) * d],
+    chute = [
+      [px, py],
+      [X(0) + 9, gy + 5.2],
+      [X(0) + 9 + under(8)[0], gy + 5.2 + under(8)[1]],
+      [px + under(8)[0], py + under(8)[1]],
+    ],
+    mid = 0.42,
+    st = s < 26 ? 2 : 1;
+  let rungs = [],
+    scale = "";
+  for (let y = gy - 11; y > py + 10; y -= 11)
+    rungs.push([
+      [lx, y],
+      [lx + 11, y + 0.3],
+    ]);
+  for (let g = Math.ceil(x0 / st) * st; g <= x1; g += st)
+    scale +=
+      sceneLine(`M${X(g).toFixed(1)} ${gy + 1}v5`, "art-pen", 1.2) +
+      sceneText(X(g), gy + 18, `${g}`.replace("-", "−"), "art-pen", "middle", 0, "");
+  return (
+    props.sun(t, W - 34, 92, 9) +
+    props.cloud(t, W * 0.36, 78, 1.1) +
+    props.cloud(t, W * 0.66, 104, 0.85) +
+    props.tree(t, X(x1) - 24, gy, 78) +
+    props.bush(t, X(0.5) + 66, gy, 0.85) +
+    /* the ladder, the deck and its rail, and a post under the slide */
+    t.rod(
+      [
+        [X(xTop * mid), py + (gy - py) * (1 - mid) + 7],
+        [X(xTop * mid) + 0.2, gy - 20],
+        [X(xTop * mid), gy + 1],
+      ],
+      "metal",
+      3.4,
+    ) +
+    t.rod(
+      [
+        [px - 2, py + 4],
+        [px - 1.8, gy - 20],
+        [px - 2, gy + 1],
+      ],
+      "metal",
+      3.4,
+    ) +
+    t.lines(rungs, 1.5, "ground") +
+    t.rod(
+      [
+        [lx, gy + 1],
+        [lx + 0.2, gy - 30],
+        [lx, py - 20],
+      ],
+      "metal",
+      3.4,
+    ) +
+    t.rod(
+      [
+        [lx + 11, gy + 1],
+        [lx + 11.2, gy - 30],
+        [lx + 11, py + 2],
+      ],
+      "metal",
+      3.4,
+    ) +
+    sceneLine(`M${px + 9} ${py + 14}V${gy}`, "muted", 1.2, "3 4") +
+    `<g transform="translate(${((lx + px) / 2 + 3).toFixed(1)} ${py - 1})">${A.kid("leg", "reach")}</g>` +
+    t.shape(sketch.corners(chute, 1.6), "yellow", 1.1, 0.4) +
+    t.shape(deck, "wood", 1.05, 0.4) +
+    props.band(W, gy, H + 2, "leaf") +
+    t.line(
+      [
+        [-6, gy],
+        [W * 0.4, gy + 0.4],
+        [W * 0.75, gy - 0.3],
+        [W + 6, gy],
+      ],
+      1.25,
+    ) +
+    [0.2, 0.52, 0.72].map((f) => props.tuft(t, W * f, gy + 38)).join("") +
+    scale +
+    sceneText(W - 12, gy + 36, "x (m)", "art-pen", "end", 0, "") +
+    props.board(t, px + 9, (py + gy) / 2 + 12, `h = ${m.h} m`) +
+    props.trap(t, X(0.5), gy, 40) +
+    scenePart(
+      "ghost",
+      `<circle r="8" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-dasharray="3 3"/>`,
+      true,
+    ) +
+    scenePart("ball", A.ball(m.b.kind === "solid")) +
+    scenePart("words")
+  );
+}
+/* missions 1 and 2: the merry go round below, seen from the side and a little above like the toy, and the graph of ω on top.
+   at(angle, r, up): where a spot on the platform is on screen. The angle is in radians, counterclockwise seen from above, with 0 at
+   the right and −π/2 at the front; r goes from 0 in the middle to 1 at the edge; up is in pixels. */
+const MERRY_FLAT = 0.34,
+  MERRY_KID = 1.18,
+  MERRY_EDGE = 0.86; /* where she stands when she's at the edge */
+function merryTopStage(W, H, F, m) {
+  const R = Math.min(104, W * 0.27),
+    cx = m.kind === 1 ? Math.max(W * 0.62, W - R - 90) : W / 2,
+    cy = H - 30 - R * MERRY_FLAT,
+    gx = 40,
+    gr = W - 14,
+    gt = 80,
+    gb = 154,
+    max = Math.max(...m.choices.map((q) => q.w), m.kind === 2 ? m.w1 : 0) * 1.15;
+  return {
+    R,
+    cx,
+    cy,
+    gx,
+    gr,
+    gt,
+    gb,
+    at: (a, r, up = 0) => [cx + R * r * Math.cos(a), cy - R * r * MERRY_FLAT * Math.sin(a) - up],
+    GX: (u) => gx + (u / F.tEnd) * (gr - gx),
+    GY: (w) => gb - (w / max) * (gb - gt),
+  };
+}
+function merryTopScene(W, H, F, m, c) {
+  const { R, cx, cy, gx, gr, gt, gb, GX, GY } = merryTopStage(W, H, F, m),
+    t = sketch(1861),
+    A = merrySceneArt,
+    tA = m.kind === 1 ? MERRY_RUN : MERRY_WALK[1],
+    ry = R * MERRY_FLAT,
+    far = 218 /* where the grass ends */,
+    rim = (from, to, down, n = 14) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = ((from + ((to - from) * i) / n) * Math.PI) / 180;
+        return [cx + R * Math.cos(a), cy + ry * Math.sin(a) + down, i % n ? 0 : 1];
+      }),
+    ghost = "M0 -28a7 7 0 1 1 .1 0M-7 -26h14v13h-2.6v12h-8.8v-12H-7Z";
+  return (
+    props.tree(t, W * 0.09, far, 42) +
+    props.tree(t, W * 0.93, far, 42) +
+    props.bush(t, W * 0.24, far, 0.75) +
+    props.bush(t, W * 0.79, far, 0.6) +
+    props.band(W, far, H + 2, "leaf") +
+    t.line(
+      [
+        [-6, far],
+        [W * 0.4, far + 0.4],
+        [W * 0.75, far - 0.3],
+        [W + 6, far],
+      ],
+      1.25,
+    ) +
+    (m.kind === 1
+      ? [
+          [0.16, 58],
+          [0.94, 40],
+        ]
+      : [
+          [0.05, 34],
+          [0.11, 78],
+          [0.94, 40],
+        ]
+    )
+      .map(([u, v]) => props.tuft(t, W * u, far + v))
+      .join("") +
+    /* sand around the foot */
+    t.shape(sketch.ring(cx, cy + 11, R + 12, 24, ry + 12), "seed", 0.95, 0) +
+    t.shape([...rim(0, 180, 0), ...rim(180, 0, 11)], "purple", 1.2, 0) +
+    `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(1 ${MERRY_FLAT})">${scenePart("top", A.top(R))}</g>` +
+    t.line(sketch.ring(cx, cy, R, 26, ry), 1.25, "pen", true) +
+    /* back to front, which changes as it turns: the handrails, the post, the girl, and the dashed girl who spins at your answer */
+    `<g>${[0, 1, 2, 3].map((i) => scenePart("rail" + i)).join("")}${scenePart(
+      "post",
+      t.rod(
+        [
+          [cx, cy],
+          [cx + 0.2, cy - 22],
+          [cx, cy - 46],
+        ],
+        "blue",
+        6,
+      ) + t.shape(sketch.ring(cx, cy - 47, 5.2, 10), "red", 1.05, 0.4),
+    )}${scenePart("ghost", `<g transform="scale(${MERRY_KID})">${sceneLine(ghost, "art-page", 4.4)}${sceneLine(ghost, "accent", 1.6, "3 3")}</g>`, true)}${scenePart("kid", A.kid("leg", "ride"))}</g>` +
+    props.board(t, W - 42, H - 14, `R = ${m.R} m`) +
+    (m.kind === 1 ? props.board(t, 40, far + 22, `${m.v} m/s →`) : "") +
+    /* the graph */
+    (m.kind === 2
+      ? `<rect x="${GX(MERRY_WALK[0]).toFixed(1)}" y="${gt}" width="${(GX(MERRY_WALK[1]) - GX(MERRY_WALK[0])).toFixed(1)}" height="${gb - gt}" fill="var(--accent)" opacity=".14"/>` +
+        sceneText(GX((MERRY_WALK[0] + MERRY_WALK[1]) / 2), gt - 5, "walk in", "accent", "middle") +
+        sceneText(gx - 5, GY(m.w1) + 4, `${m.w1}`, "muted", "end")
+      : sceneLine(`M${GX(MERRY_RUN).toFixed(1)} ${gt}V${gb}`, "grid-line") +
+        sceneText(GX(MERRY_RUN), gt - 5, "jump", "accent", "middle")) +
+    t.line(
+      [
+        [gx, gt - 4],
+        [gx + 0.3, (gt + gb) / 2],
+        [gx, gb],
+      ],
+      1.3,
+      "ground",
+    ) +
+    t.line(
+      [
+        [gx, gb],
+        [(gx + gr) / 2, gb + 0.4],
+        [gr, gb],
+      ],
+      1.3,
+      "ground",
+    ) +
+    sceneText(gx - 5, gb + 4, "0", "muted", "end") +
+    sceneText(8, gt - 11, "ω (rad/s)", "muted") +
+    sceneText(gr, gb + 14, "t", "muted", "end") +
+    scenePart("curve") +
+    (c
+      ? sceneLine(`M${GX(tA).toFixed(1)} ${GY(c.w).toFixed(1)}H${gr}`, "accent", 2, "6 4") +
+        sceneText(gr, GY(c.w) - 6, "you", "accent", "end")
+      : "") +
+    scenePart("words")
+  );
 }
 function merryAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
   const c = GAME.pick == null ? null : m.choices[GAME.pick],
+    S = openScene((W, H) => (m.kind === 0 ? merrySlideScene(W, H, m) : merryTopScene(W, H, F, m, c)));
+  if (!S) return;
+  const { W, H } = S,
     pre = GAME.state === "pick",
     ended = t >= F.tEnd - 1e-9 && !pre,
-    tt = pre ? 0 : Math.min(t, F.tEnd);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  const result = (ok, txt) => {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = col(ok ? "--good" : "--bad");
-    ctx.fillText(txt, 12, 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  };
+    tt = pre ? 0 : Math.min(t, F.tEnd),
+    result = (miss) => (ended ? sceneText(12, 50, F.hit ? "Spot on" : miss, F.hit ? "good" : "bad", "start", 12) : "");
   if (m.kind === 0) {
-    /* side view in meters, same scale both ways; the bottom of the slide is at x = 0, y = 0 */
-    const run = m.h * Math.sqrt(3),
-      xTop = -run,
-      x0 = xTop - 0.9,
-      x1 = Math.max(...m.choices.map((q) => q.v)) * 0.45 + 0.9;
-    const s = Math.min((W - 28) / (x1 - x0), (H - 140) / (m.h + 1.2)),
-      X = (x) => 14 + (x - x0) * s,
-      gy = H - 44,
-      Y = (y) => gy - y * s,
-      br = 8;
-    /* ground with a scale */
-    ctx.fillStyle = col("--muted");
-    ctx.globalAlpha = 0.18;
-    ctx.fillRect(0, gy, W, H - gy);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(W, gy);
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "center";
-    const st = s < 26 ? 2 : 1;
-    for (let g = Math.ceil(x0 / st) * st; g <= x1; g += st) {
-      ctx.beginPath();
-      ctx.moveTo(X(g), gy);
-      ctx.lineTo(X(g), gy + 5);
-      ctx.stroke();
-      ctx.fillText(`${g}`, X(g), gy + 14);
-    }
-    ctx.textAlign = "right";
-    ctx.fillText("x (m)", W - 12, gy + 28);
-    /* ladder, platform and chute */
-    const lx = X(x0 + 0.15),
-      px = X(xTop),
-      py = Y(m.h);
-    ctx.strokeStyle = col("--muted");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(lx, gy);
-    ctx.lineTo(lx, py - 18);
-    ctx.moveTo(lx + 10, gy);
-    ctx.lineTo(lx + 10, py);
-    ctx.stroke();
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let y = gy - 10; y > py; y -= 12) {
-      ctx.moveTo(lx, y);
-      ctx.lineTo(lx + 10, y);
-    }
-    ctx.stroke();
-    ctx.fillStyle = col("--petal-2");
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(lx, py - 3, px - lx, 6);
-    ctx.strokeRect(lx, py - 3, px - lx, 6);
-    ctx.strokeStyle = col("--petal-2");
-    ctx.lineWidth = 6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(X(0), gy);
-    ctx.stroke();
-    ctx.lineCap = "butt";
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(px, py - 3);
-    ctx.lineTo(X(0), gy - 3);
-    ctx.stroke();
-    ctx.strokeStyle = col("--muted");
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.moveTo(px - 2, py);
-    ctx.lineTo(px - 2, gy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(`h = ${m.h} m`, px + 4, gy - 11);
-    /* speed trap posts */
-    const tx = 0.5;
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(X(tx), gy);
-    ctx.lineTo(X(tx), gy - 34);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText("speed trap", X(tx) + 5, gy - 30);
-    /* a ball at distance d along the path, rolling with a stripe */
-    const ball = (d, ghost) => {
-      let x, y, nx, ny;
-      if (d <= F.L) {
-        const u = d / F.L;
-        x = xTop + u * run;
-        y = m.h * (1 - u);
-        nx = -0.5;
-        ny = Math.sqrt(3) / 2;
-      } else {
-        x = d - F.L;
-        y = 0;
-        nx = 0;
-        ny = 1;
-      }
-      const bx = X(x) - nx * br,
-        by = Y(y) - ny * br - 1,
-        a = (d * s) / br;
-      if (bx > W + br) return;
-      ctx.lineWidth = ghost ? 1.6 : 1.4;
-      ctx.strokeStyle = col(ghost ? "--accent" : "--ink");
-      if (ghost) ctx.setLineDash([3, 3]);
-      ctx.fillStyle = col(m.b.kind === "solid" ? "--petal-1" : "--petal-5");
-      ctx.beginPath();
-      ctx.arc(bx, by, br, 0, 7);
-      if (!ghost) ctx.fill();
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (!ghost) {
-        ctx.beginPath();
-        ctx.moveTo(bx - br * Math.cos(a), by - br * Math.sin(a));
-        ctx.lineTo(bx + br * Math.cos(a), by + br * Math.sin(a));
-        ctx.stroke();
-      }
+    const { run, xTop, s, gy, br, X, Y } = merrySlideStage(W, H, m);
+    /* a ball that has rolled the distance d */
+    const roll = (id, d) => {
+      const u = d / F.L,
+        slope = d <= F.L,
+        x = slope ? X(xTop + u * run) + 0.5 * br : X(d - F.L),
+        y = slope ? Y(m.h * (1 - u)) - (Math.sqrt(3) / 2) * br : gy - br;
+      S.move(id, x, y - 1, ((d * s) / br) * (180 / Math.PI));
     };
-    if (c && !pre) ball(F.sg(tt), true);
-    ball(pre ? 0 : F.s(tt), false);
-    ctx.fillStyle = col("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${tt.toFixed(2)} s   v = ${F.v(tt).toFixed(2)} m/s`, 12, 14);
-    if (c && !pre) {
-      ctx.fillStyle = col("--accent");
-      ctx.fillText(`dashed ball: ${c.t}`, 12, 30);
-    }
-    if (!pre && F.s(tt) >= F.L + tx) {
-      ctx.fillStyle = col("--ink");
-      ctx.textAlign = "right";
-      ctx.font = "bold 11px 'IBM Plex Mono', monospace";
-      ctx.fillText(`trap: ${fmtNum(round3(m.v))} m/s`, W - 12, 14);
-      ctx.font = "11px 'IBM Plex Mono', monospace";
-    }
-    if (ended) result(F.hit, F.hit ? "Spot on" : `The ball went ${fmtNum(round3(m.v))} m/s`);
+    roll("ball", F.s(tt));
+    S.show("ghost", !!c && !pre);
+    if (c && !pre) roll("ghost", F.sg(tt));
+    const read = !pre && F.s(tt) >= F.L + 0.5;
+    S.fill("trap", props.trapWords(X(0.5), gy, 40, read ? `${fmtNum(round3(m.v))} m/s` : "speed trap", read ? 11 : 0));
+    S.fill(
+      "words",
+      sceneText(12, 18, `t = ${tt.toFixed(2)} s\u00a0\u00a0 v = ${F.v(tt).toFixed(2)} m/s`) +
+        (c && !pre ? sceneText(12, 34, `dashed ball: ${c.t}`, "accent") : "") +
+        result(`The ball went ${fmtNum(round3(m.v))} m/s`),
+    );
     return;
   }
-  /* missions 1 and 2: top view on the left, ω versus t on the right */
-  const R = Math.min(66, W * 0.18),
-    cx = 16 + R + 6,
-    cy = Math.min(H - 120, 74 + R + 20),
-    gx = cx + R + 40,
-    gr = W - 12,
-    gt = 92,
-    gb = H - 46;
-  const ang = pre ? 0 : F.th(tt);
-  merryTop(ctx, col, cx, cy, R, ang);
-  const P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
-  if (m.kind === 1) {
-    if (pre || tt < MERRY_RUN) {
-      const y = cy + (pre ? 1 : (MERRY_RUN - tt) / MERRY_RUN) * (H - 22 - cy);
-      ctx.strokeStyle = col("--muted");
-      ctx.setLineDash([3, 4]);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx + R + 9, H - 10);
-      ctx.lineTo(cx + R + 9, cy - 30);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      merryKid(ctx, col, cx + R + 9, y, false);
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "left";
-      ctx.fillText(`${m.v} m/s ↑`, cx + R + 20, Math.min(H - 16, y + 2));
-    } else {
-      if (c) merryKid(ctx, col, ...P(R - 9, F.thg(tt)), true);
-      merryKid(ctx, col, ...P(R - 9, ang), false);
+  const G = merryTopStage(W, H, F, m),
+    { cx, cy, R, GX, GY } = G,
+    ang = pre ? 0 : F.th(tt),
+    front = -Math.PI / 2 /* she jumps on at the front */,
+    a = front + ang;
+  S.move("top", 0, 0, (-ang * 180) / Math.PI);
+  /* the handrails: up from near the edge, then in to the post */
+  const depth = { post: 0 };
+  for (let i = 0; i < 4; i++) {
+    const b = ang + (i * Math.PI) / 2 + Math.PI / 4,
+      p = (r, up) =>
+        G.at(b, r, up)
+          .map((v) => v.toFixed(1))
+          .join(" "),
+      d = `M${p(0.84, 0)}L${p(0.84, 24)}Q${p(0.82, 37)} ${p(0.62, 39)}L${p(0, 42)}`;
+    S.fill("rail" + i, sceneLine(d, "art-pen", 5) + sceneLine(d, "art-blue", 2.5));
+    depth["rail" + i] = 0.5 * Math.sin(b);
+  }
+  /* her legs swing while she runs or walks */
+  const step = (x) => {
+      S.move("leg1", 0, 0, 34 * Math.sin(x));
+      S.move("leg2", 0, 0, -34 * Math.sin(x));
+    },
+    stand = (id, angle, r, way) => {
+      const [x, y] = G.at(angle, r);
+      S.move(id, x, y, 0, MERRY_KID * way, MERRY_KID);
+      depth[id] = r * Math.sin(angle);
+    };
+  let ghost = false;
+  if (m.kind === 1 && (pre || tt < MERRY_RUN)) {
+    /* she runs along the front, then hops up onto the edge */
+    const left = pre ? 1 : (MERRY_RUN - tt) / MERRY_RUN,
+      hop = Math.max(0, 1 - left / 0.14),
+      [ex, ey] = G.at(front, MERRY_EDGE),
+      gy = cy + R * MERRY_FLAT + 21;
+    S.move(
+      "kid",
+      ex + (28 - ex) * left,
+      gy + (ey - gy) * hop - 16 * Math.sin(Math.PI * hop) - (pre ? 0 : 1.6 * Math.abs(Math.sin(tt * 14))),
+      0,
+      MERRY_KID,
+    );
+    depth.kid = -2;
+    step(pre ? 0.5 : tt * 14);
+  } else if (m.kind === 1) {
+    stand("kid", a, MERRY_EDGE, Math.sin(a) < 0 ? 1 : -1);
+    step(0);
+    if (c && !F.hit) {
+      ghost = true;
+      stand("ghost", front + F.thg(tt), MERRY_EDGE, 1);
     }
   } else {
-    merryKid(ctx, col, ...P(Math.max((F.r(pre ? 0 : tt) / m.R) * (R - 9), 0.2 * R), ang + Math.PI / 4), false);
+    stand("kid", a, Math.max((F.r(tt) / m.R) * MERRY_EDGE, 0.2), Math.cos(a) > 0 ? -1 : 1);
+    step(tt > MERRY_WALK[0] && tt < MERRY_WALK[1] ? tt * 9 : 0);
   }
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "center";
-  ctx.fillText(`R = ${m.R} m`, cx, cy + R + 14);
-  /* graph */
-  const T = F.tEnd,
-    wMax = Math.max(...m.choices.map((q) => q.w), m.kind === 2 ? m.w1 : 0) * 1.15,
-    GX = (u) => gx + (u / T) * (gr - gx),
-    GY = (w) => gb - (w / wMax) * (gb - gt);
-  const tA = m.kind === 1 ? MERRY_RUN : MERRY_WALK[1];
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(gx, gt - 2);
-  ctx.lineTo(gx, gb);
-  ctx.lineTo(gr, gb);
-  ctx.stroke();
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "right";
-  ctx.fillText("0", gx - 4, gb);
-  ctx.textAlign = "left";
-  ctx.fillText("ω (rad/s)", gx - 20, gt - 26);
-  ctx.textAlign = "right";
-  ctx.fillText("t", gr, gb + 12);
-  if (m.kind === 2) {
-    ctx.fillStyle = col("--accent");
-    ctx.globalAlpha = 0.13;
-    ctx.fillRect(GX(MERRY_WALK[0]), gt, GX(MERRY_WALK[1]) - GX(MERRY_WALK[0]), gb - gt);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("walk in", GX((MERRY_WALK[0] + MERRY_WALK[1]) / 2), gt - 8);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(`${m.w1}`, gx - 4, GY(m.w1));
-  } else {
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("jump", GX(MERRY_RUN), gt - 8);
-    ctx.strokeStyle = col("--grid-line");
-    ctx.beginPath();
-    ctx.moveTo(GX(MERRY_RUN), gt);
-    ctx.lineTo(GX(MERRY_RUN), gb);
-    ctx.stroke();
-  }
-  if (c) {
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(GX(tA), GY(c.w));
-    ctx.lineTo(gr, GY(c.w));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "right";
-    ctx.fillText("you", gr, GY(c.w) - 9);
-  }
+  S.show("ghost", ghost);
+  S.stack(Object.keys(depth).sort((p, q) => depth[q] - depth[p]));
   if (!pre) {
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let u = 0; u <= tt + 1e-9; u += T / 300) {
-      const uu = Math.min(u, tt);
-      let w = F.w(uu);
-      if (u === 0) ctx.moveTo(GX(uu), GY(w));
-      else {
-        if (m.kind === 1 && uu >= MERRY_RUN && uu - T / 300 < MERRY_RUN) ctx.lineTo(GX(MERRY_RUN), GY(0));
-        ctx.lineTo(GX(uu), GY(w));
-      }
+    let d = "";
+    const n = Math.max(1, Math.round((tt / F.tEnd) * 200));
+    for (let i = 0; i <= n; i++) {
+      const u = (tt * i) / n;
+      if (m.kind === 1 && u >= MERRY_RUN && d && !d.includes("V"))
+        d += `H${GX(MERRY_RUN).toFixed(1)}V${GY(m.w).toFixed(1)}`;
+      d += `${d ? "L" : "M"}${GX(u).toFixed(1)} ${GY(F.w(u)).toFixed(1)}`;
     }
-    ctx.stroke();
+    S.fill("curve", sceneLine(d, "ink", 2.4));
   }
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`t = ${tt.toFixed(1)} s   ω = ${F.w(tt).toFixed(3)} rad/s`, 12, 14);
-  if (m.kind === 2 && !pre) {
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(`kid at r = ${F.r(tt).toFixed(2)} m`, W - 12, 30);
-  }
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText(`you said: ${c.t}`, 12, 30);
-  }
-  if (ended) {
-    const wt = m.kind === 1 ? m.w : m.w2;
-    result(F.hit, F.hit ? "Spot on" : `It spun at ${fmtNum(round3(wt))} rad/s`);
-  }
+  S.fill(
+    "words",
+    sceneText(12, 18, `t = ${tt.toFixed(1)} s\u00a0\u00a0 ω = ${F.w(tt).toFixed(3)} rad/s`) +
+      (m.kind === 2 && !pre ? sceneText(W - 12, 34, `kid at r = ${F.r(tt).toFixed(2)} m`, "muted", "end") : "") +
+      (c && !pre ? sceneText(12, 34, `you said: ${c.t}`, "accent") : "") +
+      result(`It spun at ${fmtNum(round3(m.kind === 1 ? m.w : m.w2))} rad/s`),
+  );
 }
 TOYS.mgr.game = {
   title: "Ride the merry go round",
@@ -846,6 +1065,7 @@ TOYS.mgr.game = {
   make: merryNewMission,
   ms: (m) => (m.kind === 0 ? 4500 : 5500),
   sim: (m) => merryPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
+  svg: true,
   draw: merryAnimation,
   outcome: (F, m) => {
     if (m.kind === 0) {
