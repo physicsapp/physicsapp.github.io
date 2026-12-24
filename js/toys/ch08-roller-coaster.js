@@ -3,6 +3,7 @@
    TOYS.coaster: its name, the names of its parts, and its messages
    coasterToy: the toy itself, drawn part by part as plants bloom
    coasterQuestions: the minigame's questions and answers
+   coasterSceneArt, coasterScene: its pictures
    coasterAnimation: the minigame's animation
    TOYS.coaster.game: the minigame's title and button words */
 "use strict";
@@ -859,214 +860,566 @@ function coasterView(m) {
   const L = Math.max(16, 1.1 * m.h);
   return { x0: -6, x1: L + 6 + m.dMax + 8, y0: 0, y1: m.h };
 }
-function coasterAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  const c = GAME.pick == null ? null : m.choices[GAME.pick],
-    pre = GAME.state === "pick",
-    ended = t >= F.tEnd - 1e-9 && !pre;
-  const lay = F.lay,
-    tr = lay.tr,
-    V = coasterView(m);
-  const top = 72,
-    bot = H - 24,
+/* ---------- the minigame's pictures ----------
+   A small copy of the toy. (0, 0) is where the thing stands. */
+const coasterSceneArt = {
+  /* the car on the rail, facing right. The arms are their own part, so they can go up on the way down. */
+  car: () => {
+    const t = sketch(1701),
+      rider = (x, shirt, skin, hair, long) =>
+        (long
+          ? t.shape(
+              [
+                [x - 5, -17],
+                [x, -20.6],
+                [x + 4, -17],
+                [x + 3.6, -10, 1],
+                [x - 6.4, -10, 1],
+              ],
+              hair,
+              0.8,
+              0.2,
+            )
+          : "") +
+        t.shape(
+          [
+            [x - 4, -8, 1],
+            [x - 3.4, -12.4],
+            [x + 3.4, -12.4],
+            [x + 4, -8, 1],
+          ],
+          shirt,
+          0.8,
+          0.3,
+        ) +
+        t.shape(sketch.ring(x, -16, 4.1, 9), skin, 0.9, 0.2) +
+        t.shape(
+          [
+            [x - 4.6, -15.4, 1],
+            [x - 4, -19.4],
+            [x + 0.4, -21.2],
+            [x + 4.2, -18.4, 1],
+            [x, -18],
+            [x - 2.4, -16.6],
+          ],
+          hair,
+          0.8,
+          0.2,
+        ) +
+        (long
+          ? t.line(
+              [
+                [x - 3, -19.2],
+                [x + 0.4, -20.2],
+                [x + 3.2, -18.9],
+              ],
+              1.2,
+              "pink",
+            )
+          : "") +
+        t.dot(x + 0.8, -16, 0.6) +
+        t.dot(x + 3, -16, 0.6) +
+        t.line(
+          [
+            [x + 0.8, -13.9],
+            [x + 2, -13.4],
+            [x + 3, -14],
+          ],
+          0.7,
+        ),
+      arm = (x, d, skin) =>
+        t.line(
+          [
+            [x, -11],
+            [x + d * 3, -15],
+            [x + d * 4.4, -21],
+          ],
+          2.5,
+        ) +
+        t.line(
+          [
+            [x, -11],
+            [x + d * 3, -15],
+            [x + d * 4.4, -21],
+          ],
+          1.2,
+          skin,
+        );
+    return (
+      scenePart("arms", arm(-7.4, -1, "skin-brown") + arm(7.4, 1, "skin-tan"), true) +
+      rider(-5, "yellow", "skin-brown", "hair-dark") +
+      rider(4.6, "teal", "skin-tan", "hair-brown", true) +
+      t.shape(
+        [
+          [-12.6, -10, 1],
+          [-6, -9.2],
+          [2, -9],
+          [8, -9],
+          [12.4, -5.6],
+          [13.6, -2.2, 1],
+          [-12.4, -2.2, 1],
+          [-13.2, -6],
+        ],
+        "purple",
+        1.05,
+        0.6,
+      ) +
+      t.shape(sketch.ring(-6.6, -1.9, 2.3, 7), "metal", 0.85, 0.2) +
+      t.shape(sketch.ring(6.6, -1.9, 2.3, 7), "metal", 0.85, 0.2)
+    );
+  },
+  /* people waiting at the platform. The middle one waves. */
+  people: () => {
+    const t = sketch(1709),
+      one = (x, h, shirt, legs, skin, hair) =>
+        t.shape(
+          [
+            [x - 3.6, 0, 1],
+            [x - 3.8, -h * 0.4, 1],
+            [x + 3.8, -h * 0.4, 1],
+            [x + 3.6, 0, 1],
+            [x + 0.6, 0, 1],
+            [x, -h * 0.3, 1],
+            [x - 0.6, 0, 1],
+          ],
+          legs,
+          0.8,
+          0.2,
+        ) +
+        t.shape(
+          [
+            [x - 4.6, -h * 0.36, 1],
+            [x - 4.4, -h * 0.68],
+            [x, -h * 0.74],
+            [x + 4.4, -h * 0.68],
+            [x + 4.6, -h * 0.36, 1],
+          ],
+          shirt,
+          0.85,
+          0.3,
+        ) +
+        t.shape(sketch.ring(x, -h * 0.86, 4.2, 9), skin, 0.9, 0.2) +
+        t.shape(
+          [
+            [x - 4.8, -h * 0.86, 1],
+            [x - 4, -h * 0.86 - 4],
+            [x, -h * 0.86 - 5.6],
+            [x + 4, -h * 0.86 - 4],
+            [x + 4.8, -h * 0.86, 1],
+            [x, -h * 0.86 - 2.4],
+          ],
+          hair,
+          0.8,
+          0.2,
+        ) +
+        t.dot(x - 1.4, -h * 0.85, 0.6) +
+        t.dot(x + 1.6, -h * 0.85, 0.6);
+    return (
+      one(-9, 27, "orange", "blue", "skin-tan", "hair-dark") +
+      t.line(
+        [
+          [4, -14],
+          [9, -19],
+          [10, -25],
+        ],
+        2.4,
+      ) +
+      t.line(
+        [
+          [4, -14],
+          [9, -19],
+          [10, -25],
+        ],
+        1.1,
+        "skin-brown",
+      ) +
+      one(3, 22, "pink", "tire", "skin-brown", "hair-dark")
+    );
+  },
+  bumper: () => {
+    const t = sketch(1721);
+    return (
+      t.line(
+        [
+          [0, -9],
+          [2.4, -12.4],
+          [4, -5.6],
+          [6.4, -12.4],
+          [8, -9],
+        ],
+        1.2,
+        "ground",
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-3.4, -15],
+            [0.4, -15],
+            [0.4, -3],
+            [-3.4, -3],
+          ],
+          1.2,
+        ),
+        "red",
+        0.95,
+        0.3,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [8, -17],
+            [16, -17],
+            [16, 1],
+            [8, 1],
+          ],
+          1.2,
+        ),
+        "red",
+        1,
+        0.4,
+      ) +
+      t.fill(
+        [
+          [8.6, -11.6, 1],
+          [15.6, -14, 1],
+          [15.6, -9.6, 1],
+          [8.6, -7.2, 1],
+        ],
+        "page",
+        0,
+      ) +
+      t.line(
+        sketch.corners(
+          [
+            [8, -17],
+            [16, -17],
+            [16, 1],
+            [8, 1],
+          ],
+          1.2,
+        ),
+        1,
+        "pen",
+        true,
+      )
+    );
+  },
+  sparks: () => {
+    const t = sketch(1723);
+    return t.lines(
+      [
+        [
+          [-9, 0],
+          [-16, -4],
+        ],
+        [
+          [-9, 1.4],
+          [-18, 1],
+        ],
+        [
+          [-10, -2],
+          [-14, -8],
+        ],
+        [
+          [4, 0],
+          [-1, -3.6],
+        ],
+        [
+          [4, 1.4],
+          [-2, 2],
+        ],
+      ],
+      1.4,
+      "orange",
+    );
+  },
+};
+/* where things go. Meters use the same scale both ways. */
+function coasterStage(W, H, m) {
+  const V = coasterView(m),
+    top = 78,
+    bot = H - 34,
     lft = 12,
-    rgt = W - 12;
-  const sc = Math.min((rgt - lft) / (V.x1 - V.x0), (bot - top) / (V.y1 - V.y0));
-  const X = (x) => lft + (x - V.x0) * sc,
-    Y = (y) => bot - (y - V.y0) * sc;
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  /* ground, with a height scale */
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(lft - 4, Y(0));
-  ctx.lineTo(rgt + 4, Y(0));
-  ctx.stroke();
-  /* supports every few meters, then the track */
-  const showTrack = !(m.kind === 1 && !c);
-  ctx.strokeStyle = col("--rule");
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  let lastX = -1e9;
-  for (const p of tr.pts) {
-    if (!showTrack || p.lp || p.y < 0.3) continue;
-    if (X(p.x) - lastX >= 14) {
-      lastX = X(p.x);
-      ctx.moveTo(X(p.x), Y(p.y));
-      ctx.lineTo(X(p.x), Y(0));
+    rgt = W - [12, 20, 28][m.kind] /* room for the car, or the bumper, at the end */,
+    s = Math.min((rgt - lft) / (V.x1 - V.x0), (bot - top) / (V.y1 - V.y0)),
+    x0 = lft + (rgt - lft - (V.x1 - V.x0) * s) / 2;
+  return { V, bot, s, X: (x) => x0 + (x - V.x0) * s, Y: (y) => bot - (y - V.y0) * s };
+}
+function coasterScene(W, H, F, m, c) {
+  const { V, bot, s, X, Y } = coasterStage(W, H, m),
+    t = sketch(1733),
+    A = coasterSceneArt,
+    lay = F.lay,
+    pts = lay.tr.pts,
+    at = (x, y, art) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${art}</g>`,
+    hidden = m.kind === 1 && !c; /* no hill until one is picked */
+  /* the rail: a point every 9 pixels or so is enough for the pen */
+  const run = (list, gap = 9) => {
+    const out = [];
+    list.forEach((p, i) => {
+      const q = [X(p.x), Y(p.y)],
+        last = out[out.length - 1];
+      if (!last || i === list.length - 1 || Math.hypot(q[0] - last[0], q[1] - last[1]) >= gap) out.push(q);
+    });
+    return out;
+  };
+  const firstLoop = pts.findIndex((p) => p.lp),
+    track = pts.filter((p) => !p.lp),
+    loop = pts.filter((p) => p.lp),
+    rail = [];
+  if (hidden)
+    rail.push([
+      { x: lay.L, y: 0 },
+      { x: (lay.L + lay.lx) / 2, y: 0 },
+      { x: lay.lx + m.R + 14, y: 0 },
+    ]);
+  else rail.push(track);
+  /* wooden posts under the rail, with braces between the tall ones */
+  let posts = "",
+    braces = "",
+    last = null;
+  if (!hidden) {
+    const tall = track.filter((p, i) => (firstLoop < 0 || i < firstLoop) && bot - Y(p.y) > 7),
+      from = X(tall[0].x) + 3,
+      to = X(tall[tall.length - 1].x) - (m.kind === 0 ? 3 : 0),
+      n = Math.max(1, Math.round((to - from) / 30));
+    for (let i = 0; i <= n; i++) {
+      const x = from + ((to - from) * i) / n,
+        y = Y(tall.reduce((a, b) => (Math.abs(X(b.x) - x) < Math.abs(X(a.x) - x) ? b : a)).y);
+      if (bot - y < 9) continue;
+      posts += t.rod(
+        [
+          [x, bot + 1],
+          [x + 0.2, (y + bot) / 2],
+          [x, y],
+        ],
+        "wood",
+        3.7,
+      );
+      if (last)
+        for (let y0 = Math.max(y, last[1]) + 5; y0 + 24 < bot + 6; y0 += 32) {
+          const y1 = Math.min(bot - 1, y0 + 26);
+          braces += t.lines(
+            [
+              [
+                [last[0], y0],
+                [x, y1],
+              ],
+              [
+                [last[0], y1],
+                [x, y0],
+              ],
+            ],
+            0.75,
+            "ground",
+          );
+        }
+      last = [x, y];
     }
   }
-  ctx.stroke();
-  if (showTrack) {
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2.6;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    tr.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
-    ctx.stroke();
-  }
-  if (m.kind === 1 && !c) {
-    /* the loop alone, and a note that the hill is yours to choose */
-    const lx = lay.lx;
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.arc(X(lx), Y(m.R), m.R * sc, 0, 7);
-    ctx.moveTo(X(m.L), Y(0));
-    ctx.lineTo(X(lx + m.R + 14), Y(0));
-    ctx.stroke();
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = col("--muted");
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(X(-5), Y(0));
-    ctx.lineTo(X(-5), Y(V.y1 * 0.6));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText("hill height: your pick", X(-5) + 6, Y(V.y1 * 0.6));
-  }
-  /* labels on the scene */
-  ctx.fillStyle = col("--muted");
-  ctx.textAlign = "left";
+  /* scenery, only where the track leaves room */
+  const back =
+    props.cloud(t, W * (m.kind ? 0.36 : 0.5), m.kind ? 96 : 84, 1.05) +
+    props.cloud(t, W * (m.kind ? 0.8 : 0.72), m.kind ? 132 : 104, 0.8) +
+    (m.kind === 0
+      ? ""
+      : m.kind === 1
+        ? props.tree(t, X(lay.lx) - m.R * s - 26, bot, 42) +
+          props.tree(t, Math.min(W - 26, X(lay.lx) + m.R * s + 30), bot, 50)
+        : c && X(lay.bump) + 40 > W - 40
+          ? ""
+          : props.tree(t, W - 26, bot, 42)) +
+    /* the lower tracks leave a lot of sky */
+    (m.kind === 0 ? "" : props.balloon(t, W * 0.6, m.kind === 1 ? 168 : 172, 0.95));
+  let words = "";
   if (m.kind === 0) {
-    const tx = X(lay.trapX);
-    ctx.strokeStyle = col("--accent");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(tx, Y(m.h2));
-    ctx.lineTo(tx, Y(m.h2) - 26);
-    ctx.stroke();
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "center";
-    ctx.fillText("speed trap", tx, Y(m.h2) - 34);
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(`${m.h1} m`, X(-6) + 2, Y(m.h1 / 2));
-    ctx.textAlign = "right";
-    ctx.fillText(`${m.h2} m`, X(lay.trapX) - 8, Y(m.h2) + 10);
+    words +=
+      props.board(t, X(-6) + 22, Y(m.h1 / 2), `${m.h1} m`) +
+      props.board(t, X(lay.trapX), (Y(m.h2) + bot) / 2 + 3, `${m.h2} m`);
+  } else if (hidden) {
+    const L = X(lay.L),
+      x0 = X(-5),
+      y1 = Y(V.y1 * 0.6),
+      n = 8;
+    words +=
+      t.missing(
+        [
+          [x0, bot, 1],
+          [x0, y1, 1],
+          [X(0), y1],
+          ...Array.from({ length: n }, (_, i) => [
+            X(0) + ((L - X(0)) * (i + 1)) / n,
+            y1 + ((bot - y1) * (1 - Math.cos((Math.PI * (i + 1)) / n))) / 2,
+          ]),
+        ],
+        false,
+      ) + sceneText(Math.max(12, x0), y1 - 8, "hill height: your pick", "muted");
+  } else {
+    const h = m.kind === 1 ? c.h : m.h,
+      low = h * s < 26; /* a very low hill has no room for the board, so it stands on top of the grass in front */
+    words += props.board(t, X(-5) + 20, low ? bot + 17 : Y(h / 2), `${oneDecimal(h)} m`);
   }
-  if (m.kind === 1 && c) {
-    ctx.fillText(`${oneDecimal(c.h)} m`, X(-5) + 2, Y(c.h / 2));
-    ctx.textAlign = "center";
-    ctx.fillText(`R = ${m.R} m`, X(lay.lx), Y(m.R));
+  let run2 = "";
+  if (m.kind === 2 && c) {
+    /* the brakes: striped bars on the rail. Then the platform, where the car should stop, and a bumper behind it. */
+    const x0 = X(lay.b0),
+      x1 = X(lay.b0 + c.d),
+      bar = sketch.corners(
+        [
+          [x0, bot - 3.4],
+          [x1, bot - 3.4],
+          [x1, bot + 4],
+          [x0, bot + 4],
+        ],
+        1.4,
+      );
+    let stripes = "";
+    for (let x = x0 + 4; x < x1 - 5; x += 9)
+      stripes += t.fill(
+        [
+          [x + 2, bot - 3, 1],
+          [x + 5, bot - 3, 1],
+          [x + 2.6, bot + 3.6, 1],
+          [x - 0.4, bot + 3.6, 1],
+        ],
+        "pen",
+        0,
+      );
+    run2 = t.shape(bar, "yellow", 1, 0) + stripes + t.line(bar, 1, "pen", true);
+    words += props.board(t, (x0 + x1) / 2, bot + 19, "brakes");
+    posts +=
+      t.line(
+        [
+          [x1 - 35, bot - 9],
+          [x1 - 35, bot - 46],
+        ],
+        1.5,
+        "ground",
+      ) +
+      props.board(t, x1 - 28, bot - 53, "platform") +
+      at(x1 - 16, bot - 9, A.people()) +
+      t.shape(
+        sketch.corners(
+          [
+            [x1 - 40, bot - 9.4],
+            [x1 + 14, bot - 9.4],
+            [x1 + 14, bot],
+            [x1 - 40, bot],
+          ],
+          1.4,
+        ),
+        "wood",
+        1,
+        0.4,
+      ) +
+      t.lines(
+        [
+          [
+            [x1 - 24, bot - 9],
+            [x1 - 24, bot],
+          ],
+          [
+            [x1 - 6, bot - 9],
+            [x1 - 6, bot],
+          ],
+          [
+            [x1 + 5, bot - 9],
+            [x1 + 5, bot],
+          ],
+        ],
+        0.65,
+      );
+    run2 += at(X(lay.bump) + 17.4, bot - 1, A.bumper());
   }
-  if (m.kind === 1 && !c) {
-    ctx.textAlign = "center";
-    ctx.fillText(`R = ${m.R} m`, X(lay.lx), Y(m.R));
-  }
-  if (m.kind === 2) {
-    ctx.fillText(`${m.h} m`, X(-5) + 2, Y(m.h / 2));
-    if (c) {
-      const x0 = X(lay.b0),
-        x1 = X(lay.b0 + c.d);
-      ctx.fillStyle = col("--petal-6");
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(x0, Y(0) - 5, x1 - x0, 5);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "center";
-      ctx.fillText("brakes", (x0 + x1) / 2, Y(0) + 11);
-      /* platform at the end of the brakes, bumper just after */
-      ctx.fillStyle = col("--accent-soft");
-      ctx.strokeStyle = col("--ink");
-      ctx.lineWidth = 1;
-      ctx.fillRect(x1 - 18, Y(0) - 12, 18, 6);
-      ctx.strokeRect(x1 - 18, Y(0) - 12, 18, 6);
-      ctx.fillStyle = col("--accent");
-      ctx.textAlign = "right";
-      ctx.fillText("platform", x1, Y(0) - 20);
-      const bx = X(lay.bump);
-      ctx.fillStyle = col("--bad");
-      ctx.fillRect(bx, Y(0) - 14, 4, 14);
-    }
-  }
-  /* the car */
-  const fr = pre ? coasterFrame(F, 0) : coasterFrame(F, t);
-  if (showTrack) {
-    const nx = -Math.sin(fr.ang),
-      ny = Math.cos(fr.ang);
-    ctx.save();
-    ctx.translate(X(fr.x) - nx * 6, Y(fr.y) - ny * 6);
-    ctx.rotate(-fr.ang);
-    ctx.fillStyle = col("--petal-1");
-    ctx.strokeStyle = col("--ink");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.rect(-9, -5, 18, 9);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = col("--ink");
-    ctx.beginPath();
-    ctx.arc(0, -8, 2.6, 0, 7);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(-5, 5, 2, 0, 7);
-    ctx.arc(5, 5, 2, 0, 7);
-    ctx.fill();
-    ctx.restore();
-  }
-  /* energy bars, top right */
-  if (showTrack) {
-    const mass = m.kind === 1 ? 1 : m.mass,
-      E0 = mass * COASTER_G * F.lay.h0 + 0.5 * mass * COASTER_V0 * COASTER_V0;
-    const U = mass * COASTER_G * fr.y,
-      K = 0.5 * mass * fr.v * fr.v,
-      Q = m.kind === 2 && c ? m.F * fr.brk : 0;
-    const bars = [
-      ["U", U, "--accent"],
-      ["K", K, "--petal-1"],
+  return (
+    back +
+    props.band(W, bot, H + 2, "turf") +
+    t.line(
+      [
+        [-6, bot],
+        [W * 0.4, bot + 0.4],
+        [W * 0.75, bot - 0.3],
+        [W + 6, bot],
+      ],
+      1.25,
+    ) +
+    (m.kind === 0 ? [0.06, 0.24, 0.45, 0.7, 0.9] : m.kind === 1 ? [0.3, 0.45, 0.7, 0.9] : [0.06, 0.24, 0.9])
+      .map((f, i) => props.tuft(t, W * f, bot + 25 - ((i * 7) % 11)))
+      .join("") +
+    braces +
+    posts +
+    (m.kind === 0 ? props.trap(t, X(lay.trapX), Y(m.h2), 40) : "") +
+    rail.map((l) => t.rod(run(l), "coral", 4.4)).join("") +
+    (m.kind === 1
+      ? t.rod(
+          loop.length && !hidden
+            ? run(loop, 8)
+            : sketch.ring(X(lay.lx), Y(m.R), m.R * s, 26).concat([[X(lay.lx) + m.R * s, Y(m.R)]]),
+          "teal",
+          4.4,
+        ) + sceneText(X(lay.lx), Y(m.R) + 4, `R = ${m.R} m`, "ink", "middle")
+      : "") +
+    run2 +
+    words +
+    (hidden ? "" : scenePart("sparks", A.sparks(), true) + scenePart("car", A.car()) + scenePart("bars")) +
+    scenePart("words")
+  );
+}
+function coasterAnimation(t, F, m) {
+  const c = GAME.pick == null ? null : m.choices[GAME.pick],
+    S = openScene((W, H) => coasterScene(W, H, F, m, c));
+  if (!S || (m.kind === 1 && !c)) return;
+  const { W, H } = S,
+    { X, Y } = coasterStage(W, H, m),
+    lay = F.lay,
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    fr = coasterFrame(F, pre ? 0 : t),
+    /* the wheels run on top of the rail, 3 pixels out from its middle */
+    cx = X(fr.x) - Math.sin(fr.ang) * 3,
+    cy = Y(fr.y) - Math.cos(fr.ang) * 3,
+    turn = (-fr.ang * 180) / Math.PI;
+  S.move("car", cx, cy, turn);
+  S.show("arms", !pre && !ended && fr.v > 6);
+  S.show("sparks", !pre && !ended && fr.brk > 0 && fr.v > 0.5 && fr.x < lay.b0 + (c ? c.d : 0));
+  S.move("sparks", cx, cy, turn);
+  /* energy bars, top right. The dashed box is the total. */
+  const mass = m.kind === 1 ? 1 : m.mass,
+    E0 = mass * COASTER_G * lay.h0 + 0.5 * mass * COASTER_V0 * COASTER_V0,
+    bars = [
+      ["U", mass * COASTER_G * fr.y, "teal"],
+      ["K", 0.5 * mass * fr.v * fr.v, "coral"],
     ];
-    if (m.kind === 2) bars.push(["heat", Q, "--petal-6"]);
-    const bw = 16,
-      gap = m.kind === 2 ? 14 : 18,
-      bh = 40,
-      by = 12;
-    let bx = rgt - bars.length * bw - (bars.length - 1) * gap;
-    ctx.strokeStyle = col("--rule");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(bx - 4, by + bh);
-    ctx.lineTo(rgt + 2, by + bh);
-    ctx.stroke();
-    for (const [lab, val, cc] of bars) {
-      const hh = Math.max(0, Math.min(1.05, val / E0)) * bh;
-      ctx.fillStyle = col(cc);
-      ctx.fillRect(bx, by + bh - hh, bw, hh);
-      ctx.fillStyle = col("--muted");
-      ctx.textAlign = "center";
-      ctx.fillText(lab, bx + bw / 2, by + bh + 10);
-      bx += bw + gap;
-    }
+  if (m.kind === 2) bars.push(["heat", c ? m.F * fr.brk : 0, "orange"]);
+  const bw = 17,
+    gap = m.kind === 2 ? 14 : 12,
+    bh = 40,
+    by = 12;
+  let bx = W - (m.kind === 2 ? 18 : 14) - bars.length * bw - (bars.length - 1) * gap,
+    art = "";
+  for (const [name, val, tone] of bars) {
+    const h = Math.max(0, Math.min(1.05, val / E0)) * bh;
+    art +=
+      `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="2" fill="none" stroke="var(--art-missing)" stroke-width="1.2" stroke-dasharray="3 3"/>` +
+      (h > 0.8
+        ? `<rect x="${bx}" y="${(by + bh - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" fill="var(--art-${tone})" stroke="var(--art-pen)" stroke-width="1.2"/>`
+        : "") +
+      sceneText(bx + bw / 2, by + bh + 13, name, "muted", "middle");
+    bx += bw + gap;
   }
-  /* readouts */
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  if (showTrack) {
-    let line = `v = ${oneDecimal(fr.v)} m/s   y = ${oneDecimal(fr.y)} m`;
-    if (m.kind === 1 && fr.N != null && !fr.fly) line += `   N = ${oneDecimal(fr.N / COASTER_G)} mg`;
-    ctx.fillText(line, 12, 14);
+  S.fill("bars", art);
+  if (m.kind === 0) {
+    const past = !pre && fr.x >= lay.trapX;
+    S.fill(
+      "trap",
+      props.trapWords(X(lay.trapX), Y(m.h2), 40, past ? `${oneDecimal(m.v)} m/s` : "speed trap", past ? 11 : 0),
+    );
   }
-  if (c && !pre) {
-    ctx.fillStyle = col("--accent");
-    ctx.fillText(`sent: ${c.t}`, 12, 30);
-  }
-  if (m.kind === 0 && !pre && c) {
-    const past = fr.x >= lay.trapX;
-    ctx.fillStyle = col("--muted");
-    ctx.fillText(past ? `trap: ${oneDecimal(m.v)} m/s` : "trap: waiting", 12, 46);
-  }
+  let how = "";
   if (ended) {
-    ctx.font = "bold 12px 'IBM Plex Mono', monospace";
-    ctx.fillStyle = col(F.hit ? "--good" : "--bad");
-    let s;
-    if (m.kind === 0) s = F.hit ? "Spot on" : `Off by ${oneDecimal(F.miss)} m/s`;
+    if (m.kind === 0) how = F.hit ? "Spot on" : `Off by ${oneDecimal(F.miss)} m/s`;
     else if (m.kind === 1)
-      s = F.hit
+      how = F.hit
         ? "Weightless at the top"
         : F.end === "fell"
           ? "Left the track"
@@ -1074,14 +1427,22 @@ function coasterAnimation(t, F, m) {
             ? "Rolled back"
             : `N = ${oneDecimal(F.Ntop)} mg at the top`;
     else
-      s = F.hit
+      how = F.hit
         ? "Stopped at the platform"
         : F.bumped
-          ? `Hit the bumper at ${oneDecimal(F.vExit)} m/s`
+          ? `Hit bumper at ${oneDecimal(F.vExit)} m/s`
           : `Stopped ${oneDecimal(F.short)} m short`;
-    ctx.fillText(s, 12, m.kind === 0 ? 62 : 46);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
   }
+  S.fill(
+    "words",
+    sceneText(12, 18, `v = ${oneDecimal(fr.v)} m/s\u00a0\u00a0 y = ${oneDecimal(fr.y)} m`) +
+      (c && !pre ? sceneText(12, 34, `sent: ${c.t}`, "accent") : "") +
+      (how
+        ? sceneText(12, 50, how, F.hit ? "good" : "bad", "start", 12)
+        : m.kind === 1 && fr.N != null && !fr.fly
+          ? sceneText(12, 50, `N = ${oneDecimal(fr.N / COASTER_G)} mg`)
+          : ""),
+  );
 }
 TOYS.coaster.game = {
   title: "Ride the coaster",
@@ -1090,6 +1451,7 @@ TOYS.coaster.game = {
   make: coasterNewMission,
   ms: (m) => (m.kind === 1 ? 5200 : 4600),
   sim: (m) => coasterPhysics(m, m.choices[GAME.pick == null ? 0 : GAME.pick]),
+  svg: true,
   draw: coasterAnimation,
   outcome: (F, m) => {
     if (m.kind === 0)

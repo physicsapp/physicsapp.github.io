@@ -3,6 +3,7 @@
    TOYS.probe: its name, the names of its parts, and its messages
    probeToy: the toy itself, drawn part by part as plants bloom
    probeQuestions: the minigame's questions and answers
+   probeSceneArt, probeScene: its pictures
    probeAnimation: the minigame's animation
    TOYS.probe.game: the minigame's title and button words */
 "use strict";
@@ -549,7 +550,7 @@ function probePhysics(v0, h0, r) {
     const w = u - ts;
     return { y: Math.max(0, hs - 0.5 * MARS_G * w * w), v: -MARS_G * w, burn: false };
   };
-  return { at, tEnd: t0 + tImp, tStop: t0 + ts, h0, top, hs, kind, speed, v0 };
+  return { at, tEnd: t0 + tImp, tBurn: t0, tStop: t0 + ts, h0, top, hs, kind, speed, v0 };
 }
 function probeQuestions(k) {
   const H0 = 300;
@@ -644,145 +645,543 @@ function probeQuestions(k) {
     after: `True story: in 1999 one team's software gave thruster impulses in pound force seconds while the navigation team expected newton seconds. NASA's Mars Climate Orbiter flew too close to Mars and was lost. <a href="https://science.nasa.gov/mission/mars-climate-orbiter/" target="_blank" rel="noopener">Read about the mission</a>.`,
   };
 }
+/* ---------- the minigame's pictures ----------
+   Each drawing has (0, 0) where the thing stands. The probe is a small copy of the toy. */
+const probeSceneArt = {
+  probe: () => {
+    const t = sketch(1501),
+      both = (f) => f(-1) + f(1),
+      at = (s, p) => p.map(([x, y, k]) => [s * x, y, k]);
+    return (
+      both(
+        (s) =>
+          t.rod(
+            at(s, [
+              [7, -13],
+              [14, -7],
+            ]),
+            "metal",
+            1.9,
+          ) +
+          t.rod(
+            at(s, [
+              [9, -18],
+              [18, -2.4],
+            ]),
+            "metal",
+            2.8,
+          ) +
+          t.shape(
+            at(s, [
+              [13.6, -2.4, 1],
+              [18.4, -3.2],
+              [23, -2.4, 1],
+              [22.6, 0, 1],
+              [14, 0, 1],
+            ]),
+            "metal",
+            0.8,
+            0.3,
+          ),
+      ) +
+      both((s) =>
+        t.shape(
+          at(s, [
+            [4, -14.6, 1],
+            [8, -14.6, 1],
+            [10, -8.4, 1],
+            [2, -8.4, 1],
+          ]),
+          "metal",
+          0.85,
+          0.3,
+        ),
+      ) +
+      t.rod(
+        [
+          [8, -32],
+          [14, -38],
+        ],
+        "metal",
+        1.9,
+      ) +
+      t.shape(
+        sketch.place(
+          [
+            [-6.4, 0, 1],
+            [0, -1.4],
+            [6.4, 0, 1],
+            [4, 3.6],
+            [0, 4.8],
+            [-4, 3.6],
+          ],
+          16,
+          -40.6,
+          38,
+        ),
+        "white",
+        0.85,
+        0.4,
+      ) +
+      both(
+        (s) =>
+          t.rod(
+            at(s, [
+              [10, -25.6],
+              [16, -25.6],
+            ]),
+            "metal",
+            2.2,
+          ) +
+          t.shape(
+            at(s, [
+              [14.6, -31, 1],
+              [32, -32, 1],
+              [32.4, -20.4, 1],
+              [14.8, -20, 1],
+            ]),
+            "blue",
+            0.95,
+            0.6,
+          ) +
+          t.lines(
+            [
+              at(s, [
+                [20.4, -31],
+                [20.6, -20.6],
+              ]),
+              at(s, [
+                [26.2, -31.4],
+                [26.4, -20.6],
+              ]),
+              at(s, [
+                [15, -25.6],
+                [32, -26.2],
+              ]),
+            ],
+            0.6,
+          ),
+      ) +
+      t.shape(
+        [
+          [-15.6, -16.6, 1],
+          [0, -16],
+          [15.6, -16.6, 1],
+          [11, -11.8],
+          [0, -9.8],
+          [-11, -11.8],
+        ],
+        "orange",
+        0.95,
+        0.6,
+      ) +
+      t.shape(
+        [
+          [-11.6, -33.6, 1],
+          [0, -34],
+          [11.6, -33.6, 1],
+          [12.6, -25],
+          [12.2, -16, 1],
+          [0, -15.6],
+          [-12.2, -16, 1],
+          [-12.6, -25],
+        ],
+        "yellow",
+        1.05,
+        0.7,
+      ) +
+      t.shape(sketch.ring(-3.6, -25, 4.6, 9), "white", 0.85, 0.2) +
+      t.shape(sketch.ring(-3.6, -25, 2.6, 7), "glass", 0.7, 0) +
+      t.number("1", 6, -25, 7.6, 1.2)
+    );
+  },
+  parachute: () => {
+    const t = sketch(1511),
+      canopy = [
+        [-27, -57, 1],
+        [-23, -68],
+        [-12, -76],
+        [0, -78.4],
+        [12, -76],
+        [23, -68],
+        [27, -57, 1],
+        [20, -59.6],
+        [13.4, -57.8, 1],
+        [6.6, -60.4],
+        [0, -58, 1],
+        [-6.6, -60.4],
+        [-13.4, -57.8, 1],
+        [-20, -59.6],
+      ];
+    return (
+      t.lines(
+        [-27, -13.4, 0, 13.4, 27].map((x) => [
+          [x, x ? -57.4 : -58],
+          [x * 0.12, -34.6],
+        ]),
+        0.7,
+        "ground",
+      ) +
+      t.shape(canopy, "pink", 1.05, 0.7) +
+      t.fill(
+        [
+          [-1.4, -78, 1],
+          [-9, -72],
+          [-13.4, -58.4, 1],
+          [-6.6, -60.8],
+          [0, -58.6, 1],
+          [0.6, -68],
+        ],
+        "page",
+        0,
+      ) +
+      t.fill(
+        [
+          [3, -78, 1],
+          [16.6, -73.4],
+          [26, -58, 1],
+          [20, -60.2],
+          [13.4, -58.4, 1],
+          [10, -69],
+        ],
+        "page",
+        0,
+      ) +
+      t.lines(
+        [
+          [
+            [-0.6, -78],
+            [-9.4, -71],
+            [-13.4, -58],
+          ],
+          [
+            [0, -78],
+            [0.6, -68],
+            [0, -58.2],
+          ],
+          [
+            [0.6, -78],
+            [9.4, -71],
+            [13.4, -58],
+          ],
+        ],
+        0.65,
+      ) +
+      t.line(canopy, 1.05, "pen", true)
+    );
+  },
+  flame: () => {
+    const t = sketch(1523);
+    return [-6, 6]
+      .map(
+        (x) =>
+          t.shape(
+            [
+              [x - 4, 0, 1],
+              [x + 4, 0, 1],
+              [x + 3.8, 6],
+              [x + 0.6, 16, 1],
+              [x - 3.6, 6],
+            ],
+            "orange",
+            0.8,
+            0.4,
+          ) +
+          t.fill(
+            [
+              [x - 1.8, 0.8, 1],
+              [x + 1.8, 0.8, 1],
+              [x + 0.2, 8.4, 1],
+            ],
+            "yellow",
+            0,
+          ),
+      )
+      .join("");
+  },
+  /* a rover from an earlier mission. Its camera, the part "eye", watches the probe come down. */
+  rover: () => {
+    const t = sketch(1531),
+      wheel = (x) => t.shape(sketch.ring(x, -3.8, 3.8, 9), "tire", 0.95, 0.4) + t.dot(x, -3.6, 0.9);
+    return (
+      t.rod(
+        [
+          [-11, -4],
+          [-6, -9],
+          [2, -9],
+          [11, -4],
+        ],
+        "metal",
+        1.8,
+      ) +
+      t.rod(
+        [
+          [-4, -14],
+          [-4.2, -20],
+          [-4, -25],
+        ],
+        "metal",
+        2.2,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [-11, -15.6],
+            [11, -15.6],
+            [11.6, -9],
+            [-11.6, -9],
+          ],
+          1.6,
+        ),
+        "white",
+        0.95,
+        0.5,
+      ) +
+      t.shape(
+        sketch.corners(
+          [
+            [1, -18.6],
+            [15, -20.6],
+            [15.6, -17.6],
+            [1.4, -15.8],
+          ],
+          0.8,
+        ),
+        "blue",
+        0.8,
+        0.3,
+      ) +
+      wheel(-11) +
+      wheel(0) +
+      wheel(11) +
+      scenePart(
+        "eye",
+        t.shape(
+          sketch.corners(
+            [
+              [-4.6, -3],
+              [4.6, -3],
+              [4.6, 3],
+              [-4.6, 3],
+            ],
+            1.2,
+          ),
+          "white",
+          0.85,
+          0.4,
+        ) + t.dot(-2.4, 0, 1.3),
+      )
+    );
+  },
+  crash: () => {
+    const t = sketch(1543);
+    return (
+      t.shape(
+        [
+          [-46, 1, 1],
+          [-41, -4.6, 1],
+          [-25, -1.4, 1],
+          [-28, 4.4, 1],
+        ],
+        "blue",
+        0.9,
+        0.5,
+      ) +
+      t.lines(
+        [
+          [
+            [-40.6, -3.8],
+            [-41.6, 2],
+          ],
+          [
+            [-33, -2.6],
+            [-35, 3],
+          ],
+        ],
+        0.6,
+      ) +
+      t.puff(-20, -5, 6) +
+      t.puff(23, -5, 6.6) +
+      t.puff(9, -2.6, 4.6) +
+      t.puff(-6, -2, 5) +
+      t.puff(4, -45, 4.2) +
+      t.puff(9, -55, 5.4) +
+      t.puff(4, -67, 6.6)
+    );
+  },
+  dust: () => {
+    const t = sketch(1549);
+    return t.puff(-27, -2.4, 3.6) + t.puff(-34, -4, 2.4) + t.puff(27, -2.4, 3.8) + t.puff(35, -4.4, 2.5);
+  },
+};
+/* where things go: the probe comes down at px, the ground is at bot, and 1 m is up to a pixel or two */
+function probeStage(W, H, F) {
+  const top = 84,
+    bot = H - 42,
+    step = [25, 50, 100].find((s) => (F.top * 1.05) / s <= 6) || 100,
+    max = Math.ceil((F.top * 1.05) / step) * step;
+  return { bot, step, max, px: W * 0.64, rx: W - 38, Y: (y) => bot - (y / max) * (bot - top) };
+}
+function probeScene(W, H, F) {
+  const { bot, step, max, px, rx, Y } = probeStage(W, H, F),
+    t = sketch(1557),
+    A = probeSceneArt,
+    hill = (x0, x1, h) =>
+      t.shape(
+        [
+          [x0, bot + 4, 1],
+          [x0 + (x1 - x0) * 0.2, bot - h * 0.8, 1],
+          [x0 + (x1 - x0) * 0.34, bot - h, 1],
+          [x0 + (x1 - x0) * 0.6, bot - h * 0.94, 1],
+          [x0 + (x1 - x0) * 0.74, bot - h * 0.6, 1],
+          [x1, bot + 4, 1],
+        ],
+        "seed",
+        0.8,
+        0.5,
+      ) +
+      t.lines(
+        [
+          [
+            [x0 + (x1 - x0) * 0.26, bot - h * 0.62],
+            [x0 + (x1 - x0) * 0.5, bot - h * 0.58],
+            [x0 + (x1 - x0) * 0.68, bot - h * 0.5],
+          ],
+        ],
+        0.55,
+      ),
+    crater = (x, y, r) => t.shape(sketch.ring(x, y, r, 10, r * 0.3), "soil", 0.75, 0.2),
+    rock = (x, y, s) =>
+      t.shape(
+        sketch.place(
+          [
+            [-6, 1, 1],
+            [-4.6, -4, 1],
+            [0, -6, 1],
+            [4, -4.4],
+            [6, 1, 1],
+          ],
+          x,
+          y,
+          0,
+          s,
+        ),
+        "orange",
+        0.8,
+        0.4,
+      );
+  let scale = "";
+  for (let y = 0; y <= max + 1e-9; y += step)
+    scale +=
+      (y ? sceneLine(`M46 ${Y(y).toFixed(1)}H${W - 10}`, "grid-line") : "") +
+      sceneText(40, Y(y) + (y ? 4 : -6), `${y} m`, "muted", "end");
+  return (
+    /* the sun looks smaller from Mars, and there are two little moons */
+    t.shape(sketch.ring(W - 28, 26, 7, 9), "yellow", 0.95, 0.6) +
+    t.shape(
+      [
+        [W * 0.44, 28, 1],
+        [W * 0.44 + 5, 24],
+        [W * 0.44 + 11, 25.4],
+        [W * 0.44 + 13, 30],
+        [W * 0.44 + 8, 34],
+        [W * 0.44 + 2, 33],
+      ],
+      "white",
+      0.8,
+      0.4,
+    ) +
+    t.lines(
+      [
+        [
+          [W * 0.44 + 6.4, 25],
+          [W * 0.44 + 7, 28],
+          [W * 0.44 + 10.6, 28.6],
+        ],
+        [
+          [W * 0.44 + 2.6, 30],
+          [W * 0.44 + 4.6, 31],
+        ],
+      ],
+      0.65,
+    ) +
+    t.shape(sketch.ring(W * 0.83, 58, 3.4, 7, 2.8), "white", 0.75, 0.3) +
+    hill(W * 0.2, W * 0.52, 40) +
+    hill(W * 0.68, W * 1.06, 54) +
+    hill(W * 0.42, W * 0.78, 24) +
+    scale +
+    sceneLine(`M46 ${Y(F.h0).toFixed(1)}H${W - 10}`, "accent", 1.2, "4 5") +
+    sceneText(50, Y(F.h0) - 6, "engine starts", "accent") +
+    props.band(W, bot, H + 2, "clay") +
+    t.line(
+      [
+        [-6, bot],
+        [W * 0.3, bot - 0.4],
+        [W * 0.7, bot + 0.4],
+        [W + 6, bot],
+      ],
+      1.25,
+    ) +
+    crater(W * 0.17, bot + 19, 15) +
+    crater(W * 0.42, bot + 30, 9) +
+    crater(px + 24, bot + 27, 12) +
+    rock(W * 0.3, bot + 11, 0.9) +
+    rock(W * 0.335, bot + 13, 0.6) +
+    rock(W * 0.08, bot + 34, 0.8) +
+    rock(W - 12, bot + 28, 1) +
+    scenePart("stall", sceneText(0, 0, "stopped", "bad") + sceneText(0, 13, `${fmtNum(F.hs)} m up`, "bad"), true) +
+    `<g transform="translate(${rx} ${bot + 13})">${A.rover()}</g>` +
+    scenePart("chute", A.parachute()) +
+    scenePart("fire", scenePart("flame", A.flame()), true) +
+    scenePart("dust", A.dust(), true) +
+    scenePart("probe", A.probe()) +
+    scenePart("crash", A.crash(), true) +
+    scenePart("words")
+  );
+}
 function probeAnimation(t, F, m) {
-  const canvas = startCanvas();
-  if (!canvas) return;
-  const { ctx, W, H, col } = canvas;
-  const top = 82,
-    bot = H - 34;
-  let maxY = F.top * 1.05;
-  const steps = [25, 50, 100];
-  const st = steps.find((s) => maxY / s <= 6) || 100;
-  maxY = Math.ceil(maxY / st) * st;
-  const Y = (y) => bot - (y / maxY) * (bot - top);
-  ctx.font = "11px 'IBM Plex Mono', monospace";
-  ctx.textBaseline = "middle";
-  for (let y = 0; y <= maxY + 1e-9; y += st) {
-    ctx.strokeStyle = col("--grid-line");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(44, Y(y));
-    ctx.lineTo(W - 10, Y(y));
-    ctx.stroke();
-    ctx.fillStyle = col("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(`${y} m`, 40, Y(y) - (y === 0 ? 9 : 0));
-  }
-  /* Mars ground with a few rocks */
-  ctx.fillStyle = col("--petal-6");
-  ctx.globalAlpha = 0.35;
-  ctx.fillRect(0, bot, W, H - bot);
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, bot);
-  ctx.lineTo(W, bot);
-  ctx.stroke();
-  ctx.fillStyle = col("--petal-6");
-  [
-    [0.28, 3],
-    [0.66, 4],
-    [0.86, 6],
-  ].forEach(([fx, r]) => {
-    ctx.beginPath();
-    ctx.arc(W * fx, bot + r * 0.6, r, Math.PI, 0);
-    ctx.fill();
-  });
-  const px = W * 0.5,
+  const S = openScene((W, H) => probeScene(W, H, F));
+  if (!S) return;
+  const { bot, px, rx, Y } = probeStage(S.W, S.H, F),
     p = F.at(t),
-    py = Y(p.y),
-    flying = GAME.state === "flying",
-    ended = t >= F.tEnd - 1e-9 && GAME.state !== "pick";
-  /* where the burn starts */
-  ctx.setLineDash([4, 5]);
-  ctx.strokeStyle = col("--accent");
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(44, Y(F.h0));
-  ctx.lineTo(W - 10, Y(F.h0));
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = col("--accent");
-  ctx.textAlign = "right";
-  ctx.fillText("engine starts", W - 12, Y(F.h0) - 9);
-  if (F.kind === "stall" && GAME.state !== "pick" && t >= F.tStop) {
-    ctx.fillStyle = col("--bad");
-    ctx.textAlign = "left";
-    ctx.fillText(`stopped ${fmtNum(F.hs)} m up`, 50, Y(F.hs) - 10);
-  }
-  /* probe */
-  if (p.burn && flying) {
-    ctx.fillStyle = col("--petal-6");
-    ctx.beginPath();
-    ctx.moveTo(px - 7, py + 2);
-    ctx.lineTo(px, py + 16 + Math.random() * 8);
-    ctx.lineTo(px + 7, py + 2);
-    ctx.fill();
-  }
-  const crashed = ended && F.kind !== "land";
-  ctx.save();
-  ctx.translate(px, py);
-  if (crashed) ctx.rotate(0.5);
-  ctx.strokeStyle = col("--ink");
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(-8, -6);
-  ctx.lineTo(-14, 0);
-  ctx.moveTo(8, -6);
-  ctx.lineTo(14, 0);
-  ctx.stroke();
-  ctx.lineWidth = 1.2;
-  ctx.fillStyle = col("--petal-5");
-  ctx.fillRect(-26, -19, 12, 7);
-  ctx.strokeRect(-26, -19, 12, 7);
-  ctx.fillRect(14, -19, 12, 7);
-  ctx.strokeRect(14, -19, 12, 7);
-  ctx.fillStyle = col("--card");
-  ctx.fillRect(-10, -22, 20, 14);
-  ctx.strokeRect(-10, -22, 20, 14);
-  ctx.fillStyle = col("--petal-6");
-  ctx.beginPath();
-  ctx.moveTo(-12, -8);
-  ctx.lineTo(12, -8);
-  ctx.lineTo(9, -4);
-  ctx.lineTo(-9, -4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  if (crashed) {
-    ctx.fillStyle = col("--muted");
-    ctx.globalAlpha = 0.45;
-    [
-      [-16, 6],
-      [0, 9],
-      [15, 7],
-      [-6, 5],
-      [9, 4],
-    ].forEach(([dx, r]) => {
-      ctx.beginPath();
-      ctx.arc(px + dx, bot - r * 0.5, r, 0, 7);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-  }
-  if (ended) {
-    ctx.font = "bold 13px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "center";
-    ctx.fillStyle = col(F.kind === "land" ? "--good" : "--bad");
-    ctx.fillText(F.kind === "land" ? "Touchdown" : "Crash", px, bot - 40);
-    ctx.font = "11px 'IBM Plex Mono', monospace";
-  }
-  ctx.fillStyle = col("--ink");
-  ctx.textAlign = "left";
-  ctx.fillText(`t = ${t.toFixed(1)} s`, 12, 16);
-  ctx.fillText(`height = ${p.y.toFixed(0)} m   speed = ${Math.abs(p.v).toFixed(1)} m/s`, 12, 32);
-  if (GAME.pick != null && GAME.state !== "pick") {
-    ctx.fillStyle = col("--accent");
-    ctx.textAlign = "left";
-    ctx.fillText(`sent: ${m.choices[GAME.pick].plain || m.choices[GAME.pick].t}`, 12, 48);
-  }
+    y = Y(p.y),
+    pre = GAME.state === "pick",
+    ended = t >= F.tEnd - 1e-9 && !pre,
+    crashed = ended && F.kind !== "land";
+  /* it falls at a steady speed under the parachute, which flies off when the engine starts */
+  const loose = Math.max(0, t - F.tBurn) / (0.22 * F.tEnd);
+  S.show("chute", loose < 1);
+  S.move("chute", px + 70 * loose, loose ? Y(F.h0) - 16 * loose : y, 40 * loose);
+  S.fade("chute", 1 - loose * loose);
+  S.show("fire", p.burn && !pre && !ended);
+  S.move("fire", px, y - 8.4);
+  S.move("flame", 0, 0, 0, 1, 1 + 0.22 * Math.sin((t / F.tEnd) * 260));
+  S.move("probe", px, y + (crashed ? 5 : 0), crashed ? 24 : 0);
+  S.show("dust", ended && !crashed);
+  S.move("dust", px, bot);
+  S.show("crash", crashed);
+  S.move("crash", px, bot);
+  S.show("stall", F.kind === "stall" && !pre && t >= F.tStop);
+  S.move("stall", px + 38, Y(F.hs) - (Math.abs(Y(F.hs) - Y(F.h0)) < 24 ? 20 : 14));
+  const look = (Math.atan2(bot + 13 - (y - 1), rx - 8 - px) * 180) / Math.PI;
+  S.move("eye", -8, -27.6, Math.max(0, Math.min(75, look)));
+  S.fill(
+    "words",
+    sceneText(12, 20, `t = ${t.toFixed(1)} s`) +
+      sceneText(12, 35, `height ${p.y.toFixed(0)} m`) +
+      sceneText(12, 50, `speed ${Math.abs(p.v).toFixed(1)} m/s`) +
+      (pre ? "" : sceneText(12, 65, `sent: ${m.choices[GAME.pick].plain || m.choices[GAME.pick].t}`, "accent")) +
+      (ended
+        ? sceneText(
+            px,
+            bot - (crashed ? 84 : 56),
+            crashed ? "Crash" : "Touchdown",
+            crashed ? "bad" : "good",
+            "middle",
+            13,
+          )
+        : ""),
+  );
 }
 TOYS.probe.game = {
   title: "Land it on Mars",
@@ -792,6 +1191,7 @@ TOYS.probe.game = {
   make: probeQuestions,
   ms: 3800,
   sim: (m) => probePhysics(m.v0, m.h0, m.choices[GAME.pick == null ? 0 : GAME.pick].r),
+  svg: true,
   draw: probeAnimation,
   outcome: (F) =>
     F.kind === "land"
