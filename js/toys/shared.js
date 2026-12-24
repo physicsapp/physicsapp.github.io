@@ -111,6 +111,23 @@ let GAME = { k: 0, m: null, pick: null, state: "pick", raf: 0 };
    Each toy gives a game object: title, names, make(k), sim(m) returning {tEnd,...}, draw(t,F,m), outcome(F,m), and button words.
    One extra: free: {name, go, open} adds free play that opens once every mission has been played (k is then "free").
    The animation is an SVG with the id "cv". js/drawings/scene.js draws in it. */
+/* the row of mission tabs. Every tap draws the page again, so the row is put back where it was (at),
+   then the chosen tab slides into view if part of it is cut off. at is null when the game has just been opened. */
+const missionTabs = () => main.querySelector('.chips[aria-label="Missions"]');
+function keepTabs(at) {
+  const row = missionTabs(),
+    tab = row && row.querySelector('[aria-pressed="true"]');
+  if (!tab) return;
+  if (at !== null) row.scrollLeft = at;
+  const peek = 44, // leaves a bit of the next tab showing, so it's clear there are more
+    left = tab.offsetLeft - row.offsetLeft - peek,
+    right = tab.offsetLeft - row.offsetLeft + tab.offsetWidth + peek - row.clientWidth,
+    now = row.scrollLeft,
+    to = now > left ? left : now < right ? Math.min(right, left) : now;
+  if (Math.abs(to - now) < 1) return;
+  const still = at === null || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  row.scrollTo({ left: Math.max(0, to), behavior: still ? "auto" : "smooth" });
+}
 function renderGame() {
   const T = toy(),
     G = T.game;
@@ -132,6 +149,7 @@ function renderGame() {
   if (!GAME.m) GAME.m = G.make(GAME.k);
   const m = GAME.m,
     flown = GAME.state !== "pick";
+  const tabsAt = missionTabs() ? missionTabs().scrollLeft : null;
   main.innerHTML = `
   <header class="stack"><div class="eyebrow">${T.eyebrow}</div><h1>${G.title}</h1>${G.intro ? `<p class="muted">${G.intro}</p>` : ""}</header>
   <div class="chips" role="group" aria-label="Missions">
@@ -150,6 +168,7 @@ function renderGame() {
   <div class="flightwrap paper"><svg id="cv" viewBox="0 0 180 170" preserveAspectRatio="xMidYMax meet" aria-label="${G.cvLabel}" role="img"></svg></div>
   <div id="lres" aria-live="polite">${GAME.state === "done" ? gameResult() : ""}</div>
   <a class="btn quiet" href="${H("review")}" style="width:max-content">Back to your garden</a>`;
+  keepTabs(tabsAt);
   main.querySelectorAll("[data-k]").forEach(
     (b) =>
       (b.onclick = () => {

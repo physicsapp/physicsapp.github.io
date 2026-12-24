@@ -906,7 +906,7 @@ function calcPreview(fail) {
     three = v == null ? "" : calcFmt(v, 3, true, CALC.sci);
   const sci = main.querySelector('[data-k="sci"]');
   if (sci) sci.setAttribute("aria-pressed", CALC.sci);
-  out.className = "cres" + (err ? " cerr" : done ? " big" : "") + (full.length > 17 ? " long" : "");
+  out.className = "cres" + (err ? " cerr" : done ? " big" : "") + (full.length > 17 ? " long" : full.length > 14 ? " mid" : "");
   out.textContent = err || (full && !done ? "= " + full : full);
   document.getElementById("c3").textContent = v && !old && three !== full ? "3 sig figs: " + three : "";
   document.getElementById("cmode").textContent = (CALC.deg ? "DEG" : "RAD") + (old ? " · press = to redo" : "");
