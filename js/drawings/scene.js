@@ -1,5 +1,6 @@
 /* What the redrawn minigame scenes share. A scene is an SVG that is drawn once with sketch.js; after that only its parts move.
-   openScene = starts a scene and gives back what's needed to move its parts; sceneText, sceneLine = words and thin lines on it;
+   openScene = starts a scene and gives back what's needed to move its parts; sceneText, sceneLine, sceneArrow = words, thin lines and arrows on it;
+   sceneAt = puts a drawing somewhere;
    props = things that show up in more than one scene: clouds, grass, trees, flags, the speed trap, smoke. */
 "use strict";
 
@@ -10,6 +11,22 @@ const sceneText = (x, y, s, tone = "ink", anchor = "start", bold = 0, halo = "ca
 /* an exact line, for scales and graphs. d is an SVG path. */
 const sceneLine = (d, tone, w = 1, dash = "") =>
   `<path d="${d}" fill="none" stroke="var(--${tone})" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+/* an exact arrow, for a vector or a force. (x1, y1) is its tip. halo: a soft edge in that color, for an arrow on top of a drawing */
+const sceneArrow = (x0, y0, x1, y1, tone, w = 2, dash = "", halo = "") => {
+  const a = Math.atan2(y1 - y0, x1 - x0),
+    n = 5 + w * 1.6,
+    p = (d) => `${(x1 - n * Math.cos(a + d)).toFixed(1)} ${(y1 - n * Math.sin(a + d)).toFixed(1)}`,
+    line = `M${x0.toFixed(1)} ${y0.toFixed(1)}L${(x1 - n * 0.7 * Math.cos(a)).toFixed(1)} ${(y1 - n * 0.7 * Math.sin(a)).toFixed(1)}`,
+    head = `M${x1.toFixed(1)} ${y1.toFixed(1)}L${p(0.42)}L${p(-0.42)}Z`;
+  return (
+    (halo ? sceneLine(line, halo, w + 3) + sceneLine(head, halo, 3) : "") +
+    sceneLine(line, tone, w, dash) +
+    `<path d="${head}" fill="var(--${tone})"/>`
+  );
+};
+/* puts a drawing at (x, y), k times its size */
+const sceneAt = (x, y, art, k = 1) =>
+  `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})${k === 1 ? "" : ` scale(${k.toFixed(3)})`}">${art}</g>`;
 /* a part that moves, or comes and goes. id: its name for move, show and fill below. */
 const scenePart = (id, art = "", hidden = false) =>
   `<g data-p="${id}"${hidden ? ' style="display:none"' : ""}>${art}</g>`;
