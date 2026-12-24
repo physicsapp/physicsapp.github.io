@@ -282,18 +282,26 @@ function boot() {
   setTabLinks();
   wireTabs();
   route();
-  /* saving for offline use waits until everything on this page is in (20 seconds at most), so it doesn't slow the page down */
   const loaded = new Promise((ok) => {
     if (document.readyState === "complete") ok();
     window.addEventListener("load", ok);
     setTimeout(ok, 20000);
   });
-  Promise.all([loaded, CODE.pages.catch(() => {})]).then(() => {
+  afterPaint(async () => {
+    OPENED = performance.timeOrigin + performance.now();
+    /* the other pages, then MathJax, so both are ready by the time something is tapped */
+    await CODE.pages.catch(() => {});
+    CODE.math;
+    CODE.all.then(testHooks, () => {});
+    /* checking for news and saving for offline use wait until everything on this page is in (20 seconds at most) */
+    await loaded;
     if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
-    if (typeof warmOffline === "function") setTimeout(warmOffline, 4000);
+    if (typeof warmOffline !== "function") return; /* part 2 didn't load */
+    setTimeout(checkSite, 500);
+    setTimeout(warmOffline, 4000);
   });
-  CODE.all.then(testHooks, () => {});
 }
+let OPENED = 0; /* when the first page was on screen; see openingTime in js/core/updates.js */
 /* for tests: the app's inner workings, by name. The students never see this */
 function testHooks() {
   window.__fb = {

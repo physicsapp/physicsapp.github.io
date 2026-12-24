@@ -4,20 +4,28 @@
 /* ---------- chapter menu and loading ---------- */
 const CACHE = {};
 let SETUP = null;
+/* sw.js can have news about a file before part 2 of the code is here to read it (workerNews in js/core/updates.js), so it waits */
+if (navigator.serviceWorker)
+  navigator.serviceWorker.addEventListener("message", (e) => CODE.pages.then(() => workerNews(e.data || {})).catch(() => {}));
 /* chapters whose book file is on the site: checked once per visit */
 let READY = null,
   READY_V = null;
 function probeReady() {
   if (READY) return READY;
-  READY = Promise.all(
-    shownChs().map(([n]) =>
-      CACHE[n]
-        ? Promise.resolve([n, true])
-        : fetch(bookFile(n), { method: "HEAD", cache: "no-cache" })
-            .then((r) => [n, r.ok])
-            .catch(() => [n, null]),
-    ),
-  ).then((l) => (READY_V = Object.fromEntries(l)));
+  READY = (async () => {
+    /* a chapter saved on this phone is there; only the others are asked about */
+    const have = typeof savedNames === "function" ? await savedNames("book").catch(() => new Set()) : new Set();
+    const l = await Promise.all(
+      shownChs().map(([n]) =>
+        CACHE[n] || have.has(bookFile(n))
+          ? [n, true]
+          : fetch(bookFile(n), { method: "HEAD", cache: "no-cache" })
+              .then((r) => [n, r.ok])
+              .catch(() => [n, null]),
+      ),
+    );
+    return (READY_V = Object.fromEntries(l));
+  })();
   return READY;
 }
 function loadSetup() {
@@ -26,25 +34,30 @@ function loadSetup() {
     getText(u) /* index.html already asked for these */
       .then((r) => (r.ok ? r.text() : null))
       .catch(() => null);
-  SETUP = Promise.all([soft("settings.txt"), soft("schedule.txt")]).then(([st, sc]) => {
-    if (st != null) {
-      HAVE_SETTINGS = true;
-      parseSettings(st);
-    }
-    if (sc != null) {
-      HAVE_SCHED = true;
-      parseSchedule(sc);
-    }
-    if (!P2ON) {
-      /* a phone that last had Physics 2 open goes to Physics 1, and its tabs forget the Physics 2 pages (progress stays saved) */
-      if (BOOKSEL !== 1) setBook(1);
-      for (const t of Object.keys(TABM)) if (+(String(TABM[t]).match(/^#ch(\d+)/) || [])[1] > P2) delete TABM[t];
-      setTabLinks();
-    }
-    CFG_BASE = { ...CFG };
-    if (CH) applyChCfg();
-  });
+  SETUP = (
+    SAVED ? Promise.resolve([SAVED.settings, SAVED.schedule]) : Promise.all([soft("settings.txt"), soft("schedule.txt")])
+  ).then(([st, sc]) => applySetup(st, sc));
   return SETUP;
+}
+/* starts over from the app's own settings, then reads both files (null for one that isn't on the site). Runs again when they change */
+function applySetup(st, sc) {
+  Object.assign(CFG, CFG_START);
+  for (const k of Object.keys(CHSET)) delete CHSET[k];
+  CFG_ERRS = [];
+  SCHED = {};
+  P2ON = false;
+  HAVE_SETTINGS = st != null;
+  HAVE_SCHED = sc != null;
+  if (HAVE_SETTINGS) parseSettings(st);
+  if (HAVE_SCHED) parseSchedule(sc);
+  if (!P2ON) {
+    /* a phone that last had Physics 2 open goes to Physics 1, and its tabs forget the Physics 2 pages (progress stays saved) */
+    if (BOOKSEL !== 1) setBook(1);
+    for (const t of Object.keys(TABM)) if (+(String(TABM[t]).match(/^#ch(\d+)/) || [])[1] > P2) delete TABM[t];
+    setTabLinks();
+  }
+  CFG_BASE = { ...CFG };
+  if (CH) applyChCfg();
 }
 /* returns "ok", "missing" (no book file yet), or "error" (the site couldn't be reached) */
 async function fetchChapter(n) {

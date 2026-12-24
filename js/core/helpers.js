@@ -61,6 +61,16 @@ function freeMath(el) {
     p.normalize();
   });
 }
+/* does something once the page now being drawn is on screen, so it can't hold the page up */
+function afterPaint(fn) {
+  let done = false;
+  const go = () => {
+    if (!done) fn();
+    done = true;
+  };
+  requestAnimationFrame(() => setTimeout(go));
+  setTimeout(go, 1000); /* a page in the background isn't drawn at all */
+}
 /* returns a promise that is done once the math is drawn. Once MathJax has loaded, that is before the page is shown. */
 function typeset(el) {
   const go = () => {
@@ -74,6 +84,7 @@ function typeset(el) {
   if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
     return window.MathJax.startup.promise.then(go);
   }
+  if (!TEX.test(el.textContent)) return Promise.resolve(); /* no equations, so no need for MathJax yet */
   holdMath(el);
   return CODE.math.then(() => {
     freeMath(el);

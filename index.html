@@ -22,9 +22,9 @@
 <script>
 /* Change APP_VERSION (any new text) every time you upload a changed file from this list, so phones pick it up.
    This is the only place it needs to change. sw.js reads this list too, to save the whole app for offline use. */
-const APP_VERSION="12/23h";
+const APP_VERSION="12/24a";
 /* Every file the app is made of, in the order they load. What each one does is written at its top and in WHERE_THINGS_ARE.md.
-   They come in three parts, so the first visit on a slow connection doesn't wait for all of them (see CODE near the end of this page). */
+   They come in three parts, so the first page doesn't wait for all of them (see CODE near the end of this page). */
 const APP_FILES=[
   "style.css",
   /* Part 1, up to router.js: what the chapter list needs. Keep it short, because the first page waits for all of it */
@@ -37,6 +37,7 @@ const APP_FILES=[
   "js/pages/chapter-list.js",
   "js/core/router.js",
   /* Part 2: every other page, and the drawings used on many pages */
+  "js/core/saved-files.js",
   "js/core/notes-reader.js",
   "js/core/backup-codes.js",
   "js/core/updates.js",
@@ -75,24 +76,29 @@ const APP_FILES=[
   "js/toys/ch14-backyard.js",
   "js/toys/ch15-car.js"
 ];
+/* The phone keeps its own copy of this page, made by sw.js, with style.css and part 1 of the code already inside it (at the two
+   "saved" comments further down) and the text of settings.txt and schedule.txt in place of the null here. That copy opens without
+   waiting for anything. On the site it stays null. Leave the three marks where they are: sw.js looks for them. */
+const SAVED=/*saved*/null/*saved*/;
 const appFile=f=>f+"?v="+encodeURIComponent(APP_VERSION);
 const JS_FILES=APP_FILES.filter(f=>f.endsWith(".js")),PART1_END=JS_FILES.indexOf("js/core/router.js")+1;
 const PART1=JS_FILES.slice(0,PART1_END),PART3=JS_FILES.filter(f=>f.startsWith("js/toys/ch")),PART2=JS_FILES.slice(PART1_END).filter(f=>!PART3.includes(f));
-/* true when the app is already saved on this phone (sw.js), so there's nothing to download */
-const HAVE_SAVED=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-/* Settings, class dates and the chapter in the address are asked for right here, while the code is still loading, so they
-   don't wait in line behind it. getText(file) hands over that early answer once, or asks the site like normal. */
+/* The chapter in the address (and on a first visit the settings and class dates) is asked for right here, while the code is still
+   loading, so it doesn't wait in line behind it. getText(file) hands over that early answer once, or asks like normal. */
 const EARLY={};
 const getText=f=>{const p=EARLY[f];delete EARLY[f];return p||fetch(f,{cache:"no-cache"});};
 {const m=location.hash.match(/^#ch(\d\d?)(?!\d)/),n=m&&m[1].padStart(2,"0");
-  for(const f of ["settings.txt","schedule.txt"].concat(n?["book/ch"+n+".json","notes/ch"+n+".txt"]:[])){
+  for(const f of (SAVED?[]:["settings.txt","schedule.txt"]).concat(n?["book/ch"+n+".json","notes/ch"+n+".txt"]:[])){
     EARLY[f]=fetch(f,{cache:"no-cache"});EARLY[f].catch(()=>{});}}
-document.write('<link rel="stylesheet" href="'+appFile("style.css")+'">');
-/* first visit: start downloading the code together with style.css instead of after it. For the chapter list only its own part,
-   so nothing else slows it down */
-if(!HAVE_SAVED)for(const f of /^(#chapters|#)?$/.test(location.hash)?PART1:PART1.concat(PART2)){
-  const l=document.createElement("link");l.rel="preload";l.as="script";l.href=appFile(f);l.setAttribute("fetchpriority","high");document.head.appendChild(l);}
+if(!SAVED){
+  document.write('<link rel="stylesheet" href="'+appFile("style.css")+'">');
+  /* first visit: start downloading the code together with style.css instead of after it. For the chapter list only its own part,
+     so nothing else slows it down */
+  for(const f of /^(#chapters|#)?$/.test(location.hash)?PART1:PART1.concat(PART2)){
+    const l=document.createElement("link");l.rel="preload";l.as="script";l.href=appFile(f);l.setAttribute("fetchpriority","high");document.head.appendChild(l);}
+}
 </script>
+<!--saved:style-->
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#chapters" aria-label="Freebody Physics, all chapters">
@@ -118,13 +124,23 @@ window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg
 <script>
 /* CODE.pages and CODE.math are done once part 2 of the code and MathJax (which draws the equations) are in, and CODE.toy(5) once
    Chapter 5's toy is. js/core/router.js and js/core/helpers.js wait for the one they need.
-   Already saved on the phone: everything loads right away. First visit: the chapter list, then the other pages, then MathJax,
-   which is by far the biggest file, then the toys (one of them sooner, if its garden or minigame is opened). When the page
-   opened first has equations, MathJax starts together with the pages, but gives way to them. */
+   The phone's saved copy: part 1 is right here in the page. Parts 2 and 3 are one saved file each. They and MathJax only load once
+   the first page is on screen (boot in js/core/router.js), or sooner when the page being opened needs them.
+   First visit: the chapter list, then the other pages, then MathJax, which is by far the biggest file, then the toys (one of them
+   sooner, if its garden or minigame is opened). When the page opened first has equations, MathJax starts together with the pages,
+   but gives way to them. */
 const CODE=(()=>{
   const add=(src,inOrder)=>new Promise((ok,no)=>{const s=document.createElement("script");s.async=!inOrder;if(!inOrder)s.setAttribute("fetchpriority","low");s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s);});
   const part=l=>{const p=Promise.all(l.map(f=>add(appFile(f),true)));p.catch(()=>{});return p;};
   const math=()=>add("vendor/mathjax/tex-svg.js").catch(()=>new Promise(r=>setTimeout(r,5000)).then(math)); /* tries again if the connection drops */
+  if(SAVED){
+    /* every file still runs as its own script, like on the site, so a mistake in one toy doesn't stop the ones after it */
+    const run=l=>l.forEach(t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s);});
+    const saved=(n,l)=>{let p=null;return()=>p||(p=fetch("saved/part"+n+".json?v="+encodeURIComponent(APP_VERSION)).then(r=>r.json()).then(run).catch(()=>part(l)).catch(e=>{p=null;throw e;}));};
+    const pages=saved(2,PART2),toys=saved(3,PART3),all=()=>pages().then(toys);
+    let maths=null;
+    return {get pages(){return pages();},get all(){return all();},toy:all,get math(){return maths||(maths=math());}};
+  }
   const asked={},toyFile=f=>asked[f]||(asked[f]=add(appFile(f),true).catch(e=>{delete asked[f];throw e;}));
   const toys=()=>{const p=Promise.all(PART3.map(toyFile));p.catch(()=>{});return p;};
   const toy=n=>{const f=PART3.find(f=>f.startsWith("js/toys/ch"+String(n).padStart(2,"0")+"-"));return f?toyFile(f):Promise.resolve();};
@@ -132,8 +148,9 @@ const CODE=(()=>{
   const garden=location.hash.match(/^#ch(\d+)\/(?!equations|\d)/); /* opened right at a garden: its toy comes with the pages */
   const pages=part(PART2);
   if(garden)toy(garden[1]).catch(()=>{});
-  const mathIn=HAVE_SAVED||/^#(ch\d+\/?(\d|equations|$)|read\/)/.test(location.hash)?math():pages.catch(()=>{}).then(math);
-  return {pages,toy,math:mathIn,all:HAVE_SAVED?toys():mathIn.then(toys)};
+  const mathIn=/^#(ch\d+\/?(\d|equations|$)|read\/)/.test(location.hash)?math():pages.catch(()=>{}).then(math);
+  return {pages,toy,math:mathIn,all:mathIn.then(toys)};
 })();
 function codeMissing(){document.getElementById("main").innerHTML='<p class="note err">Part of the app didn\'t load. Check your connection, then reload the page.</p>';}
 </script>
+<!--saved:code-->

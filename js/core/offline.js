@@ -1,88 +1,71 @@
-/* Saves the chapters on the phone in the background. Works together with sw.js. */
+/* Saves the chapters on the phone in the background. Works together with sw.js and js/core/saved-files.js. */
 "use strict";
 
 /* ---------- offline ----------
-   sw.js (the service worker) keeps a copy of every file the app opens. In the background, a few seconds after the app
-   starts with a connection, warmOffline also saves every chapter's book and notes files and their figures, plus
-   settings.txt and schedule.txt, so every chapter works offline even before it's opened. It runs at most every 12 hours
-   (fb:warm), and again whenever APP_VERSION changes. It asks with ?check=saved, which sw.js leaves alone, so it always gets
-   the site's copy, however slow the connection is. The book reader's text (read/) is saved only when opened or saved;
-   for chapters that are, refreshBook gets their text again if it changed on the site, and any photos added since. */
+   sw.js keeps the app itself, and every chapter, note and picture that is opened. In the background, a few seconds after the app
+   starts with a connection, warmOffline also saves every chapter's book and notes files and their figures, so every chapter works
+   offline even before it's opened. It runs at most every 12 hours (fb:warm), and again whenever APP_VERSION changes.
+   The book reader's text (read/) is saved only when opened or saved; for chapters that are, refreshBook gets their text again if
+   it changed on the site, and any photos added since. */
 async function warmOffline() {
-  if (!window.caches || !window.isSecureContext || navigator.onLine === false) return;
+  if (!(await workerReady())) return;
+  await moveOldFiles().catch(() => {});
+  if (navigator.onLine === false) return;
   const last = store("warm") || {};
   if (last.v === APP_VERSION && Date.now() - (last.t || 0) < 12 * 3600e3) return;
-  try {
-    const c = await caches.open(OFF);
-    const keep = async (u, fresh) => {
-      if (!fresh && (await c.match(u))) return null;
-      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "check=saved", { cache: "no-cache" });
-      if (r.ok) {
-        await c.put(u, r.clone());
-        return r;
-      }
-      return null;
-    };
-    /* the app's own files (index.html, style.css, js/) are saved by sw.js, always as one matching set */
-    if (navigator.serviceWorker && navigator.serviceWorker.controller)
-      await fetch("./", { cache: "no-cache" }).catch(() => {});
-    /* and checked here against the site, but only while the site has this same version, so two versions never mix */
-    if ((await latestVersion()) === APP_VERSION) for (const f of APP_FILES) await keep(appFile(f), true).catch(() => {});
-    for (const u of ["settings.txt", "schedule.txt", "manifest.webmanifest", "read/contents.json"])
-      await keep(u, true).catch(() => {});
-    await loadSetup(); /* so a hidden Physics 2 isn't downloaded */
-    const ready = await probeReady().catch(() => ({}));
-    for (const [n] of shownChs()) {
-      if (ready[n] === false) continue;
-      const r = await keep(bookFile(n), true).catch(() => null);
-      if (!r) continue;
-      await keep(notesFile(n), true).catch(() => {});
-      let d = null;
-      try {
-        d = await r.json();
-      } catch (e) {}
-      const figs = new Set((d && d.figures) || []);
-      JSON.stringify(d || {}).replace(/img\/([\w.-]+\.(?:jpe?g|png))/g, (x, f) => {
-        figs.add(f);
-        return x;
-      });
-      for (const f of figs) await keep("img/" + f, false).catch(() => {});
+  let failed = 0;
+  const get = async (p) => {
+    if (failed > 4) return false; /* the connection is gone; the rest is saved the next time the app opens */
+    try {
+      return await getAndSave(p);
+    } catch (e) {
+      failed++;
+      return false;
     }
-    await refreshBook(c);
-    store("warm", { v: APP_VERSION, t: Date.now() });
+  };
+  try {
+    await askWorker({ fb: "check", all: true }, 120000); /* the app itself, checked against the site file by file */
+    await loadSetup(); /* so a hidden Physics 2 isn't downloaded */
+    const pics = await savedNames("img/");
+    for (const [n] of shownChs()) {
+      if (!(await get(bookFile(n)))) continue;
+      await get(notesFile(n));
+      const text = new TextDecoder().decode(await savedBytes(bookFile(n))),
+        figs = new Set();
+      try {
+        for (const f of JSON.parse(text).figures || []) figs.add("img/" + f);
+      } catch (e) {}
+      for (const [f] of text.matchAll(/img\/[\w.-]+\.(?:jpe?g|png)/g)) figs.add(f);
+      for (const f of figs) if (!pics.has(f)) await get(f);
+    }
+    await refreshBook();
+    if (!failed) store("warm", { v: APP_VERSION, t: Date.now() });
   } catch (e) {}
 }
 /* keeps the saved parts of the book up to date; nothing that isn't saved yet is downloaded */
-async function refreshBook(c) {
+async function refreshBook() {
   try {
-    const r = await fetch("read/contents.json?check=" + encodeURIComponent(APP_VERSION), { cache: "no-cache" });
-    if (!r.ok) return;
-    await c.put("read/contents.json", r.clone());
-    const con = await r.json();
+    await getAndSave("read/contents.json");
+    const con = JSON.parse(new TextDecoder().decode(await savedBytes("read/contents.json"))),
+      have = await savedNames("read/");
     RCON = Promise.resolve(con);
     for (const ch of con.chapters) {
-      if (!(await c.match(rdir(ch.num) + "text.json"))) continue;
+      if (!have.has(rdir(ch.num) + "text.json")) continue;
       await saveNewText(ch).catch(() => {});
       await addPhotos(ch);
     }
   } catch (e) {}
 }
 async function offlineStatus() {
-  if (!("serviceWorker" in navigator) || !window.caches) return "";
+  if (!CAN_SAVE) return "";
   try {
-    const c = await caches.open(OFF);
-    let have = 0,
-      total = 0;
-    for (const [n] of shownChs()) {
-      if (READY_V && READY_V[n] === false) continue;
-      total++;
-      if (await c.match(bookFile(n))) have++;
-    }
+    const names = await savedNames(),
+      chs = shownChs().filter(([n]) => !(READY_V && READY_V[n] === false)),
+      have = chs.filter(([n]) => names.has(bookFile(n))).length;
     let book = "";
     try {
-      const con = await readContents();
-      let full = 0;
-      for (const ch of con.chapters) if ((await savedShare(ch)) === 1) full++;
+      const con = await readContents(),
+        full = con.chapters.filter((ch) => ch.files.every((f) => names.has(rdir(ch.num) + f))).length;
       book =
         full === con.chapters.length
           ? " The whole book is saved too."
@@ -92,7 +75,7 @@ async function offlineStatus() {
     } catch (e) {}
     if (!navigator.serviceWorker.controller && !have)
       return "The app will save itself for offline use the next time it opens with a connection.";
-    return `${have} of ${total} study chapters are saved on this phone and open with no signal.${book}`;
+    return `${have} of ${chs.length} study chapters are saved on this phone and open with no signal.${book}`;
   } catch (e) {
     return "";
   }
