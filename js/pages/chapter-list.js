@@ -50,9 +50,11 @@ async function renderMenu(my) {
   if (!ready && BOOKSEL === 1) {
     /* Physics 1 is complete, so the list shows right away. If a chapter's file does turn out to be missing, it's drawn again */
     ready = {};
-    probeReady().then((r) => {
-      if (my === ROUTE_N && bookChs().some(([n]) => r[n] === false)) renderMenu(my);
-    });
+    const look = () =>
+      probeReady().then((r) => {
+        if (my === ROUTE_N && bookChs().some(([n]) => r[n] === false)) renderMenu(my);
+      });
+    SAVED ? setTimeout(look, 1500) : look(); /* a phone with the app saved has better things to do while it opens */
   } else if (!ready) {
     const loaded = sayLoading("Loading chapters…", my);
     ready = await probeReady();

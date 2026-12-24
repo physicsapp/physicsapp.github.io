@@ -3,6 +3,7 @@
 
 /* ---------- settings.txt and schedule.txt: both optional, both yours to edit ---------- */
 const CFG = { perReview: 5, toBloom: 15, perDay: 0, showDates: true, year: new Date().getFullYear() };
+const CFG_START = { ...CFG };
 let CFG_ERRS = [],
   SCHED = {},
   HAVE_SETTINGS = false,

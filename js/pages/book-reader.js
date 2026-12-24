@@ -9,7 +9,6 @@
    #read/3.2 (a section), #read/3/review (key terms, key equations, summary), and the end of chapter pages
    #read/3/conceptual-questions, #read/3/problems, #read/3/additional-problems, #read/3/challenge.
    ":id" after any of them jumps to that figure, equation, example or problem (links inside the book use this). */
-const OFF = "freebody"; /* the name of the offline copy; must match CACHE in sw.js */
 const RKINDS = [
   ["conceptual-questions", "Conceptual Questions"],
   ["problems", "Problems"],
@@ -53,31 +52,26 @@ function readFail(what) {
   main.innerHTML = `<a class="backlink" href="#read">‹ The whole book</a>
   <p class="note err">${navigator.onLine === false ? `You're offline, and ${what} isn't saved on this phone yet. Open it once with a connection, or save it from <a href="#read">the book's contents</a>, and it will work offline after that.` : `${what[0].toUpperCase() + what.slice(1)} didn't load. Check your connection and try again.`}</p>`;
 }
-/* ----- what's saved on this phone ----- */
+/* ----- what's saved on this phone (js/core/saved-files.js) ----- */
 async function savedShare(ch) {
-  if (!window.caches) return null;
+  if (!CAN_SAVE) return null;
   try {
-    const c = await caches.open(OFF);
-    let have = 0;
-    for (const f of ch.files) if (await c.match(rdir(ch.num) + f)) have++;
-    return have / ch.files.length;
+    const have = await savedNames(rdir(ch.num));
+    return ch.files.filter((f) => have.has(rdir(ch.num) + f)).length / ch.files.length;
   } catch (e) {
     return null;
   }
 }
 /* gets a chapter's text from the site, unless the saved copy is already the newest one (read/contents.json has a
-   fingerprint of each text file, made by tools/fulltext.py). "?check" makes sw.js skip the saved copy. */
+   fingerprint of each text file, made by tools/fulltext.py) */
 async function saveNewText(ch) {
-  const c = await caches.open(OFF),
-    u = rdir(ch.num) + "text.json",
-    have = await c.match(u);
+  const u = rdir(ch.num) + "text.json",
+    have = await savedBytes(u);
   if (have) {
-    const h = await crypto.subtle.digest("SHA-256", await have.arrayBuffer());
+    const h = await crypto.subtle.digest("SHA-256", have);
     if ([...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").startsWith(ch.text)) return;
   }
-  const r = await fetch(u + "?check=" + encodeURIComponent(APP_VERSION), { cache: "no-cache" });
-  if (!r.ok) throw new Error(u);
-  await c.put(u, r);
+  await getAndSave(u);
   delete RCH[ch.num];
 }
 /* Phones that saved a chapter before the credited photos were added (Dec 2026) have everything except those photos.
@@ -88,15 +82,10 @@ function addPhotos(ch) {
   if (!ADDING[ch.num])
     ADDING[ch.num] = (async () => {
       if (navigator.onLine === false || !(ch.photos || []).length) return false;
-      const c = await caches.open(OFF),
+      const have = await savedNames(rdir(ch.num)),
         photos = new Set(ch.photos),
-        miss = [];
-      for (const f of ch.files)
-        if (!(await c.match(rdir(ch.num) + f))) {
-          if (!photos.has(f)) return false;
-          miss.push(f);
-        }
-      if (!miss.length) return false;
+        miss = ch.files.filter((f) => !have.has(rdir(ch.num) + f));
+      if (!miss.length || !miss.every((f) => photos.has(f))) return false;
       await saveChapter(ch, () => {});
       return true;
     })()
@@ -105,26 +94,20 @@ function addPhotos(ch) {
   return ADDING[ch.num];
 }
 async function saveChapter(ch, step) {
-  const c = await caches.open(OFF);
+  if (!(await workerReady(30000))) throw new Error("no worker");
   await saveNewText(ch);
-  const todo = ch.files.slice();
+  const have = await savedNames(rdir(ch.num)),
+    todo = ch.files.slice();
   const one = async () => {
     while (todo.length) {
       const u = rdir(ch.num) + todo.shift();
-      if (!(await c.match(u))) {
-        const r = await fetch(u, { cache: "no-cache" });
-        if (!r.ok) throw new Error(u);
-        await c.put(u, r);
-      }
+      if (!have.has(u)) await getAndSave(u);
       step();
     }
   };
   await Promise.all([one(), one(), one(), one()]);
 }
-async function unsaveBook() {
-  const c = await caches.open(OFF);
-  for (const k of await c.keys()) if (new URL(k.url).pathname.includes("/read/ch")) await c.delete(k);
-}
+const unsaveBook = () => removeSaved("read/ch");
 const persist = () => {
   try {
     navigator.storage && navigator.storage.persist && navigator.storage.persist();
@@ -237,7 +220,7 @@ function readHome(con) {
   <header class="stack"><div class="eyebrow">The whole book</div><h1>University Physics Volume 1</h1>
     <p class="muted">Every section's full text, the figures and tables, worked examples, and every end of chapter question and problem, with the book's answers to the odd numbered ones.</p></header>
   ${
-    window.caches
+    CAN_SAVE
       ? `<section class="card stack" id="savebox"><h2>Read it offline</h2>
     <p class="small" id="savemsg">${known ? SAVED_MSG : "Checking what's saved on this phone…"}</p>
     <div class="pbar" id="savebar" hidden><span></span></div>
@@ -254,7 +237,7 @@ function readHome(con) {
       .join("")}
   </nav>
   ${bookLine(1)}`;
-  if (!window.caches) return;
+  if (!CAN_SAVE) return;
   const sa = document.getElementById("saveall"),
     un = document.getElementById("unsave"),
     row = document.getElementById("saverow"),
@@ -352,7 +335,7 @@ function readChapterPage(c) {
       )
       .join("")}
   </nav>
-  ${window.caches ? `<p class="small muted" id="chsave"></p>` : ""}
+  ${CAN_SAVE ? `<p class="small muted" id="chsave"></p>` : ""}
   <article class="book"><h2>Introduction</h2>${c.intro.html}</article>
   ${readPager(c, href)}
   ${bookLine(1)}`;

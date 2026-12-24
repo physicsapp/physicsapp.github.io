@@ -81,11 +81,14 @@ skips that block and lists the problem with its line number on the **About** pag
 ## Changing the app itself
 
 1. Find the file in [WHERE_THINGS_ARE.md](WHERE_THINGS_ARE.md) and change it.
-2. In `index.html`, change `APP_VERSION` to any new text, like today's date. Phones then show "A new version of the app is ready."
+2. In `index.html`, change `APP_VERSION` to any new text, like today's date. The next time a student opens the app, the phone downloads
+   the new version in the background and then shows "A new version of the app is ready." Without a tap on Update, the new version is
+   there at the opening after that. If one of its files is missing or has a mistake that would break the app, phones stay on the
+   version they have.
 3. If you add a new file in `js/`, also add its name to the `APP_FILES` list in `index.html`. A new page goes in
    part 2 of the list and a new toy in part 3. Part 1 is what the first visit waits for, so keep it short.
 
-Notes, settings and schedule edits don't need this. They show up without a new version.
+Notes, settings and schedule edits don't need this. They show up by themselves, a second or so after the app opens.
 
 ## How the garden works
 
@@ -182,9 +185,11 @@ Freebody Physics is not affiliated with or endorsed by OpenStax or Rice Universi
 
 ## Offline and the book reader
 
-The app works with no signal. `sw.js` keeps a copy of every file the app opens, and a few seconds after the app
-starts online it also saves every chapter's book and notes files and their figures. Students can add the app to
-their Home Screen (Share, then Add to Home Screen on iPhone; Install app in Chrome on Android).
+The app works with no signal. `sw.js` keeps the app itself on the phone as one ready made page, so it opens the same way with or
+without a connection. A few seconds after the app starts online it also saves every chapter's book and notes files and their figures,
+in a database on the phone. (Not in a browser cache: an iPhone reads through every cached file before it shows the first page, so
+hundreds of them make the app slow to open.) Students can add the app to their Home Screen (Share, then Add to Home Screen on
+iPhone; Install app in Chrome on Android). The About page says how long the app took to open.
 
 The book reader (`#read`) has the full text of University Physics Volume 1. A chapter is saved on the phone when
 it's opened, and the reader's contents page has a button to save the whole book (about 18 MB). To rebuild it:

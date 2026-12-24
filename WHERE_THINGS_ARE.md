@@ -100,9 +100,15 @@ still use `petal`, `stem` and `leaf`.
 | Backup codes | `js/core/backup-codes.js` |
 | What loads first when the app opens | `index.html` (search `APP_FILES` and `CODE`) |
 | Loads a chapter's files | `js/core/load-chapters.js` |
-| The "new version is ready" bar | `js/core/updates.js` |
-| Offline saving | `js/core/offline.js` and `sw.js` |
+| How the app opens fast and works with no signal: the copy of the app kept on the phone | `sw.js` (its top explains how it all fits together) |
+| The "new version is ready" bar, and edits showing up in an open app | `js/core/updates.js` |
+| Saving every chapter in the background | `js/core/offline.js` |
+| The database on the phone with the saved chapters, pictures and book | `js/core/saved-files.js` |
 | Math display, rounding, other small tools | `js/core/helpers.js` |
 | Which web address opens which page, and starting the app | `js/core/router.js` |
 
 **After changing anything in `js/` or `style.css`, change `APP_VERSION` in `index.html`** so phones pick it up.
+After changing `sw.js`, change `SW_VERSION` at its top.
+
+Leave the three marks in `index.html` where they are: `/*saved*/null/*saved*/`, `<!--saved:style-->` and `<!--saved:code-->`. The
+phone's saved copy of the app is put together there. Without them the app still works, but it opens slower.

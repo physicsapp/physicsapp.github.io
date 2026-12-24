@@ -35,10 +35,11 @@ function renderAbout() {
   <p class="small">The book's Check Your Understanding questions are hidden on section pages, since quick review covers the practice. Turn this on to show them again. It changes this device only.</p>
   <label class="toggle"><input type="checkbox" id="cyu" ${store("showcyu") === true ? "checked" : ""}> Show Check your understanding</label></section>
   <section class="card stack"><h2>Offline</h2>
-  <p class="small" id="offmsg">${"serviceWorker" in navigator && window.caches ? "Checking what's saved on this phone…" : "This browser can't save the app for offline use."}</p>
+  <p class="small" id="offmsg">${CAN_SAVE ? "Checking what's saved on this phone…" : "This browser can't save the app for offline use."}</p>
   <p class="small muted">MathJax and the fonts are kept on this site, so the app makes no requests to other sites. Saved files stay on this phone; nothing is sent anywhere.</p></section>
   <section class="card stack"><h2>App version</h2>
-  <p class="small" id="vermsg">This copy is version ${APP_VERSION}. An app saved to the Home Screen can keep an older copy; tap below to get the newest one.</p>
+  <p class="small" id="vermsg">This copy is version ${APP_VERSION}. New versions are saved on their own and are there the next time the app opens; tap below to look for one now.</p>
+  <p class="small muted" id="opened" hidden></p>
   <button type="button" class="btn" id="vercheck" style="width:max-content">Check for updates</button></section>
   <section class="card stack"><h2>Chapters</h2>
   <p class="small">Chapters are added as they're written. The book content is generated from the OpenStax source files by a script, and a chapter shows up in the <a href="#chapters">chapter list</a> as soon as its files are on the site.</p></section>`;
@@ -51,12 +52,18 @@ function renderAbout() {
     const o = document.getElementById("offmsg");
     if (o && t) o.innerHTML = t;
   });
+  openingTime().then((s) => {
+    const o = document.getElementById("opened");
+    if (!o || !s) return;
+    o.textContent = `This time the app took ${s < 0.1 ? "less than 0.1" : s.toFixed(1)} seconds to open, not counting the moment the phone needs to start it.`;
+    o.hidden = false;
+  });
   const vb = document.getElementById("vercheck"),
     vm = document.getElementById("vermsg");
   vb.onclick = async () => {
     vb.disabled = true;
     vm.textContent = "Checking…";
-    const v = await latestVersion();
+    const v = await checkSite();
     if (v && v !== APP_VERSION) {
       vm.textContent = `Version ${v} is ready. Updating…`;
       applyUpdate();
