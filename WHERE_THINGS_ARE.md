@@ -88,8 +88,7 @@ The "New part" popup is `partPopup` in the same file.
 
 All in `style.css`. The colors are near the top: search for `--paper`. The first place it's set is light mode
 and the next two are dark mode, so change a color in all three. Colors that start
-with `art` are for the pictures: the plants, the toys and the minigames. The title drawing of Chapter 10
-isn't redrawn yet.
+with `art` are for the pictures: the title drawings, the plants, the toys and the minigames.
 
 ## Behind the scenes
 
