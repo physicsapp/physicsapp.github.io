@@ -324,7 +324,7 @@ function readChapterPage(c) {
   };
   main.innerHTML = `<a class="backlink" href="#read">‹ The whole book</a>
   <header class="stack" data-read="${c.num}"><div class="eyebrow">Chapter ${c.num}</div><h1>${esc(c.title)}</h1>
-    ${c.num <= 15 ? `<a class="small" href="#ch${c.num}">Study Chapter ${c.num} in Freebody ›</a>` : ""}</header>
+    ${c.num <= 15 ? `<a class="small" href="#ch${c.num}">Study Chapter ${c.num} in Phytos Physics ›</a>` : ""}</header>
   <nav class="seclist" aria-label="Sections">
     ${c.sections.map((s) => `<a class="secrow" href="#read/${s.num}"><span class="n">${s.num}</span><span class="t">${esc(s.title)}</span><span class="chev" aria-hidden="true">›</span></a>`).join("")}
     <a class="secrow" href="#read/${c.num}/review"><span class="n">✦</span><span class="t">Chapter Review<span class="meta" style="display:block">Key terms, key equations, summary</span></span><span class="chev" aria-hidden="true">›</span></a>
@@ -388,7 +388,7 @@ function readSection(c, i) {
   <header class="stack" data-read="${s.num}"><div class="eyebrow">Section ${s.num}</div><h1>${esc(s.title)}</h1></header>
   ${s.objectives.length ? `<section class="objbox"><div class="eyebrow">Learning objectives</div><p class="small">By the end of this section, you will be able to:</p><ul class="small">${s.objectives.map((o) => `<li>${o}</li>`).join("")}</ul></section>` : ""}
   <article class="book">${s.html}</article>
-  ${c.num <= 15 ? `<section class="row"><a class="btn quiet" href="#ch${c.num}/${s.num}">Study ${s.num} in Freebody</a></section>` : ""}
+  ${c.num <= 15 ? `<section class="row"><a class="btn quiet" href="#ch${c.num}/${s.num}">Study ${s.num} in Phytos Physics</a></section>` : ""}
   ${readPager(c, href)}
   ${bookLine(1)}`;
 }

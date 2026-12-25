@@ -1,4 +1,4 @@
-# Where things are in Freebody Physics
+# Where things are in Phytos Physics
 
 Find what you see in the app, open the file next to it, and search that file for the name.
 Every file in `js/` also says at the top what it does.
@@ -71,7 +71,7 @@ The "New part" popup is `partPopup` in the same file.
 
 | What you see | File | Search for |
 |---|---|---|
-| Chapter list, and the "Use Freebody with no signal" card | `js/pages/chapter-list.js` | `renderMenu`, `installCard` |
+| Chapter list, and the "Use Phytos Physics with no signal" card | `js/pages/chapter-list.js` | `renderMenu`, `installCard` |
 | One chapter's front page | `js/pages/chapter.js` | `renderLearn` |
 | One section's study page | `js/pages/section.js` | `renderSection` |
 | Equations tab and the flip cards | `js/pages/equations.js` | `renderEqPicker`, `renderEquations`, `flipCard` |
