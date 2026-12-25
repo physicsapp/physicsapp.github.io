@@ -1288,8 +1288,68 @@ const titleArt = {
           )
         );
       },
-      /* leg: the free leg, as hip, knee and ankle, and how far its boot is turned. tail: her ponytail, which flies out when she's fast. */
-      skater = (cx, tail, back, front, leg, turned, extra = "") =>
+      /* her hair is loose, black on top and then striped blond and black straight across. half: the right half of its outline, from the top of her head to
+         the tips and in to her neck. stripes: the heights where each one starts and ends. */
+      looseHair = (half, stripes) => {
+        const mirror = (pts) => pts.map(([x, y, corner]) => [-x, y, corner]),
+          all = [...half, ...mirror(half.slice(1)).reverse()],
+          edge = (y) => {
+            const n = half.findIndex((q) => q[1] >= y),
+              [a, b] = [half[n - 1], half[n]];
+            return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
+          };
+        return (
+          t.fill(all, "page", 0) +
+          t.fill(all, "yellow", 0.2) +
+          stripes
+            .map(([from, to]) => {
+              const right = [[edge(from), from, 1], ...half.filter(([, y]) => y > from && y < to), [edge(to), to, 1]];
+              return t.fill([...right, [0, to + 0.8], ...mirror(right).reverse(), [0, from + 0.8]], "pen", 0);
+            })
+            .join("") +
+          t.line(all, 0.95, "pen", true)
+        );
+      },
+      /* her bangs, the first blond stripe, and solid black above them */
+      bangs =
+        t.fill(
+          [
+            [-6.6, -40],
+            [0, -44.6],
+            [6.6, -40],
+          ],
+          "pen",
+          0,
+        ) +
+        t.fill(
+          [
+            [-7.5, -40, 1],
+            [0, -40.8],
+            [7.5, -40, 1],
+            [7.7, -36.4, 1],
+            [4.6, -36.9],
+            [0, -37.2],
+            [-4.6, -36.9],
+            [-7.7, -36.4, 1],
+          ],
+          "yellow",
+          0,
+        ) +
+        t.line(
+          [
+            [-6.7, -36.4],
+            [-3.4, -36.8],
+            [-2.6, -37.6, 1],
+            [-1.8, -36.9],
+            [1.8, -36.9],
+            [2.6, -37.7, 1],
+            [3.4, -36.8],
+            [6.7, -36.4],
+          ],
+          0.8,
+        ),
+      /* leg: the free leg, as hip, knee and ankle, and how far its boot is turned. hair: its outline and stripes. It swings out when she's fast. */
+      skater = (cx, hair, back, front, leg, turned, extra = "") =>
         sceneAt(
           cx,
           ice - 1,
@@ -1299,15 +1359,24 @@ const titleArt = {
               [0.3, -9 - tall / 2],
               [0, -6],
             ],
-            "skin-tan",
+            "skin-light",
             4.4,
           ) +
             boot(0, -4, 0) +
-            t.rod(leg, "skin-tan", 4.4) +
+            t.rod(leg, "skin-light", 4.4) +
             boot(...leg[2].slice(0, 2), turned) +
             `<g transform="translate(0 ${-tall})">` +
-            t.shape(tail, "hair-dark", 0.95, 0.2) +
-            props.person(t, { shirt: "purple", legs: false, hair: "short", skin: "skin-tan", back, front }) +
+            looseHair(...hair) +
+            props.person(t, {
+              shirt: "purple",
+              legs: false,
+              hair: "short",
+              tone: "pen",
+              skin: "skin-light",
+              back,
+              front,
+            }) +
+            bangs +
             t.shape(
               [
                 [-5.6, -18.4, 1],
@@ -1333,7 +1402,6 @@ const titleArt = {
             ]
               .map(([x, y]) => t.dot(x, y, 0.75, "cream"))
               .join("") +
-            t.shape(sketch.ring(-6.4, -39.4, 2.3, 7), "teal", 0.85, 0.2) +
             extra +
             `</g>`,
           k,
@@ -1367,12 +1435,21 @@ const titleArt = {
         skater(
           78,
           [
-            [-5, -41.6],
-            [-11, -42],
-            [-15, -36],
-            [-15.4, -27.6, 1],
-            [-10.6, -33],
-            [-5.4, -36.6],
+            [
+              [0, -44.2],
+              [6.8, -41.2],
+              [9.2, -35],
+              [10.2, -28.5],
+              [11.8, -20.4, 1],
+              [8.6, -22],
+              [7, -19, 1],
+              [3, -23],
+            ],
+            [
+              [-44, -40],
+              [-36.4, -33],
+              [-29.6, -26.2],
+            ],
           ],
           [
             [-5, -25],
@@ -1394,12 +1471,21 @@ const titleArt = {
         skater(
           222,
           [
-            [-5, -41.8],
-            [-12, -44.4],
-            [-20, -42.4],
-            [-26.4, -37.6, 1],
-            [-17, -38],
-            [-5.4, -36.8],
+            [
+              [0, -44.2],
+              [6.8, -41.4],
+              [10.8, -36.2],
+              [15, -31],
+              [21, -25.6, 1],
+              [14.6, -25.4],
+              [12.8, -21.6, 1],
+              [6, -26],
+            ],
+            [
+              [-44, -40],
+              [-36.4, -33.6],
+              [-30.6, -27.9],
+            ],
           ],
           [
             [-5, -25],
@@ -1423,7 +1509,7 @@ const titleArt = {
               [-7.8, -19.6],
               [-0.8, -22.6],
             ],
-            "skin-tan",
+            "skin-light",
             3.4,
           ),
         ) +
