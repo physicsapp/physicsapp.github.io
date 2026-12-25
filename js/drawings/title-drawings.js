@@ -1233,6 +1233,739 @@ const titleArt = {
         titleWords(150, 185, "equal masses, total p stays the same", 12, "muted", "middle"),
     );
   },
+
+  /* Chapter 11: a skater pulls her arms and her free leg in. I drops to a third, so she turns three times as far in the same time: the
+     arrows on the ice go around 100 and 300 degrees. L is the same, so its arrows are equally long. It points up because she turns counterclockwise
+     seen from above. */
+  11: () => {
+    const t = sketch(3121),
+      ice = 128,
+      k = 1.34,
+      tall = 13 /* how much longer her legs are than on the other people */,
+      ring = (cx, from, to) =>
+        Array.from({ length: 25 }, (_, i) => {
+          const a = ((from + ((to - from) * i) / 24) * Math.PI) / 180;
+          return `${i ? "L" : "M"}${(cx + 36 * Math.cos(a)).toFixed(1)} ${(ice + 9 * Math.sin(a)).toFixed(1)}`;
+        }).join(""),
+      tip = (cx) => {
+        const at = (deg) => [cx + 36 * Math.cos((deg * Math.PI) / 180), ice + 9 * Math.sin((deg * Math.PI) / 180)];
+        return sceneArrow(...at(52), ...at(30), "art-pen", 2.2);
+      },
+      /* a white boot with its blade. (x, y) is the ankle; angle 0 stands on the ice. */
+      boot = (x, y, angle) => {
+        const at = (p) => sketch.place(p, x, y, angle);
+        return (
+          t.lines(
+            [
+              at([
+                [-3, 4.6],
+                [1.6, 4.8],
+                [6, 4],
+              ]),
+              at([
+                [-1.2, 2.2],
+                [-1.2, 4.6],
+              ]),
+              at([
+                [3.4, 2.2],
+                [3.4, 4.6],
+              ]),
+            ],
+            0.8,
+          ) +
+          t.shape(
+            at([
+              [-2.5, -4.4, 1],
+              [2.3, -4.4, 1],
+              [2.4, -1],
+              [5.4, 0.6],
+              [5.4, 2.4, 1],
+              [-2.6, 2.4, 1],
+            ]),
+            "white",
+            0.9,
+            0.2,
+          )
+        );
+      },
+      /* leg: the free leg, as hip, knee and ankle, and how far its boot is turned. tail: her ponytail, which flies out when she's fast. */
+      skater = (cx, tail, back, front, leg, turned, extra = "") =>
+        sceneAt(
+          cx,
+          ice - 1,
+          t.rod(
+            [
+              [-0.8, -15 - tall],
+              [0.3, -9 - tall / 2],
+              [0, -6],
+            ],
+            "skin-tan",
+            4.4,
+          ) +
+            boot(0, -4, 0) +
+            t.rod(leg, "skin-tan", 4.4) +
+            boot(...leg[2].slice(0, 2), turned) +
+            `<g transform="translate(0 ${-tall})">` +
+            t.shape(tail, "hair-dark", 0.95, 0.2) +
+            props.person(t, { shirt: "purple", legs: false, hair: "short", skin: "skin-tan", back, front }) +
+            t.shape(
+              [
+                [-5.6, -18.4, 1],
+                [5.6, -18.4, 1],
+                [11, -12.4, 1],
+                [6, -10.4],
+                [0, -11.4],
+                [-6, -10.4],
+                [-11, -12.4, 1],
+              ],
+              "purple",
+              0.95,
+              0.4,
+            ) +
+            [
+              [-3, -23],
+              [0.4, -25.6],
+              [2.8, -21.4],
+              [-1.4, -19.4],
+              [-6, -13.6],
+              [0, -14.4],
+              [6, -13.4],
+            ]
+              .map(([x, y]) => t.dot(x, y, 0.75, "cream"))
+              .join("") +
+            t.shape(sketch.ring(-6.4, -39.4, 2.3, 7), "teal", 0.85, 0.2) +
+            extra +
+            `</g>`,
+          k,
+        ),
+      up = (cx) => sceneArrow(cx, 45, cx, 11, "accent", 3.6) + titleWords(cx + 10, 28, "L", 17, "accent");
+    return titlePicture(
+      "An ice skater spins slowly with her arms and one leg out, then three times as fast with them pulled in. The arrow for her angular momentum L is the same length both times",
+      t.shape(sketch.ring(150, ice, 143, 20, 17), "white", 1.2, 0.4) +
+        t.lines(
+          [
+            [
+              [28, ice - 6],
+              [44, ice - 9],
+              [62, ice - 10],
+            ],
+            [
+              [138, ice + 9],
+              [152, ice + 10],
+              [168, ice + 8],
+            ],
+            [
+              [252, ice + 6],
+              [264, ice + 3],
+              [272, ice - 1],
+            ],
+          ],
+          0.8,
+          "white-back",
+        ) +
+        sceneLine(ring(222, 340, 180), "art-pen", 2.2) +
+        skater(
+          78,
+          [
+            [-5, -41.6],
+            [-11, -42],
+            [-15, -36],
+            [-15.4, -27.6, 1],
+            [-10.6, -33],
+            [-5.4, -36.6],
+          ],
+          [
+            [-5, -25],
+            [-13, -25.6],
+            [-21, -27],
+          ],
+          [
+            [4.6, -25],
+            [13, -25.6],
+            [21, -27],
+          ],
+          [
+            [1.8, -27],
+            [11.6, -22.4],
+            [21.4, -18.6],
+          ],
+          -58,
+        ) +
+        skater(
+          222,
+          [
+            [-5, -41.8],
+            [-12, -44.4],
+            [-20, -42.4],
+            [-26.4, -37.6, 1],
+            [-17, -38],
+            [-5.4, -36.8],
+          ],
+          [
+            [-5, -25],
+            [-6, -22],
+            [-5, -20],
+          ],
+          [
+            [4.6, -25],
+            [7.8, -19.6],
+            [0.8, -21.6],
+          ],
+          [
+            [1.8, -27],
+            [7.4, -19.4],
+            [0.6, -13.4],
+          ],
+          52,
+          t.rod(
+            [
+              [-4.6, -25],
+              [-7.8, -19.6],
+              [-0.8, -22.6],
+            ],
+            "skin-tan",
+            3.4,
+          ),
+        ) +
+        sceneLine(ring(78, 140, 52), "art-pen", 2.2) +
+        tip(78) +
+        sceneLine(ring(222, 180, 52), "art-pen", 2.2) +
+        tip(222) +
+        up(78) +
+        up(222) +
+        titleWords(78, 162, "big I, small ω", 12, "muted", "middle") +
+        titleWords(222, 162, "small I, big ω", 12, "muted", "middle") +
+        titleWords(
+          150,
+          184,
+          `<tspan fill="var(--ink)" font-size="16">L = Iω</tspan> stays the same`,
+          13,
+          "muted",
+          "middle",
+        ),
+    );
+  },
+
+  /* Chapter 12: a parent twice as heavy as the child sits half as far from the middle, so the seesaw balances. It turns around its own
+     middle, so its own weight makes no torque. */
+  12: () => {
+    const t = sketch(3137),
+      d = 52,
+      mid = 150,
+      top = 108,
+      ground = 145,
+      rider = (o, k) =>
+        `<g transform="scale(${k})">` +
+        t.rod(
+          [
+            [15, 0],
+            [15.2, -6],
+            [15, -11],
+          ],
+          "metal",
+          2.8,
+        ) +
+        sceneAt(
+          -1,
+          13.6,
+          props.person(t, {
+            legs: false,
+            back: [
+              [-3, -24],
+              [5, -20],
+              [14.6, -23],
+            ],
+            front: [
+              [4.6, -24],
+              [8.6, -18.6],
+              [15.8, -22.4],
+            ],
+            ...o,
+          }),
+        ) +
+        t.rod(
+          [
+            [-1.6, -2.6],
+            [5, -3.6],
+            [10.6, -2.6],
+          ],
+          o.pants,
+          5,
+        ) +
+        t.rod(
+          [
+            [10.6, -2.6],
+            [11.4, 4],
+            [10.4, 10],
+          ],
+          o.pants,
+          4.6,
+        ) +
+        t.shape(
+          [
+            [8, 9.6, 1],
+            [12.4, 9.6],
+            [15.4, 11.6],
+            [15, 13.6, 1],
+            [8, 13.6, 1],
+          ],
+          o.shoes,
+          0.9,
+          0.2,
+        ) +
+        `</g>`,
+      size = (x0, x1, s) =>
+        sceneLine(
+          `M${x0} ${ground + 11}H${(x0 + x1) / 2 - 5 * s.length - 2}M${(x0 + x1) / 2 + 5 * s.length + 2} ${ground + 11}H${x1}M${x0} ${ground + 7}v8M${x1} ${ground + 7}v8`,
+          "ink",
+          1.3,
+        ) + titleWords((x0 + x1) / 2, ground + 16, s, 15, "ink", "middle", "");
+    return titlePicture(
+      "A parent and a child balance on a seesaw. The parent has mass 2m and sits a distance d from the middle. The child has mass m and sits twice as far away, 2d, on the other side, so the torques cancel",
+      props.sun(t, 276, 26, 11) +
+        props.cloud(t, 46, 44, 1.5) +
+        props.tree(t, 200, ground, 108) +
+        t.line(
+          [
+            [4, ground + 0.4],
+            [100, ground],
+            [200, ground + 0.5],
+            [296, ground],
+          ],
+          1.4,
+          "ground",
+        ) +
+        props.tuft(t, 22, ground, "ground") +
+        props.tuft(t, 232, ground, "ground") +
+        props.tuft(t, 286, ground, "ground") +
+        /* the stand */
+        t.shape(
+          [
+            [mid - 5, top + 4, 1],
+            [mid + 5, top + 4, 1],
+            [mid + 17, ground, 1],
+            [mid - 17, ground, 1],
+          ],
+          "red",
+          1.3,
+          0.6,
+        ) +
+        /* the plank */
+        t.shape(
+          sketch.corners(sketch.beam([mid - 2 * d - 14, top + 3.4], [mid + 2 * d + 14, top + 3.4], 8), 2.4),
+          "wood",
+          1.3,
+          0.6,
+        ) +
+        t.shape(sketch.ring(mid, top + 4, 4.2, 9), "metal", 1.1, 0) +
+        `<g transform="translate(${mid - d} ${top})">${rider({ shirt: "teal", pants: "purple", hair: "curly", skin: "skin-brown", shoes: "red" }, 1.72)}</g>` +
+        `<g transform="translate(${mid + 2 * d} ${top}) scale(-1 1)">${rider({ shirt: "yellow", pants: "coral", hair: "puffs", skin: "skin-brown", shoes: "teal" }, 1.22)}</g>` +
+        titleWords(mid - d - 2, top - 59, "2m", 15, "ink", "middle") +
+        titleWords(mid + 2 * d + 1, top - 43, "m", 15, "ink", "middle") +
+        size(mid - d, mid, "d") +
+        size(mid, mid + 2 * d, "2d") +
+        titleWords(150, 186, "Στ = 0 and ΣF = 0", 15, "ink", "middle"),
+    );
+  },
+
+  /* Chapter 13: Earth and the Moon. Their sizes are to scale, but the real distance is 60 times Earth's radius. The two pulls are equally
+     strong, and r goes from center to center. */
+  13: () => {
+    const t = sketch(3163),
+      y = 80,
+      earth = 78,
+      moon = 244,
+      R = 44,
+      m = 12 /* 0.27 of Earth's */,
+      low = 137,
+      land = (p) => t.shape(p, "leaf", 0.8, 0.3),
+      star = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--art-cream)"/>`;
+    return titlePicture(
+      "Earth and the Moon in space. Each pulls the other with the same force F, in opposite directions. The distance r goes from the center of Earth to the center of the Moon",
+      t.shape(titleBox(6, 6, 294, 150, 7), "night", 1.35, 0.6) +
+        [
+          [22, 24, 1.3],
+          [40, 140, 1],
+          [136, 20, 1.1],
+          [158, 46, 1.6],
+          [186, 22, 1],
+          [214, 40, 1.2],
+          [282, 30, 1.5],
+          [268, 58, 1],
+          [280, 118, 1.3],
+          [150, 118, 1.1],
+          [200, 120, 1.4],
+          [18, 104, 1.2],
+        ]
+          .map((s) => star(...s))
+          .join("") +
+        /* Earth */
+        t.shape(sketch.ring(earth, y, R, 20), "blue", 1.3, 0.6) +
+        land([
+          [earth - 33, y - 22],
+          [earth - 22, y - 34],
+          [earth - 6, y - 36],
+          [earth - 2, y - 27],
+          [earth - 12, y - 20],
+          [earth - 14, y - 9],
+          [earth - 22, y - 5],
+          [earth - 30, y - 11],
+        ]) +
+        land([
+          [earth - 14, y + 4],
+          [earth - 4, y + 5],
+          [earth + 3, y + 13],
+          [earth - 3, y + 23],
+          [earth - 9, y + 35],
+          [earth - 15, y + 26],
+          [earth - 18, y + 14],
+        ]) +
+        land([
+          [earth + 18, y - 28],
+          [earth + 28, y - 24],
+          [earth + 36, y - 12],
+          [earth + 30, y - 7],
+          [earth + 22, y - 12],
+          [earth + 15, y - 18],
+        ]) +
+        land([
+          [earth + 22, y + 14],
+          [earth + 33, y + 10],
+          [earth + 34, y + 20],
+          [earth + 26, y + 29],
+          [earth + 20, y + 23],
+        ]) +
+        /* the Moon */
+        t.shape(sketch.ring(moon, y, m, 12), "white", 1.2, 0.5) +
+        t.shape(sketch.ring(moon - 5, y - 5, 2.6, 7), "white-back", 0.7, 0) +
+        t.shape(sketch.ring(moon + 5, y - 3, 1.8, 7), "white-back", 0.7, 0) +
+        t.shape(sketch.ring(moon + 2, y + 7, 2.2, 7), "white-back", 0.7, 0) +
+        /* r, from center to center */
+        sceneLine(`M${earth} ${y}V${low + 5}M${moon} ${y}V${low + 5}`, "art-pen", 1.3, "3 3") +
+        sceneLine(`M${earth} ${y + R + 2}V${low + 5}M${moon} ${y + m + 2}V${low + 5}`, "art-page", 1.3, "3 3") +
+        sceneLine(
+          `M${earth} ${low}H${(earth + moon) / 2 - 8}M${(earth + moon) / 2 + 8} ${low}H${moon}`,
+          "art-page",
+          1.5,
+        ) +
+        titleWords((earth + moon) / 2, low + 5, "r", 17, "art-page", "middle", "") +
+        t.dot(earth, y, 2.6) +
+        t.dot(moon, y, 2) +
+        /* the two pulls */
+        sceneArrow(earth + R + 3, y, earth + R + 41, y, "art-yellow", 3.6) +
+        sceneArrow(moon - m - 3, y, moon - m - 41, y, "art-yellow", 3.6) +
+        titleWords(earth + R + 20, y - 10, "F", 16, "art-yellow", "middle", "art-night") +
+        titleWords(moon - m - 20, y - 10, "F", 16, "art-yellow", "middle", "art-night") +
+        titleWords(earth + 11, y + 5, "M", 14, "art-pen", "middle", "") +
+        titleWords(moon + m + 12, y + 5, "m", 14, "art-page", "middle", "") +
+        titleWords(150, 170, "F = GMm/r²", 16, "ink", "middle") +
+        titleWords(150, 186, "in real life, r is 60 Earth radii", 12, "muted", "middle"),
+    );
+  },
+
+  /* Chapter 14: a rubber duck floats in a bathtub that's cut open. The two forces are equally long. V sub is the part of the duck
+     that's under the water. */
+  14: () => {
+    const t = sketch(3167),
+      wy = 92 /* the water */,
+      [x, y] = [146, wy],
+      f = 46 /* how long both forces are */,
+      at = (p) => p.map(([a, b, c]) => [x + a, y + b, c]),
+      wall = (s) => [150 + s * 126, 150 + s * 116, 150 + s * 98, 150 + s * 106],
+      [lo, li, lbi, lbo] = wall(-1),
+      [ro, ri, rbi, rbo] = wall(1),
+      edge = (s) => 150 + s * (116 - (18 * (wy - 76)) / 64) /* the inside of the tub at the water */,
+      water = `M${edge(-1) - 3} ${wy}H${edge(1) + 3}L${rbi + 2} 145H${lbi - 2}Z`,
+      sub = (s) => `<tspan dy="4" font-size="11">${s}</tspan>`,
+      back = (s) => `<tspan dy="-4">${s}</tspan>`;
+    return titlePicture(
+      "A rubber duck floats in a bathtub. The buoyant force pushes it up and its weight mg pulls it down, and the two arrows are equally long",
+      t.line(
+        [
+          [6, 160.4],
+          [100, 160],
+          [200, 160.5],
+          [294, 160],
+        ],
+        1.4,
+        "ground",
+      ) +
+        /* the faucet */
+        t.rod(
+          [
+            [287, 159],
+            [287, 110],
+            [287, 58],
+            [282, 44],
+            [268, 40],
+            [256, 45],
+            [254, 55],
+          ],
+          "metal",
+          6,
+        ) +
+        t.rod(
+          [
+            [280, 74],
+            [287, 74],
+            [294, 74],
+          ],
+          "red",
+          5,
+        ) +
+        t.shape(
+          [
+            [254, 62, 1],
+            [256.6, 67],
+            [254, 70],
+            [251.4, 67],
+          ],
+          "blue",
+          0.9,
+          0.2,
+        ) +
+        /* the feet of the tub */
+        [-1, 1]
+          .map((s) =>
+            t.shape(
+              [
+                [150 + s * 98, 146, 1],
+                [150 + s * 82, 148, 1],
+                [150 + s * 88, 156],
+                [150 + s * 90, 160, 1],
+                [150 + s * 101, 160, 1],
+                [150 + s * 99, 154],
+              ],
+              "yellow",
+              1.1,
+              0.4,
+            ),
+          )
+          .join("") +
+        `<path d="${water}" fill="var(--art-sky)"/>` +
+        /* the duck */
+        t.shape(
+          at([
+            [-46, -20, 1],
+            [-34, -9],
+            [-20, -8],
+            [-4, -10],
+            [8, -18],
+            [28, -16],
+            [35, -4],
+            [33, 9],
+            [20, 18],
+            [-4, 21],
+            [-26, 17],
+            [-39, 4],
+          ]),
+          "yellow",
+          1.35,
+          0.8,
+        ) +
+        t.shape(
+          at([
+            [32, -34, 1],
+            [40, -36],
+            [47, -33, 1],
+            [42, -29],
+            [47, -26, 1],
+            [38, -24],
+            [31, -26, 1],
+          ]),
+          "orange",
+          1.1,
+          0.3,
+        ) +
+        t.shape(sketch.ring(x + 19, y - 32, 16, 12), "yellow", 1.35, 0.6) +
+        t.dot(x + 25, y - 36, 2.3) +
+        t.shape(
+          at([
+            [-28, -2],
+            [-14, -6],
+            [2, -4],
+            [8, 2],
+            [-2, 9],
+            [-16, 9],
+            [-26, 5],
+          ]),
+          "yellow-back",
+          1,
+          0.3,
+        ) +
+        /* the water in front of it, and the foam */
+        `<path d="${water}" fill="var(--art-sky)" opacity=".5"/>` +
+        t.line(
+          Array.from({ length: 15 }, (_, i) => [edge(-1) + ((edge(1) - edge(-1)) * i) / 14, wy + (i % 2 ? 0.9 : -0.9)]),
+          1.2,
+          "sky-back",
+        ) +
+        t.puff(58, wy - 3, 7) +
+        t.puff(72, wy - 2, 5) +
+        t.puff(232, wy - 3, 7.4) +
+        t.puff(217, wy - 1.6, 4.6) +
+        /* the tub */
+        t.shape(
+          [
+            [lo - 5, 72, 1],
+            [li + 1, 72, 1],
+            [li + 1, 78, 1],
+            [lbi - 6, 134],
+            [lbi + 4, 141],
+            [150, 141.6],
+            [rbi - 4, 141],
+            [rbi + 6, 134],
+            [ri - 1, 78, 1],
+            [ri - 1, 72, 1],
+            [ro + 5, 72, 1],
+            [ro + 5, 78, 1],
+            [ro - 1, 79, 1],
+            [rbo + 4, 139],
+            [rbo - 8, 150],
+            [150, 150.4],
+            [lbo + 8, 150],
+            [lbo - 4, 139],
+            [lo + 1, 79, 1],
+            [lo - 5, 78, 1],
+          ],
+          "white",
+          1.3,
+          0.5,
+        ) +
+        /* the two forces */
+        sceneArrow(x - 12, y + 10, x - 12, y + 10 - f, "accent", 3.8, "", "card") +
+        sceneArrow(x + 3, y - 2, x + 3, y - 2 + f, "art-pen", 3.4, "", "art-page") +
+        titleWords(x - 22, y - 30, `F${sub("B")}`, 17, "accent", "end") +
+        titleWords(x + 13, y + 41, "mg", 15, "art-pen", "start", "") +
+        titleWords(150, 183, `F${sub("B")}${back(" = ρV")}${sub("sub")}${back("g")}`, 16, "ink", "middle"),
+    );
+  },
+
+  /* Chapter 15: a hanging plant bobs on a spring. Its height and the graph share the x axis: it starts A above the middle,
+     and the graph shows the next two and a bit periods. */
+  15: () => {
+    const t = sketch(3169),
+      mid = 97,
+      A = 30,
+      px = 48 /* the plant */,
+      x0 = 122,
+      T = 72,
+      X = (n) => x0 + n * T,
+      spring = (y0, y1) => {
+        const n = 9;
+        return t.line(
+          [
+            [px, y0],
+            ...Array.from({ length: n }, (_, i) => [px + (i % 2 ? 7 : -7), y0 + 3 + ((y1 - y0 - 6) * (i + 0.5)) / n]),
+            [px, y1],
+          ],
+          1.5,
+          "ground",
+        );
+      },
+      pot = [
+        [-15, -9, 1],
+        [15, -9, 1],
+        [10.4, 13, 1],
+        [-10.4, 13, 1],
+      ],
+      curve = Array.from({ length: 85 }, (_, i) => {
+        const n = (i * 2.2) / 84;
+        return `${i ? "L" : "M"}${X(n).toFixed(1)} ${(mid - A * Math.cos(2 * Math.PI * n)).toFixed(1)}`;
+      }).join(""),
+      up = mid - A,
+      size = 1.26 /* the plant is drawn around (0, 0) and then made this much bigger */,
+      vine = (s, len) =>
+        t.line(
+          [
+            [s * 9, -10],
+            [s * 17, -6],
+            [s * 18, len],
+          ],
+          1.3,
+          "stem",
+        ) +
+        [0, 1, 2]
+          .map((i) =>
+            t.shape(sketch.ring(s * (18 + (i % 2 ? -3 : 3)), -2 + ((len + 2) * i) / 2, 3.6, 7, 2.8), "leaf", 0.8, 0.2),
+          )
+          .join(""),
+      flower = (x, y, tone) => t.shape(sketch.ring(x, y, 4.6, 7), tone, 0.95, 0.2) + t.dot(x, y, 1.5, "center");
+    return titlePicture(
+      "A hanging plant bobs up and down on a spring. Beside it, the graph of its position x against time t is a cosine curve, with the amplitude A and the period T marked",
+      /* the graph */
+
+      sceneLine(`M${x0} ${up - 26}V${mid + A + 12}`, "ink", 1.6) +
+        sceneLine(`M${x0} ${mid}H${X(2.2) + 8}`, "ink", 1.6) +
+        sceneLine(
+          `M${px + 34} ${up}H${x0}M${px + 24} ${mid}H${x0}M${px + 24} ${mid + A}H${X(0.5)}`,
+          "muted",
+          1,
+          "2 3",
+        ) +
+        titleWords(x0 - 8, up - 16, "x", 15, "ink", "end") +
+        titleWords(X(2.2) + 8, mid + 17, "t", 15, "ink", "end") +
+        sceneLine(curve, "accent", 3) +
+        sceneLine(
+          `M${X(0)} ${up - 11}H${X(0.5) - 9}M${X(0.5) + 9} ${up - 11}H${X(1)}M${X(1)} ${up - 15}v8`,
+          "ink",
+          1.4,
+        ) +
+        titleWords(X(0.5), up - 6, "T", 16, "ink", "middle", "") +
+        sceneArrow(x0 - 20, mid - A / 2, x0 - 20, up + 1, "ink", 1.8) +
+        sceneArrow(x0 - 20, mid - A / 2, x0 - 20, mid - 1, "ink", 1.8) +
+        titleWords(x0 - 14, mid - A / 2 + 5, "A", 15, "ink") +
+        /* where the plant hangs at the bottom */
+        t.missing(sketch.place(pot, px, mid + A, 0, size)) +
+        /* the plant */
+        t.rod(
+          [
+            [8, 9],
+            [50, 9.4],
+            [96, 9],
+          ],
+          "wood",
+          7.4,
+        ) +
+        spring(12, up - 26 * size) +
+        sceneAt(
+          px,
+          up,
+          t.lines(
+            [-1, 1].map((s) => [
+              [0, -26],
+              [s * 7, -18],
+              [s * 13.4, -9],
+            ]),
+            1,
+            "ground",
+          ) +
+            t.shape(
+              [
+                [-12, -9, 1],
+                [-11, -15],
+                [-4, -14],
+                [0, -18],
+                [5, -14],
+                [11, -15],
+                [12, -9, 1],
+              ],
+              "leaf",
+              1,
+              0.3,
+            ) +
+            flower(-7, -14, "pink") +
+            flower(7, -15, "yellow") +
+            t.shape(pot, "clay", 1.1, 0.6) +
+            t.shape(titleBox(-17, -11, 17, -5, 1.6), "clay", 1, 0.3) +
+            vine(-1, 10) +
+            vine(1, 4),
+          size,
+        ) +
+        titleWords(150, 168, "x = A cos ωt", 15, "ink", "middle") +
+        titleWords(150, 185, "T = 2π√(m/k)", 13, "muted", "middle"),
+    );
+  },
 };
 
 /* the older drawings, for the chapters that aren't redrawn yet. viewBox 140 by 122. */
@@ -1282,101 +2015,6 @@ function heroFor(n) {
       ${A(px, py, px + 30 * Math.sin(a), py - 30 * Math.cos(a), "var(--accent)", 2.4)}<text x="${(px - 14).toFixed(1)}" y="${(py - 24).toFixed(1)}" fill="var(--accent)">F</text>
       <path d="${arc(46, e1, e0 + 0.2)}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>${A(cx + 46 * Math.cos(e0 + 0.25), cy + 46 * Math.sin(e0 + 0.25), ex, ey, "var(--muted)", 1.5)}<text x="2" y="62">ω</text>
       <text x="70" y="114" text-anchor="middle">τ = rF sin θ</text>`,
-    );
-  }
-  /* Chapter 11 */
-  if (n === 11) {
-    const fig = (cx, arm, arc, lab) => {
-      const r = arm,
-        pts = [0, Math.PI].map((b) => [cx + r * Math.cos(b), 52]);
-      const a0 = (200 * Math.PI) / 180,
-        a1 = a0 + arc,
-        R = arm + 9,
-        P = (t) => [(cx + R * Math.cos(t)).toFixed(1), (52 + R * 0.55 * Math.sin(t)).toFixed(1)];
-      const [x0, y0] = P(a0),
-        [x1, y1] = P(a1),
-        [xb, yb] = P(a1 - 0.18);
-      return `<line x1="${pts[0][0]}" y1="52" x2="${pts[1][0]}" y2="52" stroke="var(--ink)" stroke-width="2"/>
-      <circle cx="${cx}" cy="52" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
-      ${pts.map((q) => `<circle cx="${q[0]}" cy="52" r="4.5" fill="var(--accent)"/>`).join("")}
-      <path d="M${x0} ${y0} A${R} ${(R * 0.55).toFixed(1)} 0 ${arc > Math.PI ? 1 : 0} 1 ${x1} ${y1}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>${A(+xb, +yb, +x1, +y1, "var(--muted)", 1.5)}
-      <text x="${cx}" y="96" text-anchor="middle">${lab}</text>`;
-    };
-    return svg(
-      "A skater seen from above, arms out spinning slowly, then arms in spinning faster; angular momentum stays the same",
-      `${fig(36, 26, 1.6, "arms out")}${fig(106, 12, 3.6, "arms in")}<text x="70" y="116" text-anchor="middle">L = Iω stays the same</text>`,
-    );
-  }
-  /* Chapter 12 */
-  if (n === 12) {
-    const y = 52,
-      lx = 28,
-      rx = 118,
-      px = lx + (rx - lx) / 3,
-      box = (x, w, lab, c) =>
-        `<rect x="${x - w / 2}" y="${y - 1.5 - w}" width="${w}" height="${w}" rx="1.5" fill="${c}" opacity=".85"/><text x="${x}" y="${y - 6 - w}" text-anchor="middle" fill="var(--ink)">${lab}</text>`;
-    return svg(
-      "A seesaw balanced on a pivot: a block of mass 2m at distance d balances a block of mass m at distance 2d, so the torques cancel",
-      `<line x1="14" y1="${y}" x2="128" y2="${y}" stroke="var(--ink)" stroke-width="3"/>
-      <path d="M${px} ${y + 1.5} L${px - 10} ${y + 20} L${px + 10} ${y + 20} Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/><line x1="${px - 24}" y1="${y + 20}" x2="${px + 24}" y2="${y + 20}" stroke="var(--ink)"/>
-      ${box(lx, 16, "2m", "var(--accent)")}${box(rx, 11, "m", "var(--muted)")}
-      <line x1="${lx}" y1="${y + 30}" x2="${px}" y2="${y + 30}" stroke="var(--muted)"/><text x="${(lx + px) / 2}" y="${y + 41}" text-anchor="middle">d</text>
-      <line x1="${px}" y1="${y + 30}" x2="${rx}" y2="${y + 30}" stroke="var(--muted)" stroke-dasharray="2 2"/><text x="${(px + rx) / 2}" y="${y + 41}" text-anchor="middle">2d</text>
-      <text x="70" y="116" text-anchor="middle">Στ = 0 and ΣF = 0</text>`,
-    );
-  }
-  /* Chapter 13 */
-  if (n === 13) {
-    const ex = 40,
-      mx = 112,
-      cy = 52;
-    return svg(
-      "Earth and the Moon pull on each other with equal and opposite gravitational forces along the line between their centers",
-      `<circle cx="${ex}" cy="${cy}" r="22" fill="var(--accent)" opacity=".85"/><circle cx="${mx}" cy="${cy}" r="7" fill="var(--muted)"/>
-      ${A(mx - 9, cy, mx - 25, cy, "var(--ink)", 2)}${A(ex + 24, cy, ex + 40, cy, "var(--ink)", 2)}<text x="${mx - 17}" y="${cy - 8}" text-anchor="middle" fill="var(--ink)">F</text><text x="${ex + 32}" y="${cy - 8}" text-anchor="middle" fill="var(--ink)">F</text>
-      <text x="${ex}" y="${cy + 36}" text-anchor="middle">M</text><text x="${mx}" y="${cy + 20}" text-anchor="middle">m</text>
-      <line x1="${ex}" y1="${cy + 46}" x2="${mx}" y2="${cy + 46}" stroke="var(--muted)"/><line x1="${ex}" y1="${cy + 42}" x2="${ex}" y2="${cy + 50}" stroke="var(--muted)"/><line x1="${mx}" y1="${cy + 42}" x2="${mx}" y2="${cy + 50}" stroke="var(--muted)"/><text x="${(ex + mx) / 2}" y="${cy + 43}" text-anchor="middle">r</text>
-      <text x="70" y="116" text-anchor="middle">F = GMm / r²</text>`,
-    );
-  }
-  /* Chapter 14 */
-  if (n === 14) {
-    const wy = 46,
-      bx = 50,
-      bw = 40,
-      top = 34,
-      bh = 30;
-    return svg(
-      "A block floating in water: the buoyant force pushes up and its weight pulls down, and the two are equal",
-      `<rect x="8" y="${wy}" width="124" height="54" fill="var(--accent-soft)"/><line x1="8" y1="${wy}" x2="132" y2="${wy}" stroke="var(--accent)" stroke-width="1.6"/>
-      <rect x="${bx}" y="${top}" width="${bw}" height="${bh}" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
-      ${A(bx + bw / 2, top + bh, bx + bw / 2, top + bh + 22, "var(--ink)", 2)}<text x="${bx + bw / 2 + 5}" y="${top + bh + 20}" fill="var(--ink)">mg</text>
-      ${A(bx + bw / 2 - 8, top + bh - 2, bx + bw / 2 - 8, top - 18, "var(--accent)", 2.4)}<text x="${bx + bw / 2 - 12}" y="${top - 12}" text-anchor="end" fill="var(--accent)">F<tspan baseline-shift="sub" font-size="6">B</tspan></text>
-      <text x="128" y="${wy + 12}" text-anchor="end">water</text>
-      <text x="70" y="116" text-anchor="middle">F<tspan baseline-shift="sub" font-size="6">B</tspan> = ρV<tspan baseline-shift="sub" font-size="6">sub</tspan>g</text>`,
-    );
-  }
-  /* Chapter 15 */
-  if (n === 15) {
-    const x0 = 24,
-      x1 = 132,
-      y0 = 54,
-      amp = 26,
-      per = 54;
-    let d = "";
-    for (let i = 0; i <= 108; i++) {
-      const x = x0 + i,
-        y = y0 - amp * Math.cos((2 * Math.PI * i) / per);
-      d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
-    }
-    return svg(
-      "Position against time for simple harmonic motion: a cosine curve with amplitude A and period T marked",
-      `<line x1="${x0}" y1="${y0}" x2="${x1 + 2}" y2="${y0}" stroke="var(--muted)"/><line x1="${x0}" y1="${y0 - amp - 10}" x2="${x0}" y2="${y0 + amp + 10}" stroke="var(--muted)"/>
-      <text x="${x1 + 2}" y="${y0 + 11}" text-anchor="end">t</text><text x="${x0 - 4}" y="${y0 - amp - 2}" text-anchor="end">x</text>
-      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
-      <line x1="${x0 + per / 2}" y1="${y0}" x2="${x0 + per / 2}" y2="${y0 + amp}" stroke="var(--ink)" stroke-dasharray="2 2"/><text x="${x0 + per / 2 - 4}" y="${y0 + amp / 2 + 3}" text-anchor="end" fill="var(--ink)">A</text>
-      <line x1="${x0}" y1="${y0 + amp + 8}" x2="${x0 + per}" y2="${y0 + amp + 8}" stroke="var(--ink)"/><line x1="${x0}" y1="${y0 + amp + 5}" x2="${x0}" y2="${y0 + amp + 11}" stroke="var(--ink)"/><line x1="${x0 + per}" y1="${y0 + amp + 5}" x2="${x0 + per}" y2="${y0 + amp + 11}" stroke="var(--ink)"/><text x="${x0 + per + 4}" y="${y0 + amp + 11}" fill="var(--ink)">T</text>
-      <text x="70" y="116" text-anchor="middle">x = A cos(ωt), T = 2π√(m/k)</text>`,
     );
   }
   return "";
