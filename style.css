@@ -31,7 +31,7 @@
   --art-purple-back:#9981e4; --art-lavender:#b8a8f7; --art-lavender-back:#8d7adb; --art-lilac:#d0c0fd; --art-sky:#a1beff; --art-sky-back:#7d96e4; --art-blue:#85c4f3;
   --art-white:#e9eff6; --art-white-back:#cbd8e6; --art-plum:#cf8fdc; --art-plum-back:#8d5aa8; --art-center:#fbe385; --art-leaf:#8fce8b; --art-stem:#82c17f; --art-clay:#e7ac89; --art-wood:#e9cca4; --art-soil:#97806c;
   --art-seed:#e1c499; --art-seedhead:#9f785f; --art-turf:#8cc27e;
-  --art-teal:#66c9ce; --art-metal:#bac5d1; --art-tire:#a7b3c0; --art-glass:#7d9dba; --art-night:#435888; --art-missing:#b9c4cf; --art-skin-brown:#a9714d; --art-skin-tan:#cf9668; --art-hair-dark:#4b3a35; --art-hair-brown:#6b4332;
+  --art-teal:#66c9ce; --art-metal:#bac5d1; --art-tire:#a7b3c0; --art-glass:#7d9dba; --art-night:#435888; --art-missing:#b9c4cf; --art-skin-brown:#a9714d; --art-skin-tan:#cf9668; --art-skin-light:#fdeee4; --art-hair-dark:#4b3a35; --art-hair-brown:#6b4332;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
@@ -45,7 +45,7 @@
   --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-sky-back:#5674d6; --art-blue:#62b4f0;
   --art-white:#dfe8f1; --art-white-back:#aebfd2; --art-plum:#c26fd6; --art-plum-back:#71358c; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
   --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
-  --art-teal:#3bbac0; --art-metal:#a7b5c4; --art-tire:#8e9dae; --art-glass:#6187ab; --art-night:#293a62; --art-missing:#56667a; --art-skin-brown:#a9714d; --art-skin-tan:#cf9668; --art-hair-dark:#4b3a35; --art-hair-brown:#6b4332;
+  --art-teal:#3bbac0; --art-metal:#a7b5c4; --art-tire:#8e9dae; --art-glass:#6187ab; --art-night:#293a62; --art-missing:#56667a; --art-skin-brown:#a9714d; --art-skin-tan:#cf9668; --art-skin-light:#fdeee4; --art-hair-dark:#4b3a35; --art-hair-brown:#6b4332;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#10161d; --card:#18212b; --ink:#e4eaf0; --muted:#98a6b5; --rule:#2a3542;
@@ -59,7 +59,7 @@
   --art-purple-back:#7f62dd; --art-lavender:#a48ff5; --art-lavender-back:#7059d2; --art-lilac:#c3aefc; --art-sky:#86acff; --art-sky-back:#5674d6; --art-blue:#62b4f0;
   --art-white:#dfe8f1; --art-white-back:#aebfd2; --art-plum:#c26fd6; --art-plum-back:#71358c; --art-center:#fadb62; --art-leaf:#6fc06a; --art-stem:#5fb05b; --art-clay:#e09468; --art-wood:#e3bd8a; --art-soil:#80644c;
   --art-seed:#d9b47c; --art-seedhead:#8a5a3c; --art-turf:#4d7a45;
-  --art-teal:#3bbac0; --art-metal:#a7b5c4; --art-tire:#8e9dae; --art-glass:#6187ab; --art-night:#293a62; --art-missing:#56667a; --art-skin-brown:#a9714d; --art-skin-tan:#cf9668; --art-hair-dark:#4b3a35; --art-hair-brown:#6b4332;
+  --art-teal:#3bbac0; --art-metal:#a7b5c4; --art-tire:#8e9dae; --art-glass:#6187ab; --art-night:#293a62; --art-missing:#56667a; --art-skin-brown:#a9714d; --art-skin-tan:#cf9668; --art-skin-light:#fdeee4; --art-hair-dark:#4b3a35; --art-hair-brown:#6b4332;
   color-scheme:dark}
 
 *{box-sizing:border-box}
