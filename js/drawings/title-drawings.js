@@ -1,12 +1,12 @@
 /* What you see: the drawing at the top of each chapter page.
-   titleArt has one drawing per chapter; look for "Chapter 1" and so on. Chapters that aren't redrawn yet are in heroFor.
+   titleArt has one drawing per chapter; look for "Chapter 1" and so on.
    They're drawn with sketch.js (the pen and the color) and scene.js (arrows and people). Everything that shows physics is to scale. */
 "use strict";
 
 for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
-  if (CHAPTER_EXTRAS[n]) CHAPTER_EXTRAS[n].hero = () => (titleArt[n] ? titleArt[n]() : heroFor(n));
+  if (CHAPTER_EXTRAS[n]) CHAPTER_EXTRAS[n].hero = () => titleArt[n]();
 
-/* the frame every redrawn title drawing sits in: 300 wide, 190 high. label: what a screen reader says. */
+/* the frame every title drawing sits in: 300 wide, 190 high. label: what a screen reader says. */
 const titlePicture = (label, body) =>
   `<svg class="wide" viewBox="0 0 300 190" role="img" aria-label="${label}">${body}</svg>`;
 /* words on a title drawing. halo: a soft edge in that color, for words that cross a line ("" for none). */
@@ -1234,6 +1234,162 @@ const titleArt = {
     );
   },
 
+  /* Chapter 10: someone pulls down on the edge of a prize wheel. The axle is fixed, so the wheel turns in place. r goes from the axle to the
+     hand, and F is at a right angle to it. She pulls down on the left side, so the wheel turns counterclockwise. */
+  10: () => {
+    const t = sketch(3119),
+      R = 60,
+      ground = 165,
+      hub = [192, 81],
+      hand = [hub[0] - R, hub[1]],
+      size = 2.4 /* how big the person is */,
+      feet = 97,
+      colors = ["cream", "coral", "teal", "purple", "yellow", "coral", "teal", "purple"],
+      wide = (2 * Math.PI) / colors.length,
+      around = (a, d) => [hub[0] + d * Math.cos(a), hub[1] + d * Math.sin(a)],
+      /* the middle of slice i. Slice 0 is just above r. */
+      middle = (i) => Math.PI + (i + 0.5) * wide,
+      slice = (tone, i) =>
+        t.shape(
+          [
+            [...hub, 1],
+            ...[-0.5, -0.25, 0, 0.25, 0.5].map((f) => [
+              ...around(middle(i) + f * wide, R - 2),
+              Math.abs(f) === 0.5 ? 1 : 0,
+            ]),
+          ],
+          tone,
+          0.9,
+          0,
+        ),
+      star = (i) => {
+        /* the two stars next to r sit a little away from it */
+        const [x, y] = around(middle(i) + (i === 0 ? 0.09 : i === 7 ? -0.09 : 0), R * 0.68);
+        return t.shape(
+          Array.from({ length: 10 }, (_, n) => {
+            const a = middle(i) + (n * Math.PI) / 5,
+              d = n % 2 ? 2.9 : 6.4;
+            return [x + d * Math.cos(a), y + d * Math.sin(a), 1];
+          }),
+          "page",
+          0.8,
+          0,
+        );
+      },
+      leg = (side) =>
+        t.rod([hub, [hub[0] + side * 17, (hub[1] + ground) / 2], [hub[0] + side * 34, ground - 2]], "wood", 7),
+      /* the lock of hair in front of her shoulder, from the top of her head around to her cheek */
+      lock = [
+        [-6.5, -38.2],
+        [-8.4, -34],
+        [-9.6, -28.4],
+        [-11.4, -21.4, 1],
+        [-8.4, -22.6],
+        [-6.4, -19.8, 1],
+        [-4.2, -23.4],
+        [-4.5, -28.4],
+        [-5.6, -32],
+        [-5.3, -35.4],
+        [-4.2, -37.8],
+      ],
+      deg = Math.PI / 180,
+      turn = Array.from({ length: 13 }, (_, i) => {
+        const [x, y] = around((254 - i * 3.6) * deg, R + 11);
+        return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join("");
+    return titlePicture(
+      "Someone pulls down on the left edge of a prize wheel. The force F is at a right angle to the radius r. Its torque turns the wheel counterclockwise around its axle, with angular velocity omega",
+      t.line(
+        [
+          [6, ground + 0.6],
+          [100, ground + 0.2],
+          [200, ground + 0.7],
+          [294, ground + 0.3],
+        ],
+        1.4,
+        "ground",
+      ) +
+        /* the stand */
+        leg(-1) +
+        leg(1) +
+        t.rod(
+          [
+            [hub[0] - 28, ground - 17],
+            [hub[0], ground - 17.4],
+            [hub[0] + 28, ground - 17],
+          ],
+          "wood",
+          5,
+        ) +
+        /* the wheel, with a peg between every two slices */
+        t.fill(sketch.ring(...hub, R - 1, 22), "pen", 0) +
+        colors.map(slice).join("") +
+        colors.map((_, i) => star(i)).join("") +
+        t.line(sketch.ring(...hub, R - 1, 22), 5, "pen", true) +
+        t.line(sketch.ring(...hub, R - 1, 22), 2.6, "red", true) +
+        colors.map((_, i) => t.dot(...around(middle(i + 0.5), R - 1), 1.7, "page")).join("") +
+        /* the pointer at the top */
+        t.shape(
+          [
+            [hub[0] - 6, hub[1] - R - 11, 1],
+            [hub[0] + 6, hub[1] - R - 11, 1],
+            [hub[0], hub[1] - R + 7, 1],
+          ],
+          "blue",
+          1.1,
+          0.2,
+        ) +
+        sceneAt(
+          feet,
+          ground - 0.6,
+          /* her hair, down past her shoulders: the part behind her, then a lock in front of her shoulder */
+          t.shape(
+            [
+              [-5, -37],
+              [5, -37],
+              [7.8, -32],
+              [8.8, -26.6],
+              [10, -21.6, 1],
+              [7.4, -22.4],
+              [5, -20, 1],
+              [-5, -22, 1],
+            ],
+            "hair-dark",
+            0.9,
+            0.2,
+          ) +
+            props.person(t, {
+              shirt: "orange",
+              pants: "blue",
+              skin: "skin-tan",
+              front: [
+                [4.6, -25],
+                [10.6, -28.6],
+                [(hand[0] - feet) / size, (hand[1] - ground) / size],
+              ],
+            }) +
+            t.fill([[-4.4, -39.2, 1], ...lock], "hair-dark", 0) +
+            t.line(lock, 0.9),
+          size,
+        ) +
+        /* r, with its letter on the arrow, so it doesn't look like something to win */
+        sceneArrow(...hub, hand[0] + 5, hand[1], "art-pen", 2.8, "", "art-page") +
+        t.shape(sketch.ring(...hub, 5, 9), "metal", 1.1, 0) +
+        `<circle cx="${hub[0] - 25}" cy="${hub[1]}" r="8.4" fill="var(--art-page)" stroke="var(--art-pen)" stroke-width="1.8"/>` +
+        titleWords(hub[0] - 25, hub[1] + 4.4, "r", 16, "art-pen", "middle", "") +
+        /* F, from her hand */
+        sceneLine(`M${hand[0] + 11} ${hand[1] + 3}V${hand[1] + 11}H${hand[0] + 3}`, "art-pen", 1.3) +
+        sceneArrow(hand[0], hand[1] + 1, hand[0], hand[1] + 44, "accent", 3.8, "", "card") +
+        t.shape(sketch.ring(...hand, 4.4, 9), "skin-tan", 1.6, 0) +
+        titleWords(hand[0], hand[1] + 59, "F", 17, "accent", "middle") +
+        /* how it turns */
+        sceneLine(turn, "ink", 2.4) +
+        sceneArrow(...around(213 * deg, R + 11), ...around(204 * deg, R + 11), "ink", 2.4) +
+        titleWords(...around(232 * deg, R + 22), "ω", 19, "ink", "middle") +
+        titleWords(150, 185, "τ = rF sin θ", 15, "ink", "middle"),
+    );
+  },
+
   /* Chapter 11: a skater pulls her arms and her free leg in. I drops to a third, so she turns three times as far in the same time: the
      arrows on the ice go around 100 and 300 degrees. L is the same, so its arrows are equally long. It points up because she turns counterclockwise
      seen from above. */
@@ -2053,55 +2209,3 @@ const titleArt = {
     );
   },
 };
-
-/* the older drawings, for the chapters that aren't redrawn yet. viewBox 140 by 122. */
-function heroArrow(x1, y1, x2, y2, c = "var(--ink)", w = 2) {
-  const a = Math.atan2(y2 - y1, x2 - x1),
-    h = 6,
-    bx = x2 - h * Math.cos(a),
-    by = y2 - h * Math.sin(a),
-    p = [
-      [x2, y2],
-      [bx - 3.2 * Math.sin(a), by + 3.2 * Math.cos(a)],
-      [bx + 3.2 * Math.sin(a), by - 3.2 * Math.cos(a)],
-    ]
-      .map((q) => q.map((v) => v.toFixed(1)).join(","))
-      .join(" ");
-  return `<line x1="${x1}" y1="${y1}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${c}" stroke-width="${w}"/><polygon points="${p}" fill="${c}"/>`;
-}
-function heroFor(n) {
-  const A = heroArrow,
-    svg = (label, body) =>
-      `<svg viewBox="0 0 140 122" role="img" aria-label="${label}" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--muted)">${body}</svg>`;
-  /* Chapter 10 */
-  if (n === 10) {
-    const cx = 56,
-      cy = 60,
-      R = 34,
-      a = (-40 * Math.PI) / 180,
-      px = cx + R * Math.cos(a),
-      py = cy + R * Math.sin(a),
-      sp = [];
-    for (let k = 0; k < 6; k++) {
-      const b = (k * Math.PI) / 3 + 0.3;
-      sp.push(
-        `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(b)).toFixed(1)}" y2="${(cy + R * Math.sin(b)).toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`,
-      );
-    }
-    const arc = (r, a0, a1) =>
-      `M${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + r * Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 0 ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}`;
-    const e1 = (205 * Math.PI) / 180,
-      e0 = (125 * Math.PI) / 180,
-      ex = cx + 46 * Math.cos(e0),
-      ey = cy + 46 * Math.sin(e0);
-    return svg(
-      "A wheel on a fixed axle: a force at the rim, at a right angle to the radius, makes a torque that spins it counterclockwise",
-      `${sp.join("")}<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/>
-      <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--ink)" stroke-width="1.6"/><text x="${(cx + 14).toFixed(1)}" y="${(cy - 2).toFixed(1)}" fill="var(--ink)">r</text>
-      ${A(px, py, px + 30 * Math.sin(a), py - 30 * Math.cos(a), "var(--accent)", 2.4)}<text x="${(px - 14).toFixed(1)}" y="${(py - 24).toFixed(1)}" fill="var(--accent)">F</text>
-      <path d="${arc(46, e1, e0 + 0.2)}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>${A(cx + 46 * Math.cos(e0 + 0.25), cy + 46 * Math.sin(e0 + 0.25), ex, ey, "var(--muted)", 1.5)}<text x="2" y="62">ω</text>
-      <text x="70" y="114" text-anchor="middle">τ = rF sin θ</text>`,
-    );
-  }
-  return "";
-}
