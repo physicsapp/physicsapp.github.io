@@ -4,13 +4,13 @@
 function renderAbout() {
   crumb.textContent = "About";
   main.innerHTML = `
-  <header class="stack"><div class="eyebrow">About</div><h1>Freebody Physics</h1>
+  <header class="stack"><div class="eyebrow">About</div><h1>Phytos Physics</h1>
   <p>A free study companion for calculus based introductory physics: short summaries, every key equation, worked examples, a scientific calculator, and quick review that grows a garden. Nothing is locked.</p></header>
   <section class="card stack"><h2>Source and license</h2>
   <p>Content is adapted from <a href="${volUrl(1)}" target="_blank" rel="noopener"><i>University Physics Volume 1</i></a>${P2ON ? ` and <a href="${volUrl(2)}" target="_blank" rel="noopener"><i>Volume 2</i></a>` : ""} by Samuel J. Ling, Jeff Sanny, and William Moebs, published by OpenStax at Rice University.</p>
   <p>The book is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution NonCommercial ShareAlike 4.0</a>, and this adapted content is shared under the same license. It may not be used commercially.</p>
   <p>The values of the calculator's constants are from <a href="${volUrl(1)}" target="_blank" rel="noopener"><i>University Physics Volume 1</i></a> (Appendices B and D, Sections 13.2 and 14.1)${P2ON ? ` and <a href="${volUrl(2)}" target="_blank" rel="noopener"><i>Volume 2</i></a> (Appendix B)` : ""}.</p>
-  <p class="small muted">Freebody Physics is not affiliated with or endorsed by OpenStax or Rice University.</p>
+  <p class="small muted">Phytos Physics is not affiliated with or endorsed by OpenStax or Rice University.</p>
   ${bookLine(1)}${P2ON ? bookLine(2) : ""}</section>
   <section class="card stack"><h2>What changed from the book</h2>
   <ul class="bullets small">

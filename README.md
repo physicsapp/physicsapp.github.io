@@ -1,4 +1,4 @@
-# Freebody Physics
+# Phytos Physics
 
 A free, open source study app for calculus based introductory physics, built from
 [OpenStax University Physics Volume 1](https://openstax.org/details/books/university-physics-volume-1).
@@ -180,7 +180,7 @@ starts settings for one Physics 2 chapter.
   must be shared under the same license. See `CONTENT-LICENSE.md`.
 - **Code** (`index.html`, `style.css`, `sw.js`, `js/` and `tools/`) is under the MIT License. See `LICENSE`.
 
-Freebody Physics is not affiliated with or endorsed by OpenStax or Rice University.
+Phytos Physics is not affiliated with or endorsed by OpenStax or Rice University.
 
 
 ## Offline and the book reader

@@ -1,4 +1,4 @@
-/* What you see: the first page, with all the chapters, and the "Use Freebody with no signal" card. */
+/* What you see: the first page, with all the chapters, and the "Use Phytos Physics with no signal" card. */
 "use strict";
 
 /* ---------- install on the Home Screen ----------
@@ -20,10 +20,10 @@ function installCard() {
     ? `In Safari, tap the Share button, then <b>Add to Home Screen</b>.`
     : `In Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.`;
   return `<section class="card install" id="install">
-    <h2>Use Freebody with no signal</h2>
+    <h2>Use Phytos Physics with no signal</h2>
     <p class="small">The app saves itself on this phone as you use it. Add it to your Home Screen and it opens like any other app. ${how}</p>
     ${isIOS() ? `<p class="small muted">On iPhone the Home Screen app keeps its own gardens. To bring the ones from Safari, use <b>Back up or move your garden</b> on a chapter's garden page.</p>` : ""}
-    <button type="button" class="btn" id="inst-go" style="width:max-content"${INSTALL_EVT ? "" : " hidden"}>Install Freebody</button>
+    <button type="button" class="btn" id="inst-go" style="width:max-content"${INSTALL_EVT ? "" : " hidden"}>Install Phytos Physics</button>
     <button type="button" class="x" id="inst-x" aria-label="Hide this">×</button></section>`;
 }
 function wireInstall() {
