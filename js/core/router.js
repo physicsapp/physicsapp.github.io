@@ -7,6 +7,26 @@
    Physics 2 chapters are #ch105 to #ch116 (Volume 2 Chapter 5 is #ch105). While Physics 2 is off in settings.txt, all of these go to #chapters. #chapters is the menu, #equations and #review pick a chapter, #calc is the calculator (#solver goes there), #ch4 a chapter, #ch4/4.2 a section, #ch4/equations, #ch4/review, #ch3/launch.
    Older links like #learn and #sec-3-2 still work and are sent to the matching new address.
    The book reader: #read, #read/3, #read/3.2, #read/3/review, #read/3/problems (and :id after any of them to jump to a figure or problem). */
+/* ---------- opening a page ----------
+   openPage(address) is what every link and button here goes through.
+   An iPhone's Home Screen app has no Back button, only the phone's own swipe from the side of the screen, which would go to
+   whatever was open before. So there the app leaves no history behind, the phone has nothing to go back to and leaves the sides
+   alone, and js/core/swipe.js makes the left side go up one level instead. Browsers and Android keep their Back button. */
+const HOMEAPP = navigator.standalone === true;
+function openPage(h) {
+  if (HOMEAPP) location.replace(h);
+  else location.hash = h;
+}
+if (HOMEAPP)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented) return;
+    e.preventDefault();
+    openPage(a.getAttribute("href"));
+  });
+/* About, and a jump to a figure or problem in the book, are side trips: up from there is back to the page they were opened from */
+const sideTrip = (h) => /^#(ch\d+\/)?about$|^#read[^:]*:/.test(h);
+let CAMEFROM = null;
 /* ---------- tab memory ----------
    Each tab remembers the last page shown in it (TABM, saved as fb:tabs). Tapping a different tab goes back to that page
    and puts back what it looked like: scroll position, open worked examples and answers, and search words (VIEW, per address,
@@ -96,7 +116,7 @@ function wireTabs() {
       if (t === CURTAB) {
         e.preventDefault();
         const r = tabUp(t, location.hash || "#chapters");
-        if (location.hash !== r) location.hash = r;
+        if (location.hash !== r) openPage(r);
         else
           window.scrollTo({
             top: 0,
@@ -141,6 +161,7 @@ async function codeIn(part, my) {
 let ROUTE_N = 0;
 async function route() {
   const my = ++ROUTE_N;
+  if (LASTHASH && sideTrip(location.hash) && !sideTrip(LASTHASH)) CAMEFROM = LASTHASH;
   snapView();
   cancelAnimationFrame(GAME.raf);
   let h = (location.hash || "").slice(1);

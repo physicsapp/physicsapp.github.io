@@ -68,7 +68,7 @@ function startEndless() {
     renderSession();
     typeset(main);
     window.scrollTo(0, 0);
-  } else location.hash = H("review");
+  } else openPage(H("review"));
 }
 function endlessCard() {
   if (!ITEMS.length) return "";
@@ -86,7 +86,7 @@ function resumeSess() {
     renderSession();
     typeset(main);
     window.scrollTo(0, 0);
-  } else location.hash = H("review");
+  } else openPage(H("review"));
 }
 function renderPaused() {
   const Ss = SESS;
@@ -135,7 +135,7 @@ function startSession(sec, practice) {
     renderSession();
     typeset(main);
     window.scrollTo(0, 0);
-  } else location.hash = H("review");
+  } else openPage(H("review"));
 }
 function renderSession() {
   const Ss = SESS;

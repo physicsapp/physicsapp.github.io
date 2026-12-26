@@ -1,10 +1,12 @@
 /* Swiping sideways to the next or previous chapter, section, equation sheet or garden, on a touch screen.
    Left goes forward and right goes back, to the same pages as the buttons and the chapter numbers, which all still work.
-   Where a swipe leads is in swipeTo. How far or how fast it has to be is in SWIPE. */
+   Where a swipe leads is in swipeTo. How far or how fast it has to be is in SWIPE.
+   A swipe that starts at the very left of the screen goes up one level instead: section, chapter, all chapters (upTo). Only in an
+   iPhone's Home Screen app. Everywhere else the phone keeps that side for its own Back. */
 "use strict";
 
 const SWIPE = {
-  edge: 24 /* px. A swipe that starts this close to the side of the screen is left to the phone, which uses it to go back */,
+  edge: 24 /* px. A swipe that starts this close to the left side of the screen goes up one level (or is the phone's own Back) */,
   start: 8 /* px. The finger has moved this far before we decide between scrolling and swiping */,
   slant: 1.5 /* it's a swipe only when it goes at least this many times more sideways than up or down */,
   far: 0.2 /* of the screen's width: a slow swipe turns the page from here on */,
@@ -39,8 +41,40 @@ function swipeTo() {
     next: i < S.length - 1 ? section(S[i + 1]) : chapter(after),
   };
 }
+/* One level up from the page on screen, the same as tapping its tab again (tabUp in js/core/router.js). In a review that is its
+   garden, with the spot saved. Null on the four pages at the top. */
+function upTo() {
+  const h = location.hash,
+    up = (href, label, more) => ({ back: { href, label, up: true, ...more }, next: null });
+  if (sideTrip(h)) {
+    const from = CAMEFROM || (h.startsWith("#read") ? h.split(":")[0] : "#chapters");
+    return up(from, "Back", { stay: from.split(":")[0] === h.split(":")[0] });
+  }
+  const m = h.match(/^#ch(\d+)(?:\/(.+))?$/),
+    sub = (m && m[2]) || "";
+  if (!m && !h.startsWith("#read")) return null;
+  if (sub === "review" && +m[1] === CH && SESS && !main.querySelector("button.pot,.note.err"))
+    return up(h, "↑ Garden", { draw: leaveReview });
+  const tab = !m || !sub || /^\d/.test(sub) ? "learn" : sub === "equations" ? "equations" : "review",
+    href = tabUp(tab, h),
+    to = href.match(/^#(ch|read\/)(\d+)(\/review)?$/);
+  if (to) return up(href, to[3] ? "↑ Garden" : "↑ Ch " + cn(+to[2]), to[1] === "ch" ? { ch: +to[2] } : {});
+  return up(href, { "#chapters": "↑ Chapters", "#read": "↑ Book" }[href] || "↑ All");
+}
+function leaveReview() {
+  if (SESS.done) SESS = null;
+  else {
+    SESS.paused = true;
+    saveSess();
+  }
+  GSEL = -1;
+  renderGarden();
+  typeset(main);
+  window.scrollTo(0, 0);
+}
 /* gets the next page's files on their way while the finger is still moving. Done once the page can be drawn without waiting */
 function swipeReady(to) {
+  if (!to.ch) return Promise.resolve();
   const garden = to.href.endsWith("/review");
   return Promise.all([fetchChapter(to.ch), garden ? CODE.toy(to.ch) : 0]).catch(() => {});
 }
@@ -48,10 +82,11 @@ function swipeReady(to) {
 /* DRAG is the finger that is down: where it started and, once it is a swipe, the parts of the page that move with it.
    TURNING is 1 or -1 from the moment a swipe turns the page until the new one is drawn, otherwise 0. */
 let DRAG = null,
-  TURNING = 0;
+  TURNING = 0,
+  TURNUP = false; /* whether that swipe goes up one level */
 const stillPage = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* everything on the page moves except the row of chapter numbers */
-const swipeParts = () => [...main.children].filter((e) => !e.matches(".chswitch"));
+/* everything on the page moves, except the row of chapter numbers when only the chapter changes */
+const swipeParts = (up) => [...main.children].filter((e) => up || !e.matches(".chswitch"));
 
 /* a wide equation or table and the row of chapter numbers scroll sideways themselves, so a swipe that starts there stays there */
 function scrollsSideways(el) {
@@ -66,11 +101,12 @@ function swipeDown(e) {
   if (DRAG) dropPage();
   if (e.touches.length !== 1 || TURNING || (window.visualViewport && visualViewport.scale > 1.05)) return;
   const f = e.touches[0],
-    el = e.target;
-  if (f.clientX < SWIPE.edge || f.clientX > innerWidth - SWIPE.edge) return;
-  if (!(main.contains(el) || el === document.body || el === document.documentElement)) return;
-  if (document.querySelector("dialog[open]") || String(getSelection()) !== "" || scrollsSideways(el)) return;
-  DRAG = { x: f.clientX, y: f.clientY, dx: 0, dy: 0, t: e.timeStamp, path: [], parts: null, to: null };
+    el = e.target,
+    up = f.clientX < SWIPE.edge;
+  if (document.querySelector("dialog[open]") || String(getSelection()) !== "" || (up && !HOMEAPP)) return;
+  if (!up && !(main.contains(el) || el === document.body || el === document.documentElement)) return;
+  if (!up && scrollsSideways(el)) return;
+  DRAG = { up, x: f.clientX, y: f.clientY, dx: 0, dy: 0, t: e.timeStamp, path: [], parts: null, to: null };
 }
 function swipeMove(e) {
   const d = DRAG;
@@ -81,12 +117,12 @@ function swipeMove(e) {
     if (Math.hypot(d.dx, d.dy) < SWIPE.start) return;
     const sideways = Math.abs(d.dx) >= SWIPE.slant * Math.abs(d.dy);
     /* not cancelable means the page is already scrolling */
-    if (!sideways || !e.cancelable || e.timeStamp - d.t > SWIPE.wait || !(d.to = swipeTo())) {
+    if (!sideways || !e.cancelable || e.timeStamp - d.t > SWIPE.wait || !(d.to = d.up ? upTo() : swipeTo())) {
       DRAG = null;
       return;
     }
     d.from = location.hash;
-    d.parts = swipeParts();
+    d.parts = swipeParts(d.up);
     d.parts.forEach((p) => p.getAnimations().forEach((a) => a.cancel()));
     main.classList.add("swiping");
   }
@@ -165,8 +201,15 @@ function slide(parts, from, to, ms) {
   ).catch(() => {});
 }
 async function turnPage(d, to, way) {
+  if (to.stay) {
+    /* back from a figure to the reading spot on the same page */
+    dropPage();
+    location.replace(to.href);
+    return;
+  }
   DRAG = null;
   TURNING = way;
+  TURNUP = !!to.up;
   swipeSign(null);
   markChip(to.href.slice(1)); /* the number row shows the new chapter right away */
   const x = way * innerWidth * 0.45,
@@ -181,27 +224,33 @@ async function turnPage(d, to, way) {
   await Promise.race([to.ready, new Promise((r) => setTimeout(r, 400))]);
   /* a tab or the phone's back swipe got there first */
   if (location.hash !== d.from) return pageTurned();
+  if (to.draw) {
+    to.draw();
+    return pageTurned();
+  }
   /* a review left open in that chapter waits as paused, so the swipe leads to its garden and not into a question */
   const kept = CHMEM[to.ch];
   if (to.href.endsWith("/review") && kept && kept.SESS && !kept.SESS.done) kept.SESS.paused = true;
-  location.hash = to.href;
+  RESTORE = TURNUP; /* up a level, the page is where it was left */
+  /* no history for a swipe: the Back button of a browser then leaves the row of pages that was swiped through */
+  location.replace(to.href);
   /* on a slow connection the old page is already out of sight, so say what's going on. The new page then shows without sliding */
   setTimeout(() => {
     if (!TURNING) return;
     TURNING = 0;
     main.classList.remove("swiping");
-    if (d.parts.some((p) => p.isConnected)) main.innerHTML = `<p class="muted">Loading chapter…</p>`;
+    if (d.parts.some((p) => p.isConnected)) main.innerHTML = `<p class="muted">Loading…</p>`;
   }, 300);
 }
 /* route in js/core/router.js calls this each time it has drawn a page. After a swipe the new page slides in from the other side */
 function pageTurned() {
   /* listening to a moving finger costs a little on every scroll, so only pages that swipe do it */
-  const on = /^#ch\d+(\/(equations|review|\d+\.\d+))?$/.test(location.hash);
+  const on = HOMEAPP || /^#ch\d+(\/(equations|review|\d+\.\d+))?$/.test(location.hash);
   document[on ? "addEventListener" : "removeEventListener"]("touchmove", swipeMove, { passive: false });
   if (!TURNING) return;
   const x = -TURNING * innerWidth * 0.3;
   TURNING = 0;
-  const parts = swipeParts();
+  const parts = swipeParts(TURNUP);
   movePage(parts, 0);
   slide(parts, { transform: `translateX(${x}px)`, opacity: 0 }, { transform: "none", opacity: 1 }, 200).then(
     () => DRAG || TURNING || main.classList.remove("swiping"),
