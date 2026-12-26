@@ -1,8 +1,8 @@
 /* Swiping sideways to the next or previous chapter, section, equation sheet or garden, on a touch screen.
    Left goes forward and right goes back, to the same pages as the buttons and the chapter numbers, which all still work.
    Where a swipe leads is in swipeTo. How far or how fast it has to be is in SWIPE.
-   A swipe that starts at the very left of the screen goes up one level instead: section, chapter, all chapters (upTo). Only in an
-   iPhone's Home Screen app. Everywhere else the phone keeps that side for its own Back. */
+   On an iPhone, a swipe that starts at the very left of the screen goes up one level instead: section, chapter, all chapters, and
+   there it stops (upTo). Android keeps that side for its own Back. */
 "use strict";
 
 const SWIPE = {
@@ -17,8 +17,8 @@ const SWIPE = {
 
 /* Where a swipe leads from the page on screen: {back, next}, each {href, label, ch} or null at either end of the book.
    Null for a page that doesn't swipe: menus, the whole garden, a review or its summary, minigames, calculator, book, About. */
-function swipeTo() {
-  const m = location.hash.match(/^#ch(\d+)(?:\/(equations|review|\d+\.\d+))?$/);
+function swipeTo(h = location.hash) {
+  const m = h.match(/^#ch(\d+)(?:\/(equations|review|\d+\.\d+))?$/);
   if (!m) return null;
   const n = +m[1],
     sub = m[2] || "",
@@ -43,9 +43,8 @@ function swipeTo() {
 }
 /* One level up from the page on screen, the same as tapping its tab again (tabUp in js/core/router.js). In a review that is its
    garden, with the spot saved. Null on the four pages at the top. */
-function upTo() {
-  const h = location.hash,
-    up = (href, label, more) => ({ back: { href, label, up: true, ...more }, next: null });
+function upTo(h = location.hash) {
+  const up = (href, label, more) => ({ back: { href, label, up: true, ...more }, next: null });
   if (sideTrip(h)) {
     const from = CAMEFROM || (h.startsWith("#read") ? h.split(":")[0] : "#chapters");
     return up(from, "Back", { stay: from.split(":")[0] === h.split(":")[0] });
@@ -61,13 +60,25 @@ function upTo() {
   if (to) return up(href, to[3] ? "↑ Garden" : "↑ Ch " + cn(+to[2]), to[1] === "ch" ? { ch: +to[2] } : {});
   return up(href, { "#chapters": "↑ Chapters", "#read": "↑ Book" }[href] || "↑ All");
 }
-function leaveReview() {
+function pauseReview() {
   if (SESS.done) SESS = null;
   else {
     SESS.paused = true;
     saveSess();
   }
   GSEL = -1;
+}
+/* The page to show after the iPhone's own Back (way -1) or Forward (1) from page h: one level up, or the next page. At the top it
+   stays where it is. If a swipe from the side was already handled here a moment ago, this is the same finger, so it counts once. */
+let LASTEDGE = 0;
+function pageInstead(way, h) {
+  if (performance.now() - LASTEDGE < 1200) return h;
+  const to = way < 0 ? (upTo(h) || {}).back : (swipeTo(h) || {}).next;
+  if (to && to.draw) pauseReview();
+  return to ? to.href : h;
+}
+function leaveReview() {
+  pauseReview();
   renderGarden();
   typeset(main);
   window.scrollTo(0, 0);
@@ -103,10 +114,21 @@ function swipeDown(e) {
   const f = e.touches[0],
     el = e.target,
     up = f.clientX < SWIPE.edge;
-  if (document.querySelector("dialog[open]") || String(getSelection()) !== "" || (up && !HOMEAPP)) return;
+  if (document.querySelector("dialog[open]") || String(getSelection()) !== "" || (up && !OWNBACK)) return;
   if (!up && !(main.contains(el) || el === document.body || el === document.documentElement)) return;
   if (!up && scrollsSideways(el)) return;
-  DRAG = { up, x: f.clientX, y: f.clientY, dx: 0, dy: 0, t: e.timeStamp, path: [], parts: null, to: null };
+  DRAG = {
+    up,
+    right: f.clientX > innerWidth - SWIPE.edge,
+    x: f.clientX,
+    y: f.clientY,
+    dx: 0,
+    dy: 0,
+    t: e.timeStamp,
+    path: [],
+    parts: null,
+    to: null,
+  };
 }
 function swipeMove(e) {
   const d = DRAG;
@@ -201,6 +223,7 @@ function slide(parts, from, to, ms) {
   ).catch(() => {});
 }
 async function turnPage(d, to, way) {
+  if (d.up || d.right) LASTEDGE = performance.now();
   if (to.stay) {
     /* back from a figure to the reading spot on the same page */
     dropPage();
@@ -245,7 +268,7 @@ async function turnPage(d, to, way) {
 /* route in js/core/router.js calls this each time it has drawn a page. After a swipe the new page slides in from the other side */
 function pageTurned() {
   /* listening to a moving finger costs a little on every scroll, so only pages that swipe do it */
-  const on = HOMEAPP || /^#ch\d+(\/(equations|review|\d+\.\d+))?$/.test(location.hash);
+  const on = OWNBACK || /^#ch\d+(\/(equations|review|\d+\.\d+))?$/.test(location.hash);
   document[on ? "addEventListener" : "removeEventListener"]("touchmove", swipeMove, { passive: false });
   if (!TURNING) return;
   const x = -TURNING * innerWidth * 0.3;

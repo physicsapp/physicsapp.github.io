@@ -9,21 +9,46 @@
    The book reader: #read, #read/3, #read/3.2, #read/3/review, #read/3/problems (and :id after any of them to jump to a figure or problem). */
 /* ---------- opening a page ----------
    openPage(address) is what every link and button here goes through.
-   An iPhone's Home Screen app has no Back button, only the phone's own swipe from the side of the screen, which would go to
-   whatever was open before. So there the app leaves no history behind, the phone has nothing to go back to and leaves the sides
-   alone, and js/core/swipe.js makes the left side go up one level instead. Browsers and Android keep their Back button. */
-const HOMEAPP = navigator.standalone === true;
+   An iPhone swiped from the side of the screen goes to whatever was open before, like an equation sheet from ten minutes ago. Here it
+   should go up one level and stop at the top. So on iPhones the app leaves no history behind (OWNBACK): the phone then has nothing to
+   go back to and leaves the sides alone, and js/core/swipe.js makes the left side go up. Where the phone still remembers a page, from
+   an older version of the app or in a tab that came from another site, phoneBack below turns its Back into the same thing.
+   Android and computers keep their normal Back button. */
+const IPHONE =
+  navigator.standalone === true ||
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); /* iPads say they are a Mac */
+/* a link on another site opened the app in this same tab: without history the first Back would leave the app from anywhere in it */
+const LINKEDIN =
+  navigator.standalone !== true && !!document.referrer && !document.referrer.startsWith(location.origin + "/");
+const OWNBACK = IPHONE && !LINKEDIN;
 function openPage(h) {
-  if (HOMEAPP) location.replace(h);
+  if (OWNBACK) location.replace(h);
   else location.hash = h;
 }
-if (HOMEAPP)
+if (OWNBACK)
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented) return;
     e.preventDefault();
     openPage(a.getAttribute("href"));
   });
+/* The iPhone's own Back or Forward: TRAVEL is -1 or 1 until route has dealt with it. phoneBack says which page to show instead of the
+   one the phone went to, or null when there is nothing to change. Needs iOS 26.2; before that, the phone's Back stays as it is. */
+let TRAVEL = 0,
+  SHOWN = ""; /* the address of the page on screen */
+if (IPHONE && window.navigation && navigation.addEventListener)
+  navigation.addEventListener("navigate", (e) => {
+    TRAVEL = e.navigationType === "traverse" ? Math.sign(e.destination.index - navigation.currentEntry.index) : 0;
+  });
+function phoneBack() {
+  const way = TRAVEL;
+  TRAVEL = 0;
+  if (!way || !SHOWN || typeof pageInstead !== "function") return null;
+  const to = pageInstead(way, SHOWN);
+  RESTORE = true;
+  return to === location.hash ? null : to;
+}
 /* About, and a jump to a figure or problem in the book, are side trips: up from there is back to the page they were opened from */
 const sideTrip = (h) => /^#(ch\d+\/)?about$|^#read[^:]*:/.test(h);
 let CAMEFROM = null;
@@ -161,6 +186,12 @@ async function codeIn(part, my) {
 let ROUTE_N = 0;
 async function route() {
   const my = ++ROUTE_N;
+  const instead = phoneBack();
+  if (instead) {
+    location.replace(instead);
+    return;
+  }
+  SHOWN = location.hash;
   if (LASTHASH && sideTrip(location.hash) && !sideTrip(LASTHASH)) CAMEFROM = LASTHASH;
   snapView();
   cancelAnimationFrame(GAME.raf);
