@@ -44,6 +44,7 @@ function renderAbout() {
   <section class="card stack"><h2>Chapters</h2>
   <p class="small">Chapters are added as they're written. The book content is generated from the OpenStax source files by a script, and a chapter shows up in the <a href="#chapters">chapter list</a> as soon as its files are on the site.</p></section>`;
   document.getElementById("pv").onchange = (e) => {
+    freshProg();
     PROG.preview = e.target.checked;
     saveProg();
   };

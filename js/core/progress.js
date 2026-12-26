@@ -15,8 +15,19 @@ function loadProg() {
   );
 }
 let PROG = loadProg(); /* replaced when a chapter loads */
+/* NOSAVE: the last save didn't work, because the browser blocks saving or the phone is full. saveNote then says so */
+let NOSAVE = false;
 function saveProg() {
-  store(PKEY, PROG);
+  NOSAVE = store(PKEY, PROG) === null;
+}
+/* The app can be open in two tabs. This reads the garden again right before it changes, so one tab doesn't erase what the other
+   one added. If saving doesn't work, the garden in memory is all there is, so it stays. */
+function freshProg() {
+  if (!NOSAVE && store(PKEY)) PROG = loadProg();
+}
+function saveNote() {
+  if (!NOSAVE && store("test", 1) !== null) return "";
+  return `<p class="note err">Your garden isn't being saved. This browser is blocking it, or the phone is out of space. Allow cookies and website data for this site or free up some space, then open the app again.</p>`;
 }
 function today() {
   const d = new Date();
@@ -48,6 +59,7 @@ function dayCapped() {
   return CFG.perDay > 0 && reviewsToday() >= CFG.perDay;
 }
 function record(it, ok) {
+  freshProg();
   const t = today();
   let r = PROG.items[it.id];
   const grows = ok && canGrow(it, t);

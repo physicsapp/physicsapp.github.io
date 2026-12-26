@@ -38,15 +38,17 @@ function fieldSection(r) {
     <div class="paper field" id="fieldgrid" style="grid-template-columns:repeat(${BIGCOLS},minmax(0,1fr))">${f.cells}</div>
   </section>`;
 }
-/* scroll so all of el (with its button) sits above the fixed tab bar; scrollIntoView "nearest" left it under the bar on phones */
-function showAbove(el) {
+/* scroll so all of el (with its button) sits above the fixed tab bar, and above "more" px of anything else down there, like the
+   Next button in a review; scrollIntoView "nearest" left it under the bar on phones. If el is too tall, its top stays in view */
+function showAbove(el, more = 0) {
   if (!el) return;
   const tb = document.querySelector(".tabs"),
-    bar = tb ? tb.getBoundingClientRect().height : 0;
+    bar = (tb ? tb.getBoundingClientRect().height : 0) + more,
+    top = document.querySelector(".top").getBoundingClientRect().bottom + 12;
   const vh = window.visualViewport ? visualViewport.height : innerHeight,
     r = el.getBoundingClientRect();
   let d = r.bottom - (vh - bar - 12);
-  if (r.top - d < 12) d = r.top - 12;
+  if (r.top - d < top) d = r.top - top;
   if (d <= 0) return;
   window.scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }

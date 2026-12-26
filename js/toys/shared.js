@@ -208,6 +208,7 @@ function recordFlight() {
   const m = GAME.m;
   GAME.state = "done";
   const k = GAME.k;
+  freshProg();
   PROG.missions = PROG.missions || {};
   const prev = PROG.missions[k] || {};
   PROG.missions[k] = { flown: true, star: prev.star || !!m.choices[GAME.pick].ok };
@@ -236,9 +237,7 @@ function runGame() {
     recordFlight();
     if (!document.getElementById("cv")) return;
     renderGame();
-    typeset(main);
-    const lr = document.getElementById("lres");
-    if (lr && lr.scrollIntoView) lr.scrollIntoView({ block: "nearest" });
+    Promise.resolve(typeset(main)).then(() => GAME.m === m && showAbove(document.getElementById("lres")));
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     done();

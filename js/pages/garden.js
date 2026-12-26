@@ -34,6 +34,7 @@ function howGrow() {
 }
 function renderGarden() {
   if (SESS && !SESS.done && !SESS.paused) return renderSession();
+  freshProg();
   crumb.textContent = "Your garden";
   const nx = nextSec(),
     have = bloomed(),
@@ -45,6 +46,7 @@ function renderGarden() {
   main.innerHTML = `
   ${chSwitch("review")}
   <header class="stack"><div class="eyebrow">Chapter ${cn(CH)} · only you can see this</div><h1>Your garden</h1></header>
+  ${saveNote()}
   ${PROG.preview ? `<p class="note">Preview mode is on: every plant shows fully grown. <button class="linkbtn" id="pvoff">Turn it off</button></p>` : ""}
   <section class="paper garden" aria-label="Plants, one per section" style="grid-template-columns:repeat(${cols},1fr)">
     ${SECS.map((s, i) => {
@@ -53,6 +55,7 @@ function renderGarden() {
       ${plantSVG(f, i, `Section ${s} plant, ${stageName(f)}`)}<span class="potlbl"><b>${s}</b> ${stageName(f)}</span></button>`;
     }).join("")}
   </section>
+  ${isIOS() && !standalone() && Object.keys(PROG.grow).length ? `<p class="small muted">Safari can clear this garden if you don't open the app for about a week. The Home Screen app keeps it safer. You can also copy a backup code (below) now and then, so you can bring your garden back.</p>` : ""}
   ${GSEL >= 0 ? potDetail(GSEL) : ""}
   ${start ? `<section class="card stack startcard">${start}</section>` : ""}
   ${endlessCard()}
@@ -100,6 +103,7 @@ function renderGarden() {
   const pv = document.getElementById("pvoff");
   if (pv)
     pv.onclick = () => {
+      freshProg();
       PROG.preview = false;
       saveProg();
       renderGarden();

@@ -156,6 +156,7 @@ function renderSession() {
   if (it.type === "DRILL") choices = q.inst.choices.map((c, j) => optBtn(q, j, c.t, c.ok)).join("");
   else if (!it.tap) choices = it.o.map((o, j) => optBtn(q, j, o, j === it.c)).join("");
   main.innerHTML = `
+  ${saveNote()}
   <div class="sesshead">
     ${
       Ss.endless
@@ -251,13 +252,11 @@ function answer(q, ok) {
     Ss.queue.splice(Math.min(Ss.queue.length, Ss.i + 4 + Math.floor(Math.random() * 4)), 0, { it: q.it, retry: true });
   saveSess();
   renderSession();
-  typeset(main);
-  const fb = document.getElementById("fb");
-  if (fb && fb.scrollIntoView)
-    fb.scrollIntoView({
-      block: "nearest",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
+  /* once the equations are drawn and the explanation has its real height, it moves up until the Next button doesn't cover it */
+  Promise.resolve(typeset(main)).then(() => {
+    const bar = main.querySelector(".nextbar");
+    if (bar && SESS === Ss && Ss.queue[Ss.i] === q) showAbove(document.getElementById("fb"), bar.offsetHeight + 10);
+  });
 }
 function feedback(q) {
   const it = q.it;
@@ -287,6 +286,7 @@ function renderSummary() {
   if (!Ss.counted && !Ss.practice && Ss.firstN > 0) {
     Ss.counted = true;
     const t = today();
+    freshProg();
     PROG.days = PROG.days || {};
     PROG.days[t] = (PROG.days[t] || 0) + 1;
     for (const k of Object.keys(PROG.days)) if (+k < t - 30) delete PROG.days[k];
@@ -305,6 +305,7 @@ function renderSummary() {
   main.innerHTML = `
   <header class="stack"><div class="eyebrow">${Ss.endless ? "Endless review" : Ss.practice ? "Practice" : "Review"} ${Ss.quit ? "ended" : "done"}</div>
     <h1>${Ss.firstN ? `${Ss.first} of ${Ss.firstN} right on the first try` : "No items answered"}</h1></header>
+  ${saveNote()}
   ${
     grown.length
       ? `<section class="paper garden grown">${grown.map((x) => `<div class="pot static" data-i="${x.i}" data-b="${x.b}" data-a="${x.a}">${plantSVG(x.b, x.i, "")}<span class="potlbl"><b>${x.s}</b> grew</span></div>`).join("")}</section>`
