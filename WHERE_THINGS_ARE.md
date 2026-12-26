@@ -107,6 +107,7 @@ with `art` are for the pictures: the title drawings, the plants, the toys and th
 | The database on the phone with the saved chapters, pictures and book | `js/core/saved-files.js` |
 | Math display, rounding, other small tools | `js/core/helpers.js` |
 | Which web address opens which page, and starting the app | `js/core/router.js` |
+| Swiping to the next or previous chapter, section, equation sheet or garden | `js/core/swipe.js` |
 
 **After changing anything in `js/` or `style.css`, change `APP_VERSION` in `index.html`** so phones pick it up.
 After changing `sw.js`, change `SW_VERSION` at its top.

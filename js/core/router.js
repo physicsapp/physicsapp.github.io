@@ -168,6 +168,7 @@ async function route() {
     holdPictures();
     const back = r && restoreView(LASTHASH);
     if (!r) window.scrollTo(0, 0);
+    if (typeof pageTurned === "function") pageTurned(); /* after a swipe the page slides in (js/core/swipe.js) */
     typeset(main).then(() => back && back());
   };
   if ((m = h.match(/^book([12])(?:\/(equations|review))?$/))) {
